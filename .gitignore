@@ -10,7 +10,9 @@ lerna-debug.log*
 node_modules
 serviceAccountKey.json
 dist
-dist-ssr
+.next
+next-env.d.ts
+*.tsbuildinfo
 *.local
 
 # Editor directories and files

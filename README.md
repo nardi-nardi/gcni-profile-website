@@ -1,58 +1,42 @@
 # GCNI - Global Cahya Nubuwwah Inshani
 
-This is the official website for the Pondok Pesantren GCNI (Global Cahya Nubuwwah Inshani), an integrated Islamic educational institution with programs in Tahfidz Quran, Tahsin, and an Entrepreneur Islamic Boarding School in Jawa Barat Purwakarta.
+Situs resmi Pondok Pesantren GCNI di Purwakarta, lengkap dengan pendaftaran santri online dan halaman admin.
 
-## Description
+## Teknologi
 
-This project is a modern, responsive, and SEO-friendly website built with React and Vite. It aims to provide information about GCNI's programs, activities, and contact information. The website is designed to be fast, accessible, and easy to navigate for prospective students and donors.
+- [Next.js](https://nextjs.org/) (App Router) dan TypeScript
+- [Tailwind CSS](https://tailwindcss.com/) 4 dan [Motion](https://motion.dev/)
+- Firebase: Firestore untuk data, Google login untuk admin
+- Cloudflare R2 untuk gambar dan berkas pendaftar, lewat Worker di `workers/gcni`
+- Vercel untuk hosting
 
-## Features
+## Menjalankan di komputer
 
-*   **Responsive Design:** The website is fully responsive and works on all devices.
-*   **SEO Optimized:** The website is optimized for search engines to ensure it ranks well in search results.
-*   **Fast Loading:** Built with Vite, the website is fast and lightweight.
-*   **Easy to Navigate:** The website has a clear and intuitive navigation structure.
-*   **Component-Based:** The website is built with a component-based architecture, making it easy to maintain and scale.
-
-## Technologies Used
-
-*   [React](https://reactjs.org/)
-*   [Vite](https://vitejs.dev/)
-*   [React Router](https://reactrouter.com/)
-*   [Framer Motion](https://www.framer.com/motion/)
-*   [Tailwind CSS](https://tailwindcss.com/)
-
-## Getting Started
-
-To get a local copy up and running, follow these simple steps.
-
-### Prerequisites
-
-*   Node.js (v18 or higher)
-*   npm
-
-### Installation
-
-1.  Install NPM packages
-    ```sh
-    npm install
-    ```
-
-### Running
-
-To run the app in the development mode, run the following command:
+Butuh Node.js 22 atau lebih baru.
 
 ```sh
-npm run dev
+npm install
+npm run dev -- -p 5173
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to view it in the browser.
+Buka http://localhost:5173. Port 5173 dipakai karena hanya alamat itu yang diizinkan Worker saat upload dari komputer.
 
-## Available Scripts
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm run dev` | Menjalankan situs untuk pengembangan |
+| `npm run build` | Membuat versi produksi, sekaligus memeriksa tipe |
+| `npm run start` | Menjalankan hasil build |
+| `npm run typecheck` | Memeriksa tipe saja |
 
-In the project directory, you can run:
+## Susunan folder
 
-*   `npm run dev`: Runs the app in the development mode.
-*   `npm run build`: Builds the app for production to the `dist` folder.
-*   `npm run lint`: Lints the code using ESLint.
-*   `npm run preview`: Serves the production build locally.
+| Folder | Isi |
+| --- | --- |
+| `src/app` | Alamat halaman, judul, sitemap, dan robots |
+| `src/views` | Isi tiap halaman |
+| `src/components` | Bagian yang dipakai bersama |
+| `src/services` | Baca dan simpan data. `serverData.ts` untuk server, `dataStore.ts` untuk browser |
+| `src/data` | Teks dan data tetap |
+| `workers/gcni` | Worker penyimpanan file |
+
+Saat pindah ke domain sendiri, ganti `SITE_URL` di `src/data/site.ts` dan tambahkan domainnya ke `ALLOWED_ORIGINS` di `workers/gcni/wrangler.jsonc`, serta ke daftar domain login di Firebase.
