@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { db } from '../firebase/config';
+import { useData } from '../services/dataStore';
 
 const PosterSlideshow = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [posters, setPosters] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { status, data: posters = [] } = useData('posters');
   const [fullscreenImage, setFullscreenImage] = useState(null);
 
   // Disable scroll when fullscreen is open
@@ -21,29 +19,6 @@ const PosterSlideshow = () => {
       document.body.style.overflow = 'unset';
     };
   }, [fullscreenImage]);
-
-  useEffect(() => {
-    fetchPosters();
-  }, []);
-
-  const fetchPosters = async () => {
-    try {
-      const postersRef = collection(db, 'posters');
-      const q = query(postersRef, orderBy('order', 'asc'));
-      const querySnapshot = await getDocs(q);
-      
-      const postersData = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      
-      setPosters(postersData);
-    } catch (error) {
-      console.error('Error fetching posters:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Auto slide setiap 5 detik
   useEffect(() => {
@@ -72,15 +47,10 @@ const PosterSlideshow = () => {
     );
   };
 
-  if (loading) {
+  if (status === 'loading') {
     return (
       <div className="relative w-full max-w-5xl mx-auto">
-        <div className="aspect-[16/9] md:aspect-[21/9] bg-gray-200 rounded-2xl flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-            <p className="text-gray-600 font-medium">Memuat poster...</p>
-          </div>
-        </div>
+        <div role="status" aria-label="Memuat poster" className="aspect-[16/9] md:aspect-[21/9] bg-gray-200 rounded-2xl" />
       </div>
     );
   }

@@ -9,13 +9,69 @@ service cloud.firestore {
       
       // Super admins (hardcoded di authService.js)
       let superAdmins = [
-        'gcnigroup@gmail.com'  // 👈 GANTI DENGAN EMAIL KAMU (sama seperti authService.js)
+        'gcniorg@gmail.com'  // samakan dengan authService.js
       ];
       
-      return request.auth != null && (
+      return request.auth != null && request.auth.token.email_verified == true && (
         email in superAdmins ||
         exists(/databases/$(database)/documents/admins/$(email))
       );
+    }
+    
+    // Validasi pesan dari form kontak
+    function isValidMessage() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'email', 'phone', 'subject', 'message', 'status', 'createdAt', 'readAt', 'repliedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && d.email is string && d.email.size() <= 200 && d.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && d.phone is string && d.phone.size() <= 30
+        && d.subject is string && d.subject.size() <= 100
+        && d.message is string && d.message.size() > 0 && d.message.size() <= 5000
+        && d.status == 'unread'
+        && d.createdAt == request.time
+        && d.readAt == null && d.repliedAt == null;
+    }
+    
+    // Teks wajib / opsional dengan panjang maksimal
+    function text(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+    function optionalText(value, max) {
+      return value is string && value.size() <= max;
+    }
+    
+    // Nomor pendaftaran acak, contoh GCNI-28-7KM2P-X4RTB
+    function isRegistrationId(id) {
+      return id.matches('GCNI-[0-9]{2}-[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}');
+    }
+    
+    function registrationOpen() {
+      return get(/databases/$(database)/documents/settings/registration).data.isOpen == true;
+    }
+    
+    // Validasi formulir pendaftaran santri
+    function isValidRegistration() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['jenjang', 'kelas', 'namaLengkap', 'jenisKelamin', 'tempatLahir', 'tanggalLahir', 'nisn', 'asalSekolah', 'alamat', 'bacaanQuran', 'hafalan', 'namaAyah', 'pekerjaanAyah', 'namaIbu', 'pekerjaanIbu', 'namaWali', 'whatsapp', 'email', 'catatan', 'tahunAjaran', 'persetujuan', 'createdAt'])
+        && ((d.jenjang == 'SMP' && d.kelas in ['7', '8', '9']) || (d.jenjang == 'SMA' && d.kelas in ['10', '11', '12']))
+        && text(d.namaLengkap, 100)
+        && d.jenisKelamin in ['Laki-laki', 'Perempuan']
+        && text(d.tempatLahir, 60)
+        && d.tanggalLahir.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d.nisn.matches('([0-9]{10})?')
+        && text(d.asalSekolah, 120)
+        && text(d.alamat, 400)
+        && text(d.bacaanQuran, 40)
+        && optionalText(d.hafalan, 60)
+        && text(d.namaAyah, 100) && optionalText(d.pekerjaanAyah, 60)
+        && text(d.namaIbu, 100) && optionalText(d.pekerjaanIbu, 60)
+        && optionalText(d.namaWali, 100)
+        && d.whatsapp.matches('62[0-9]{8,13}')
+        && d.email is string && d.email.size() <= 200 && d.email.matches('([^@ ]+@[^@ ]+[.][^@ ]+)?')
+        && optionalText(d.catatan, 1000)
+        && text(d.tahunAjaran, 9)
+        && d.persetujuan == true
+        && d.createdAt == request.time;
     }
     
     // ========================================
@@ -34,7 +90,7 @@ service cloud.firestore {
     // ========================================
     match /messages/{messageId} {
       // Anyone can create (contact form)
-      allow create: if true;
+      allow create: if isValidMessage();
       
       // Only admins can read, update, delete
       allow read, update, delete: if isAdmin();
@@ -60,6 +116,50 @@ service cloud.firestore {
       
       // Only admins can write
       allow create, update, delete: if isAdmin();
+    }
+    
+    // ========================================
+    // PENDAFTARAN SANTRI
+    // ========================================
+    match /registrations/{id} {
+      // Dikirim satu paket dengan dokumen statusnya
+      allow create: if isRegistrationId(id)
+        && registrationOpen()
+        && isValidRegistration()
+        && !exists(/databases/$(database)/documents/registration_status/$(id))
+        && existsAfter(/databases/$(database)/documents/registration_status/$(id));
+      
+      // Data pribadi: hanya admin
+      allow read, update, delete: if isAdmin();
+    }
+    
+    // Status tanpa data pribadi, dibuka pendaftar memakai nomor pendaftaran
+    match /registration_status/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      
+      allow create: if isRegistrationId(id)
+        && request.resource.data.keys().hasOnly(['status', 'note', 'updatedAt'])
+        && request.resource.data.status == 'baru'
+        && request.resource.data.note == ''
+        && request.resource.data.updatedAt == request.time
+        && !exists(/databases/$(database)/documents/registrations/$(id))
+        && existsAfter(/databases/$(database)/documents/registrations/$(id));
+      
+      // Pendaftar hanya bisa melapor bahwa berkas perbaikan sudah dikirim
+      allow update: if isAdmin() || (
+        resource.data.status == 'perbaikan'
+        && request.resource.data.status == 'dikirim_ulang'
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+      );
+      allow delete: if isAdmin();
+    }
+    
+    // Pengaturan yang tampil di situs (buka/tutup, tahun ajaran, rekening)
+    match /settings/{name} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
     
     // ========================================

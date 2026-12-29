@@ -1,44 +1,10 @@
-import { useState, useEffect } from 'react';
-import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
-import { db } from '../firebase/config';
+import { useData } from '../services/dataStore';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 const VideoGallery = () => {
-  const [videos, setVideos] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchPinnedVideos();
-  }, []);
-
-  const fetchPinnedVideos = async () => {
-    try {
-      const videosRef = collection(db, 'videos');
-      // Get all videos first, then filter and sort in JS to avoid index requirement
-      const querySnapshot = await getDocs(videosRef);
-      
-      const videosData = querySnapshot.docs
-        .map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }))
-        .filter(video => video.isPinned === true) // Filter pinned videos
-        .sort((a, b) => {
-          // Sort by createdAt descending
-          const aTime = a.createdAt?.seconds || 0;
-          const bTime = b.createdAt?.seconds || 0;
-          return bTime - aTime;
-        })
-        .slice(0, 6); // Limit to 6 videos
-      
-      setVideos(videosData);
-    } catch (error) {
-      console.error('Error fetching pinned videos:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data: allVideos = [] } = useData('videos');
+  const videos = allVideos.filter((video) => video.isPinned === true).slice(0, 6);
 
   const getEmbedUrl = (url, type) => {
     try {
@@ -57,15 +23,6 @@ const VideoGallery = () => {
       return null;
     }
   };
-
-  if (loading) {
-    return (
-      <div className="text-center py-12">
-        <div className="w-12 h-12 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-        <p className="text-gray-600">Memuat video...</p>
-      </div>
-    );
-  }
 
   if (videos.length === 0) {
     return null; // Don't show section if no pinned videos

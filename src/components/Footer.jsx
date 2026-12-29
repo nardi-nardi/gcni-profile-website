@@ -11,7 +11,7 @@ const Footer = () => {
           <div>
             <div className="flex items-center mb-4">
               <div className="w-12 h-12 bg-teal-600 rounded-full flex items-center justify-center mr-3">
-                <img className="text-white font-bold text-xl rounded-full" src="gcni-logo.png" alt="GCNI Logo" />
+                <img className="text-white font-bold text-xl rounded-full" src="/gcni-logo.png" alt="GCNI Logo" />
               </div>
               <div>
                 <h3 className="font-bold text-xl">GCNI</h3>

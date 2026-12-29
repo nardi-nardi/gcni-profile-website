@@ -1,358 +1,176 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { getAllMessages, markAsRead, markAsReplied, deleteMessage, getUnreadCount } from '../../services/messageService';
+import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { useData } from '../../services/dataStore';
+import { markAsRead, markAsReplied, deleteMessage } from '../../services/messageService';
+import { useAdminUI } from '../../components/admin/useAdminUI';
+import { Button, Empty, LoadError, Loading, Page, PageHeader, buttonClass } from '../../components/admin/ui';
+
+const filters = [
+  { value: 'all', label: 'Semua' },
+  { value: 'unread', label: 'Belum dibaca' },
+  { value: 'read', label: 'Belum dibalas' },
+  { value: 'replied', label: 'Sudah dibalas' }
+];
+
+const formatDate = (timestamp, withTime) => {
+  if (!timestamp) return '';
+  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    ...(withTime && { year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  }).format(date);
+};
+
+// 0812... menjadi 62812... supaya link WhatsApp bisa dibuka
+const toWhatsApp = (phone = '') => phone.replace(/\D/g, '').replace(/^0/, '62');
 
 const AdminMessages = () => {
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedMessage, setSelectedMessage] = useState(null);
-  const [showModal, setShowModal] = useState(false);
-  const [filter, setFilter] = useState('all'); // all, unread, read, replied
-  const [unreadCount, setUnreadCount] = useState(0);
+  const { notify, confirm } = useAdminUI();
+  const { refreshUnread } = useOutletContext();
+  const { status, data: messages = [], refresh: refreshMessages, retry } = useData('messages');
+  const [selectedId, setSelectedId] = useState(null);
+  const [filter, setFilter] = useState('all');
 
-  useEffect(() => {
-    loadMessages();
-    loadUnreadCount();
-  }, []);
-
-  const loadMessages = async () => {
-    setLoading(true);
-    const result = await getAllMessages();
-    if (result.success) {
-      setMessages(result.data);
-    }
-    setLoading(false);
+  const refresh = () => {
+    refreshMessages();
+    refreshUnread();
   };
 
-  const loadUnreadCount = async () => {
-    const result = await getUnreadCount();
-    if (result.success) {
-      setUnreadCount(result.count);
-    }
-  };
-
-  const handleOpenMessage = async (message) => {
-    setSelectedMessage(message);
-    setShowModal(true);
-    
-    // Mark as read if unread
+  const openMessage = async (message) => {
+    setSelectedId(message.id);
     if (message.status === 'unread') {
       await markAsRead(message.id);
-      loadMessages();
-      loadUnreadCount();
+      refresh();
     }
   };
 
-  const handleMarkAsReplied = async (id) => {
-    await markAsReplied(id);
-    loadMessages();
-    setShowModal(false);
+  const handleReplied = async (id) => {
+    const result = await markAsReplied(id);
+    notify(result.success ? 'Pesan ditandai sudah dibalas.' : 'Status pesan gagal diubah.', !result.success);
+    refresh();
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Apakah Anda yakin ingin menghapus pesan ini?')) {
-      const result = await deleteMessage(id);
-      if (result.success) {
-        loadMessages();
-        loadUnreadCount();
-        setShowModal(false);
-      }
+  const handleDelete = async (message) => {
+    const yes = await confirm({
+      title: 'Hapus pesan ini?',
+      body: `Pesan dari ${message.name} tidak bisa dikembalikan.`,
+      action: 'Hapus pesan',
+      danger: true
+    });
+    if (!yes) return;
+    const result = await deleteMessage(message.id);
+    notify(result.success ? 'Pesan dihapus.' : `${result.message} ${result.error}`, !result.success);
+    if (result.success) {
+      setSelectedId(null);
+      refresh();
     }
   };
 
-  const getFilteredMessages = () => {
-    if (filter === 'all') return messages;
-    return messages.filter(msg => msg.status === filter);
-  };
-
-  const getStatusBadge = (status) => {
-    const badges = {
-      unread: 'bg-blue-100 text-blue-800',
-      read: 'bg-gray-100 text-gray-800',
-      replied: 'bg-green-100 text-green-800'
-    };
-    const labels = {
-      unread: 'Belum Dibaca',
-      read: 'Sudah Dibaca',
-      replied: 'Sudah Dibalas'
-    };
-    return (
-      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${badges[status]}`}>
-        {labels[status]}
-      </span>
-    );
-  };
-
-  const formatDate = (timestamp) => {
-    if (!timestamp) return '-';
-    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-    return new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(date);
-  };
-
-  const filteredMessages = getFilteredMessages();
+  const countOf = (value) => (value === 'all' ? messages.length : messages.filter((m) => m.status === value).length);
+  const visible = filter === 'all' ? messages : messages.filter((m) => m.status === filter);
+  const selected = messages.find((m) => m.id === selectedId);
+  const whatsapp = toWhatsApp(selected?.phone);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Link
-                to="/admin/news"
-                className="text-gray-600 hover:text-gray-900 transition-colors"
-                title="Kembali ke News"
-              >
-                <i className="fas fa-arrow-left text-xl"></i>
-              </Link>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                  <i className="fas fa-envelope text-teal-600"></i>
-                  Pesan Kontak
-                  {unreadCount > 0 && (
-                    <span className="bg-red-500 text-white text-sm px-3 py-1 rounded-full">
-                      {unreadCount} baru
-                    </span>
-                  )}
-                </h1>
-                <p className="text-gray-600 mt-1">Kelola pesan dari pengunjung website</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <Page>
+      <PageHeader title="Pesan masuk" note="Dari formulir di halaman Kontak." />
 
-      {/* Filter Tabs */}
-      <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-2 overflow-x-auto py-4">
-            {[
-              { value: 'all', label: 'Semua', count: messages.length },
-              { value: 'unread', label: 'Belum Dibaca', count: messages.filter(m => m.status === 'unread').length },
-              { value: 'read', label: 'Sudah Dibaca', count: messages.filter(m => m.status === 'read').length },
-              { value: 'replied', label: 'Sudah Dibalas', count: messages.filter(m => m.status === 'replied').length }
-            ].map(tab => (
+      {status === 'loading' && <Loading />}
+      {status === 'error' && <LoadError onRetry={retry} />}
+      {status === 'ready' && messages.length === 0 && (
+        <Empty title="Belum ada pesan.">Pesan dari pengunjung situs akan muncul di sini.</Empty>
+      )}
+
+      {status === 'ready' && messages.length > 0 && (
+        <>
+          <div className={`${selected ? 'hidden lg:flex' : 'flex'} mb-4 flex-wrap gap-1`} role="group" aria-label="Saring pesan">
+            {filters.map((item) => (
               <button
-                key={tab.value}
-                onClick={() => setFilter(tab.value)}
-                className={`px-4 py-2 rounded-lg font-semibold transition-colors whitespace-nowrap ${
-                  filter === tab.value
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                }`}
+                key={item.value}
+                type="button"
+                aria-pressed={filter === item.value}
+                onClick={() => { setFilter(item.value); setSelectedId(null); }}
+                className={`${buttonClass('quiet')} ${filter === item.value ? '!bg-brand-tint !text-brand' : ''}`}
               >
-                {tab.label} ({tab.count})
+                {item.label}
+                <span className="ml-1.5 font-normal tabular-nums">{countOf(item.value)}</span>
               </button>
             ))}
           </div>
-        </div>
-      </div>
 
-      {/* Messages List */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {loading ? (
-          <div className="text-center py-20">
-            <i className="fas fa-spinner fa-spin text-6xl text-teal-600 mb-4"></i>
-            <p className="text-gray-600">Memuat pesan...</p>
-          </div>
-        ) : filteredMessages.length === 0 ? (
-          <div className="text-center py-20">
-            <i className="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
-            <p className="text-gray-600 text-lg">Tidak ada pesan</p>
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow-md overflow-hidden">
-            <div className="divide-y divide-gray-200">
-              {filteredMessages.map((message) => (
-                <div
-                  key={message.id}
-                  onClick={() => handleOpenMessage(message)}
-                  className={`p-4 sm:p-6 hover:bg-gray-50 cursor-pointer transition-colors ${
-                    message.status === 'unread' ? 'bg-blue-50' : ''
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 mb-2">
-                        {getStatusBadge(message.status)}
-                        <span className="text-xs text-gray-500">
-                          <i className="far fa-clock mr-1"></i>
-                          {formatDate(message.createdAt)}
+          <div className="overflow-hidden rounded-md border border-gray-200 bg-white lg:grid lg:min-h-[28rem] lg:grid-cols-[20rem_minmax(0,1fr)]">
+            <ul className={`${selected ? 'hidden lg:block' : ''} divide-y divide-gray-200 lg:border-r lg:border-gray-200`}>
+              {visible.length === 0 && <li className="px-4 py-6 text-gray-600">Tidak ada pesan di kelompok ini.</li>}
+              {visible.map((message) => {
+                const unread = message.status === 'unread';
+                return (
+                  <li key={message.id}>
+                    <button
+                      type="button"
+                      onClick={() => openMessage(message)}
+                      aria-current={message.id === selectedId || undefined}
+                      className={`block w-full px-4 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ${message.id === selectedId ? 'bg-brand-tint' : 'hover:bg-gray-50'}`}
+                    >
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className={`truncate ${unread ? 'font-bold' : ''}`}>{message.name}</span>
+                        <span className={`flex-shrink-0 text-sm ${unread ? 'font-semibold text-brand' : 'text-gray-600'}`}>
+                          {unread ? 'Baru' : formatDate(message.createdAt)}
                         </span>
-                      </div>
-                      
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                        {message.subject}
-                      </h3>
-                      
-                      <div className="flex items-center gap-4 text-sm text-gray-600 mb-2">
-                        <span>
-                          <i className="far fa-user mr-1"></i>
-                          {message.name}
-                        </span>
-                        <span>
-                          <i className="far fa-envelope mr-1"></i>
-                          {message.email}
-                        </span>
-                        {message.phone && (
-                          <span>
-                            <i className="fas fa-phone mr-1"></i>
-                            {message.phone}
-                          </span>
-                        )}
-                      </div>
-                      
-                      <p className="text-gray-700 line-clamp-2">
-                        {message.message}
-                      </p>
-                    </div>
-                    
-                    <button className="text-teal-600 hover:text-teal-700 flex-shrink-0">
-                      <i className="fas fa-chevron-right text-xl"></i>
+                      </span>
+                      <span className="block truncate text-sm text-gray-600">{message.message}</span>
                     </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+                  </li>
+                );
+              })}
+            </ul>
 
-      {/* Modal Detail */}
-      {showModal && selectedMessage && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            {/* Modal Header */}
-            <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">Detail Pesan</h2>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-gray-500 hover:text-gray-700 text-2xl"
-              >
-                <i className="fas fa-times"></i>
-              </button>
-            </div>
+            {selected ? (
+              <article className="px-4 py-4 lg:px-8 lg:py-6">
+                <Button variant="quiet" className="-ml-3 mb-3 lg:hidden" onClick={() => setSelectedId(null)}>
+                  Kembali ke daftar
+                </Button>
+                <h2 className="break-words text-xl font-bold">{selected.name}</h2>
+                <p className="mt-1 text-gray-600">
+                  <span className="capitalize">{selected.subject}</span>, {formatDate(selected.createdAt, true)}
+                </p>
+                <p className="mt-1 break-words text-gray-600">
+                  {selected.email}
+                  {whatsapp && <><br />{selected.phone}</>}
+                </p>
 
-            {/* Modal Body */}
-            <div className="p-6 space-y-6">
-              {/* Status & Date */}
-              <div className="flex items-center justify-between">
-                {getStatusBadge(selectedMessage.status)}
-                <span className="text-sm text-gray-500">
-                  <i className="far fa-clock mr-1"></i>
-                  {formatDate(selectedMessage.createdAt)}
-                </span>
-              </div>
+                <p className="my-6 max-w-prose whitespace-pre-wrap break-words text-[17px] leading-relaxed">{selected.message}</p>
 
-              {/* Subject */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Subjek:</label>
-                <p className="text-xl font-bold text-gray-900">{selectedMessage.subject}</p>
-              </div>
+                {selected.repliedAt && (
+                  <p className="mb-4 text-sm text-gray-600">Dibalas {formatDate(selected.repliedAt, true)}</p>
+                )}
 
-              {/* Sender Info */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Nama:</label>
-                  <p className="text-gray-900">{selectedMessage.name}</p>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Email:</label>
+                <div className="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
+                  {whatsapp && (
+                    <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className={buttonClass('primary')}>
+                      Balas lewat WhatsApp
+                    </a>
+                  )}
                   <a
-                    href={`mailto:${selectedMessage.email}`}
-                    className="text-teal-600 hover:text-teal-700"
+                    href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.subject}`)}`}
+                    onClick={() => handleReplied(selected.id)}
+                    className={buttonClass(whatsapp ? 'secondary' : 'primary')}
                   >
-                    {selectedMessage.email}
+                    Balas lewat email
                   </a>
+                  {selected.status !== 'replied' && (
+                    <Button variant="quiet" onClick={() => handleReplied(selected.id)}>Tandai sudah dibalas</Button>
+                  )}
+                  <Button variant="danger" onClick={() => handleDelete(selected)}>Hapus</Button>
                 </div>
-              </div>
-
-              {selectedMessage.phone && (
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Telepon:</label>
-                  <a
-                    href={`tel:${selectedMessage.phone}`}
-                    className="text-teal-600 hover:text-teal-700"
-                  >
-                    {selectedMessage.phone}
-                  </a>
-                </div>
-              )}
-
-              {/* Message */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Pesan:</label>
-                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                  <p className="text-gray-900 whitespace-pre-wrap">{selectedMessage.message}</p>
-                </div>
-              </div>
-
-              {/* Timestamps */}
-              {selectedMessage.readAt && (
-                <div className="text-sm text-gray-600">
-                  <i className="fas fa-check mr-1"></i>
-                  Dibaca: {formatDate(selectedMessage.readAt)}
-                </div>
-              )}
-              {selectedMessage.repliedAt && (
-                <div className="text-sm text-gray-600">
-                  <i className="fas fa-reply mr-1"></i>
-                  Dibalas: {formatDate(selectedMessage.repliedAt)}
-                </div>
-              )}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="sticky bottom-0 bg-gray-50 border-t px-6 py-4 flex flex-wrap gap-3">
-              <a
-                href={`mailto:${selectedMessage.email}?subject=Re: ${selectedMessage.subject}`}
-                className="flex-1 bg-teal-600 hover:bg-teal-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-center"
-                onClick={() => handleMarkAsReplied(selectedMessage.id)}
-              >
-                <i className="fas fa-reply mr-2"></i>
-                Balas via Email
-              </a>
-              
-              {selectedMessage.phone && (
-                <a
-                  href={`https://wa.me/${selectedMessage.phone.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-center"
-                >
-                  <i className="fab fa-whatsapp mr-2"></i>
-                  WhatsApp
-                </a>
-              )}
-              
-              {selectedMessage.status !== 'replied' && (
-                <button
-                  onClick={() => handleMarkAsReplied(selectedMessage.id)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors"
-                >
-                  <i className="fas fa-check mr-2"></i>
-                  Tandai Dibalas
-                </button>
-              )}
-              
-              <button
-                onClick={() => handleDelete(selectedMessage.id)}
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors"
-              >
-                <i className="fas fa-trash mr-2"></i>
-                Hapus
-              </button>
-            </div>
+              </article>
+            ) : (
+              <p className="hidden p-8 text-gray-600 lg:block">Pilih pesan untuk membacanya.</p>
+            )}
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </Page>
   );
 };
 

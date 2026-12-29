@@ -1,51 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { getAllNews, getNewsByCategory } from '../services/newsService';
+import { useData } from '../services/dataStore';
 import { formatDate, getCategoryColor } from '../data/newsData';
 import { fadeInUp, staggerItem, cardHover } from '../utils/animations';
 
 const Berita = () => {
-  const [filteredNews, setFilteredNews] = useState([]);
   const [activeFilter, setActiveFilter] = useState('all');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { status, data: allNews = [], retry } = useData('news');
+  const filteredNews = activeFilter === 'all'
+    ? allNews
+    : allNews.filter((news) => news.category?.toLowerCase() === activeFilter);
 
   useEffect(() => {
     document.title = 'Berita & Kegiatan GCNI School';
-    loadNews('all');
   }, []);
-
-  const loadNews = async (category = 'all') => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      let result;
-      if (category === 'all') {
-        result = await getAllNews();
-      } else {
-        // Capitalize first letter untuk match dengan Firestore data
-        const categoryCapitalized = category.charAt(0).toUpperCase() + category.slice(1);
-        result = await getNewsByCategory(categoryCapitalized);
-      }
-
-      if (result.success) {
-        setFilteredNews(result.data);
-      } else {
-        setError(result.message);
-      }
-    } catch (err) {
-      setError('Gagal memuat berita: ' + err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const filterNews = (category) => {
-    setActiveFilter(category);
-    loadNews(category);
-  };
 
   const categories = [
     { value: 'all', label: 'Semua Berita' },
@@ -89,7 +58,7 @@ const Berita = () => {
             {categories.map((category) => (
               <button
                 key={category.value}
-                onClick={() => filterNews(category.value)}
+                onClick={() => setActiveFilter(category.value)}
                 className={`px-6 py-2 rounded-lg font-semibold transition-all ${
                   activeFilter === category.value
                     ? 'bg-teal-600 text-white'
@@ -107,20 +76,19 @@ const Berita = () => {
       <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
           {/* Loading State */}
-          {loading && (
-            <div className="text-center py-20">
-              <i className="fas fa-spinner fa-spin text-6xl text-teal-600 mb-4"></i>
-              <p className="text-gray-600 text-lg">Memuat berita...</p>
+          {status === 'loading' && (
+            <div role="status" aria-label="Memuat berita" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[0, 1, 2].map((item) => <div key={item} className="h-96 rounded-xl bg-gray-200/70" />)}
             </div>
           )}
 
           {/* Error State */}
-          {error && !loading && (
+          {status === 'error' && (
             <div className="text-center py-12">
               <i className="fas fa-exclamation-triangle text-6xl text-red-400 mb-4"></i>
-              <p className="text-red-600 text-lg mb-4">{error}</p>
+              <p className="text-red-600 text-lg mb-4">Gagal memuat berita. Periksa koneksi internet.</p>
               <button
-                onClick={() => loadNews(activeFilter)}
+                onClick={retry}
                 className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
               >
                 <i className="fas fa-redo mr-2"></i>
@@ -130,7 +98,7 @@ const Berita = () => {
           )}
 
           {/* Empty State */}
-          {!loading && !error && filteredNews.length === 0 && (
+          {status === 'ready' && filteredNews.length === 0 && (
             <div className="text-center py-12">
               <i className="fas fa-newspaper text-6xl text-gray-300 mb-4"></i>
               <p className="text-gray-500 text-lg">Tidak ada berita untuk kategori ini</p>
@@ -138,7 +106,7 @@ const Berita = () => {
           )}
 
           {/* News Grid */}
-          {!loading && !error && filteredNews.length > 0 && (
+          {status === 'ready' && filteredNews.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredNews.map((news, index) => (
                 <Link

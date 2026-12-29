@@ -1,36 +1,15 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { db } from '../firebase/config';
+import PageLoader from '../components/PageLoader';
+import { useData } from '../services/dataStore';
 
 const Gallery = () => {
-  const [videos, setVideos] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { status, data: videos = [] } = useData('videos');
   const [filter, setFilter] = useState('all'); // all, youtube, shorts, reels
 
   useEffect(() => {
     document.title = 'Gallery Video - GCNI School';
-    fetchVideos();
   }, []);
-
-  const fetchVideos = async () => {
-    try {
-      const videosRef = collection(db, 'videos');
-      const q = query(videosRef, orderBy('createdAt', 'desc'));
-      const querySnapshot = await getDocs(q);
-      
-      const videosData = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      
-      setVideos(videosData);
-    } catch (error) {
-      console.error('Error fetching videos:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const getEmbedUrl = (url, type) => {
     if (type === 'youtube') {
@@ -81,16 +60,7 @@ const Gallery = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">Memuat video...</p>
-        </div>
-      </div>
-    );
-  }
+  if (status === 'loading') return <PageLoader text="Memuat galeri…" />;
 
   return (
     <div className="min-h-screen bg-gray-50">

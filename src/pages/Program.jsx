@@ -51,7 +51,7 @@ const Program = () => {
       subtitle: 'Program Hafalan Al-Qur\'an',
       description: 'Program intensif hafalan Al-Qur\'an dengan metode terbukti dan bimbingan ustadz berpengalaman untuk membentuk generasi Qur\'ani.',
       icon: 'fa-quran',
-      image: 'https://res.cloudinary.com/dof6csq4i/image/upload/v1758594705/pesantren/blog/f9blppo5nwwwgja39wp7.png',
+      image: 'https://gcni-files.gcni.workers.dev/media/c45a09f5-d9aa-4553-8831-80efff3c20b9.jpg',
       color: 'emerald',
       features: [
         'Target Hafalan 30 Juz',
@@ -69,7 +69,7 @@ const Program = () => {
       subtitle: 'Pendidikan Karakter & Adab',
       description: 'Pembentukan akhlak mulia, etika, dan sopan santun sebagai dasar kepribadian Islami yang unggul dan berkarakter.',
       icon: 'fa-handshake',
-      image: 'https://res.cloudinary.com/dtcfexttw/image/upload/v1759675078/IMG_20210304_055050_xkk59n.jpg',
+      image: 'https://gcni-files.gcni.workers.dev/media/27dea196-9211-4222-a4d5-43ecbcd65ca7.jpg',
       color: 'yellow',
       features: [
         'Pembinaan Akhlak Mulia',
@@ -87,7 +87,7 @@ const Program = () => {
       subtitle: 'Program Kewirausahaan',
       description: 'Mengembangkan jiwa wirausaha, kreativitas, dan kemandirian ekonomi sejak dini untuk mencetak santripreneur yang sukses.',
       icon: 'fa-lightbulb',
-      image: 'https://res.cloudinary.com/dtcfexttw/image/upload/v1759675082/_storage_emulated_0_Android_data_com.miui.gallery_cache_SecurityShare_IMG20250707_091615_lmc_8.4_p4w0v8.jpg',
+      image: 'https://gcni-files.gcni.workers.dev/media/6bbf6d01-4677-46bd-94c0-e4e2beb62c74.jpg',
       color: 'blue',
       features: [
         'Pelatihan Business Skill',
@@ -105,7 +105,7 @@ const Program = () => {
       subtitle: 'Kurikulum Cambridge',
       description: 'Program dengan standar internasional Cambridge untuk mempersiapkan siswa bersaing di kancah global dengan tetap berpegang pada nilai Islam.',
       icon: 'fa-globe',
-      image: 'https://res.cloudinary.com/dof6csq4i/image/upload/v1758591275/santri_zzlfdp.jpg',
+      image: 'https://gcni-files.gcni.workers.dev/media/fc0da350-c976-47fe-ae49-f738795efc82.jpg',
       color: 'purple',
       features: [
         'Kurikulum Cambridge',
@@ -123,7 +123,7 @@ const Program = () => {
       subtitle: 'Pengembangan Bahasa',
       description: 'Pusat pengembangan kemampuan berbahasa Arab dan Inggris secara intensif untuk mendukung komunikasi global dan pemahaman Islam.',
       icon: 'fa-comments',
-      image: 'https://res.cloudinary.com/dtcfexttw/image/upload/v1759675073/f_bi8ais.jpg',
+      image: 'https://gcni-files.gcni.workers.dev/media/4743f5a8-ccc5-4fb2-a3e2-9a8e95d3d616.jpg',
       color: 'red',
       features: [
         'Bahasa Arab Intensif',

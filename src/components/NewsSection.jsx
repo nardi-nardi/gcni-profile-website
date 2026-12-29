@@ -1,36 +1,11 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { getPinnedNews } from '../services/newsService';
+import { useData } from '../services/dataStore';
 import { formatDate, getCategoryColor } from '../data/newsData';
 
 const NewsSection = () => {
-  const [pinnedNews, setPinnedNews] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    loadPinnedNews();
-  }, []);
-
-  const loadPinnedNews = async () => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const result = await getPinnedNews(3);
-      
-      if (result.success) {
-        setPinnedNews(result.data);
-      } else {
-        setError(result.error);
-      }
-    } catch (err) {
-      setError('Gagal memuat berita: ' + err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { status, data: allNews = [] } = useData('news');
+  const pinnedNews = allNews.filter((news) => news.isPinned).slice(0, 3);
 
   // Animation variants
   const fadeInUp = {
@@ -62,7 +37,7 @@ const NewsSection = () => {
   };
 
   // Don't render section if no pinned news
-  if (!loading && pinnedNews.length === 0) {
+  if (status !== 'loading' && pinnedNews.length === 0) {
     return null;
   }
 
@@ -85,23 +60,14 @@ const NewsSection = () => {
         </motion.div>
 
         {/* Loading State */}
-        {loading && (
-          <div className="text-center py-12">
-            <div className="w-12 h-12 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-            <p className="text-gray-600">Memuat berita...</p>
-          </div>
-        )}
-
-        {/* Error State */}
-        {error && !loading && (
-          <div className="text-center py-12">
-            <i className="fas fa-exclamation-triangle text-6xl text-red-400 mb-4"></i>
-            <p className="text-red-600 text-lg">{error}</p>
+        {status === 'loading' && (
+          <div role="status" aria-label="Memuat berita" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[0, 1, 2].map((item) => <div key={item} className="h-96 rounded-xl bg-gray-100" />)}
           </div>
         )}
 
         {/* News Grid */}
-        {!loading && !error && pinnedNews.length > 0 && (
+        {pinnedNews.length > 0 && (
           <>
             <motion.div 
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"

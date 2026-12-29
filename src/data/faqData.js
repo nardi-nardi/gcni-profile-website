@@ -31,7 +31,7 @@ export const faqData = [
       ✓ Pas foto 3x4 (6 lembar) dan 4x6 (4 lembar)<br>
       ✓ Surat keterangan sehat dari dokter<br>
       ✓ Upload bukti pembayaran biaya pendaftaran<br>
-      Semua dokumen di-upload ke Google Form pendaftaran online`
+      Semua dokumen di-upload lewat formulir pendaftaran di situs ini. SKL, ijazah, dan surat sehat boleh menyusul`
   },
   {
     id: 4,

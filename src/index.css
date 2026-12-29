@@ -189,3 +189,13 @@
     transform: translateY(0); 
   }
 }
+
+/* Pesan memuat baru muncul kalau memang lama, supaya tidak berkedip */
+.late-loader {
+  animation: late-loader 0.2s 0.5s both;
+}
+
+@keyframes late-loader {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

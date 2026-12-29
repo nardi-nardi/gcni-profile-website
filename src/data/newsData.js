@@ -8,7 +8,7 @@ export const newsData = [
     category: "Pendaftaran",
     date: "2024-10-01",
     author: "Admin GCNI",
-    image: "https://res.cloudinary.com/dof6csq4i/image/upload/v1759636036/ppdb_2425_jyydrq.jpg",
+    image: "https://gcni-files.gcni.workers.dev/media/825ed981-b8ac-4c04-852f-10b2c97c7c2c.jpg",
     content: `
       <h2>Pembukaan Pendaftaran Santri Baru Tahun Ajaran 2024/2025</h2>
       
@@ -59,7 +59,7 @@ export const newsData = [
     category: "Prestasi",
     date: "2024-09-25",
     author: "Tim Media GCNI",
-    image: "https://res.cloudinary.com/dof6csq4i/image/upload/v1759636149/Gemini_Generated_Image_gwk2svgwk2svgwk2_ldolas.png",
+    image: "https://gcni-files.gcni.workers.dev/media/b10eb7ea-9c68-4a5a-acf7-15540ed86d41.jpg",
     content: `
       <h2>Prestasi Membanggakan: Juara 1 Tahfizh Tingkat Nasional</h2>
       
@@ -88,7 +88,7 @@ export const newsData = [
     category: "Kegiatan",
     date: "2024-09-15",
     author: "Divisi Humas",
-    image: "https://res.cloudinary.com/dof6csq4i/image/upload/v1759636456/Gemini_Generated_Image_pcqe0npcqe0npcqe_sroosp.png",
+    image: "https://gcni-files.gcni.workers.dev/media/aac5b774-b7a7-404d-818d-7232861f5170.jpg",
     content: `
       <h2>Workshop Entrepreneurship: Membangun Jiwa Wirausaha Santri</h2>
       
@@ -113,7 +113,7 @@ export const newsData = [
     category: "Kegiatan",
     date: "2024-03-20",
     author: "Tim Dakwah",
-    image: "https://res.cloudinary.com/dof6csq4i/image/upload/v1759636422/Gemini_Generated_Image_enlivuenlivuenli_zoforl.png",
+    image: "https://gcni-files.gcni.workers.dev/media/93e795ea-e412-4bd1-9bde-a01d7c1807c5.jpg",
     content: `
       <h2>Ramadhan Ceria: Menyambut Bulan Penuh Berkah</h2>
       
@@ -137,7 +137,7 @@ export const newsData = [
     category: "Beasiswa",
     date: "2024-08-10",
     author: "Divisi Beasiswa",
-    image: "https://res.cloudinary.com/dof6csq4i/image/upload/v1759636424/Gemini_Generated_Image_oka9w8oka9w8oka9_h2t87h.png",
+    image: "https://gcni-files.gcni.workers.dev/media/5bd039b5-9dad-496f-bb3d-4209f9ac4add.jpg",
     content: `
       <h2>Program Beasiswa GCNI: Tidak Ada Anak Bangsa yang Tertinggal</h2>
       
@@ -164,7 +164,7 @@ export const newsData = [
     category: "Kegiatan",
     date: "2024-07-15",
     author: "Tim Akademik",
-    image: "https://res.cloudinary.com/dof6csq4i/image/upload/v1759636424/Gemini_Generated_Image_noh2l3noh2l3noh2_p2yn0r.png",
+    image: "https://gcni-files.gcni.workers.dev/media/3917326c-82fd-447c-833a-4a6e1e909c2d.jpg",
     content: `
       <h2>Study Tour ke Malaysia: Membuka Wawasan Global Santri</h2>
       

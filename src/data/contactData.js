@@ -143,15 +143,11 @@ export const contactData = {
     
     // Form Pendaftaran
     registrationForm: {
-        googleFormUrl: "https://forms.google.com/FORM_ID_ANDA", // GANTI dengan link Google Form asli
-        description: "Form pendaftaran santri baru tahun ajaran 2025/2026",
-        tahunAjaran: "2025/2026",
         features: [
             { icon: "fa-clipboard-list", title: "Pendaftaran Online", description: "Proses cepat dan mudah" },
             { icon: "fa-comments", title: "Konsultasi Gratis", description: "Tanya dulu sebelum daftar" },
             { icon: "fa-clock", title: "Respon Cepat", description: "Tim kami akan segera menghubungi Anda" }
-        ],
-        note: "PENTING: Ganti FORM_ID_ANDA dengan ID Google Form yang sebenarnya"
+        ]
     },
     
     // Form Subjects (untuk dropdown kontak form)

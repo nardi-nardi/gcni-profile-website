@@ -1,42 +1,57 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
-import AdminLayout from './components/AdminLayout';
 import ScrollToTop from './components/ScrollToTop';
 import ProtectedRoute from './components/ProtectedRoute';
+import PageLoader from './components/PageLoader';
 import { AuthProvider } from './context/AuthContext';
+import { loadData } from './services/dataStore';
 
-// Lazy load all pages for better code splitting
-const Home = lazy(() => import('./pages/Home'));
-const Tentang = lazy(() => import('./pages/Tentang'));
-const Program = lazy(() => import('./pages/Program'));
-const Berita = lazy(() => import('./pages/Berita'));
-const Artikel = lazy(() => import('./pages/Artikel'));
-const Gallery = lazy(() => import('./pages/Gallery'));
-const FAQ = lazy(() => import('./pages/FAQ'));
-const Kontak = lazy(() => import('./pages/Kontak'));
-const Donasi = lazy(() => import('./pages/Donasi'));
-const Pendaftaran = lazy(() => import('./pages/Pendaftaran'));
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
-const AdminNews = lazy(() => import('./pages/admin/AdminNews'));
-const AdminMessages = lazy(() => import('./pages/admin/AdminMessages'));
-const AdminVideos = lazy(() => import('./pages/admin/AdminVideos'));
-const AdminPosters = lazy(() => import('./pages/admin/AdminPosters'));
+// Setiap halaman jadi file terpisah. Setelah halaman pertama tampil, sisanya
+// diunduh di latar supaya pindah halaman terasa langsung.
+const lazyPage = (load) => Object.assign(lazy(load), { preload: load });
 
-// Loading component
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-50">
-    <div className="text-center">
-      <div className="w-16 h-16 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-      <p className="text-gray-600 font-medium">Memuat halaman...</p>
-    </div>
-  </div>
-);
+const Home = lazyPage(() => import('./pages/Home'));
+const Tentang = lazyPage(() => import('./pages/Tentang'));
+const Program = lazyPage(() => import('./pages/Program'));
+const Berita = lazyPage(() => import('./pages/Berita'));
+const Artikel = lazyPage(() => import('./pages/Artikel'));
+const Gallery = lazyPage(() => import('./pages/Gallery'));
+const FAQ = lazyPage(() => import('./pages/FAQ'));
+const Kontak = lazyPage(() => import('./pages/Kontak'));
+const Donasi = lazyPage(() => import('./pages/Donasi'));
+const Pendaftaran = lazyPage(() => import('./pages/Pendaftaran'));
+const FormulirPendaftaran = lazyPage(() => import('./pages/FormulirPendaftaran'));
+const StatusPendaftaran = lazyPage(() => import('./pages/StatusPendaftaran'));
+const AdminLayout = lazyPage(() => import('./components/AdminLayout'));
+const AdminLogin = lazyPage(() => import('./pages/admin/AdminLogin'));
+const AdminNews = lazyPage(() => import('./pages/admin/AdminNews'));
+const AdminRegistrations = lazyPage(() => import('./pages/admin/AdminRegistrations'));
+const AdminMessages = lazyPage(() => import('./pages/admin/AdminMessages'));
+const AdminVideos = lazyPage(() => import('./pages/admin/AdminVideos'));
+const AdminPosters = lazyPage(() => import('./pages/admin/AdminPosters'));
+
+const publicPages = [Home, Tentang, Program, Berita, Artikel, Gallery, FAQ, Kontak, Donasi, Pendaftaran, FormulirPendaftaran, StatusPendaftaran];
+const adminPages = [AdminLayout, AdminLogin, AdminNews, AdminRegistrations, AdminMessages, AdminVideos, AdminPosters];
+
+const preloadPages = () => {
+  const isAdmin = window.location.pathname.startsWith('/admin');
+  (isAdmin ? adminPages : publicPages).forEach((page) => page.preload().catch(() => {}));
+  if (!isAdmin) ['news', 'posters', 'videos', 'settings'].forEach(loadData);
+};
+
+// Tanpa ini, kunjungan pertama ke halaman baru menampilkan layar kosong sesaat
+const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true };
 
 function App() {
+  useEffect(() => {
+    const timer = setTimeout(preloadPages, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <AuthProvider>
-      <Router>
+      <Router future={routerFuture}>
         <ScrollToTop />
         <Suspense fallback={<PageLoader />}>
           <Routes>
@@ -51,6 +66,8 @@ function App() {
               <Route path="kontak" element={<Kontak />} />
               <Route path="donasi" element={<Donasi />} />
               <Route path="pendaftaran" element={<Pendaftaran />} />
+              <Route path="pendaftaran/formulir" element={<FormulirPendaftaran />} />
+              <Route path="pendaftaran/status" element={<StatusPendaftaran />} />
             </Route>
             
             {/* Admin Login - No Protection */}
@@ -64,6 +81,7 @@ function App() {
             }>
               <Route index element={<Navigate to="/admin/news" replace />} />
               <Route path="news" element={<AdminNews />} />
+              <Route path="registrations" element={<AdminRegistrations />} />
               <Route path="messages" element={<AdminMessages />} />
               <Route path="videos" element={<AdminVideos />} />
               <Route path="posters" element={<AdminPosters />} />

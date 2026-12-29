@@ -276,7 +276,7 @@ const Home = () => {
               >
                 <div className="h-48 overflow-hidden relative">
                   <img 
-                    src="https://res.cloudinary.com/dof6csq4i/image/upload/v1758594705/pesantren/blog/f9blppo5nwwwgja39wp7.png" 
+                    src="https://gcni-files.gcni.workers.dev/media/c45a09f5-d9aa-4553-8831-80efff3c20b9.jpg" 
                     alt="Program Tahfidz"
                     className="w-full h-full object-cover"
                   />
@@ -305,7 +305,7 @@ const Home = () => {
               >
                 <div className="h-48 overflow-hidden relative">
                   <img 
-                    src="https://res.cloudinary.com/dtcfexttw/image/upload/v1759675078/IMG_20210304_055050_xkk59n.jpg" 
+                    src="https://gcni-files.gcni.workers.dev/media/27dea196-9211-4222-a4d5-43ecbcd65ca7.jpg" 
                     alt="Program Courtesy"
                     className="w-full h-full object-cover"
                   />
@@ -334,7 +334,7 @@ const Home = () => {
               >
                 <div className="h-48 overflow-hidden relative">
                   <img 
-                    src="https://res.cloudinary.com/dtcfexttw/image/upload/v1759675082/_storage_emulated_0_Android_data_com.miui.gallery_cache_SecurityShare_IMG20250707_091615_lmc_8.4_p4w0v8.jpg" 
+                    src="https://gcni-files.gcni.workers.dev/media/6bbf6d01-4677-46bd-94c0-e4e2beb62c74.jpg" 
                     alt="Program Entrepreneurship"
                     className="w-full h-full object-cover"
                   />
@@ -363,7 +363,7 @@ const Home = () => {
               >
               <div className="h-48 overflow-hidden relative">
                 <img 
-                  src="https://res.cloudinary.com/dof6csq4i/image/upload/v1758591275/santri_zzlfdp.jpg" 
+                  src="https://gcni-files.gcni.workers.dev/media/fc0da350-c976-47fe-ae49-f738795efc82.jpg" 
                   alt="International Program"
                   className="w-full h-full object-cover"
                 />
@@ -392,7 +392,7 @@ const Home = () => {
               >
               <div className="h-48 overflow-hidden relative">
                 <img 
-                  src="https://res.cloudinary.com/dtcfexttw/image/upload/v1759675073/f_bi8ais.jpg" 
+                  src="https://gcni-files.gcni.workers.dev/media/4743f5a8-ccc5-4fb2-a3e2-9a8e95d3d616.jpg" 
                   alt="Language Development Center"
                   className="w-full h-full object-cover"
                 />

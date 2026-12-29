@@ -8,7 +8,7 @@ import { auth, googleProvider, db } from '../firebase/config';
 
 // Super Admin Whitelist (Email yang selalu bisa akses)
 const SUPER_ADMINS = [
-  'gcnigroup@gmail.com',  // 👈 GANTI DENGAN EMAIL KAMU
+  'gcniorg@gmail.com', // samakan dengan firestore.rules
   // 'admin2@example.com',  // Bisa tambah lebih banyak
 ];
 

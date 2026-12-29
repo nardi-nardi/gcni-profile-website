@@ -38,7 +38,7 @@ const Header = () => {
           <div className="flex items-center justify-between py-4">
             <Link to="/" className="flex items-center">
               <img 
-                src="gcni-logo.png" 
+                src="/gcni-logo.png" 
                 alt="Logo GCNI" 
                 className="w-12 h-12 rounded-full mr-3"
                 onError={(e) => {
@@ -74,7 +74,7 @@ const Header = () => {
               <Link to="/faq" className={`font-medium transition-colors ${location.pathname === '/faq' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
                 FAQ
               </Link>
-              <Link to="/pendaftaran" className={`font-medium transition-colors ${location.pathname === '/pendaftaran' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
+              <Link to="/pendaftaran" className={`font-medium transition-colors ${location.pathname.startsWith('/pendaftaran') ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
                 Pendaftaran
               </Link>
               <Link to="/kontak" className={`font-medium transition-colors ${location.pathname === '/kontak' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
@@ -172,7 +172,7 @@ const Header = () => {
             <Link
               to="/pendaftaran"
               onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${location.pathname === '/pendaftaran' ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
+              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${location.pathname.startsWith('/pendaftaran') ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
             >
               <i className="fas fa-user-graduate mr-3"></i>Pendaftaran
             </Link>

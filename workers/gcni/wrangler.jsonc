@@ -1,0 +1,30 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "gcni-files",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "vars": {
+    "FIREBASE_PROJECT": "gcni-backend",
+    "ALLOWED_ORIGINS": "https://gcni-profile-website.vercel.app,http://localhost:5173"
+  },
+  // Rahasia UPLOAD_SECRET dipasang lewat: wrangler secret put UPLOAD_SECRET
+  "secrets": { "required": ["UPLOAD_SECRET"] },
+  "r2_buckets": [
+    // MEDIA: gambar berita dan poster, boleh dilihat siapa saja
+    { "binding": "MEDIA", "bucket_name": "gcni-media" },
+    // BERKAS: dokumen pendaftar, hanya bisa dibuka admin lewat Worker ini
+    { "binding": "BERKAS", "bucket_name": "gcni-berkas-pendaftar" }
+  ],
+  "ratelimits": [
+    { "name": "START_LIMIT", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } },
+    { "name": "UPLOAD_LIMIT", "namespace_id": "4102", "simple": { "limit": 40, "period": 60 } }
+  ],
+  // Setiap hari pukul 02.00 WIB: hapus berkas dari formulir yang tidak jadi dikirim
+  "triggers": { "crons": ["0 19 * * *"] }
+}

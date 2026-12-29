@@ -1,83 +1,37 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { getNewsById, getAllNews } from '../services/newsService';
+import { useData } from '../services/dataStore';
 import { formatDate } from '../data/newsData';
+import PageLoader from '../components/PageLoader';
 
 const Artikel = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const [article, setArticle] = useState(null);
-  const [relatedArticles, setRelatedArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { status, data: allNews = [] } = useData('news');
+  const article = allNews.find((news) => news.id === id);
+  const relatedArticles = article
+    ? allNews.filter((news) => news.category === article.category && news.id !== id).slice(0, 3)
+    : [];
+  const title = article?.title;
 
   useEffect(() => {
-    loadArticle();
-  }, [id]);
-
-  const loadArticle = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      // Get article by ID
-      const result = await getNewsById(id);
-      
-      if (!result.success || !result.data) {
-        setError('Artikel tidak ditemukan');
-        setTimeout(() => navigate('/berita'), 2000);
-        return;
-      }
-
-      setArticle(result.data);
-      document.title = `${result.data.title} - GCNI`;
-
-      // Get related articles (same category, excluding current)
-      const allNewsResult = await getAllNews();
-      if (allNewsResult.success) {
-        const related = allNewsResult.data
-          .filter(news => 
-            news.category === result.data.category && 
-            news.id !== result.data.id
-          )
-          .slice(0, 3);
-        setRelatedArticles(related);
-      }
-
-      // Scroll to top
-      window.scrollTo(0, 0);
-    } catch (err) {
-      setError('Gagal memuat artikel: ' + err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    if (title) document.title = `${title} - GCNI`;
+  }, [title]);
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(window.location.href);
     alert('Link berhasil disalin!');
   };
 
-  // Loading State
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <i className="fas fa-spinner fa-spin text-6xl text-teal-600 mb-4"></i>
-          <p className="text-gray-600 text-lg">Memuat artikel...</p>
-        </div>
-      </div>
-    );
-  }
+  if (status === 'loading') return <PageLoader text="Memuat artikel…" />;
 
   // Error State
-  if (error) {
+  if (!article) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <i className="fas fa-exclamation-triangle text-6xl text-red-400 mb-4"></i>
-          <p className="text-red-600 text-lg mb-4">{error}</p>
+          <p className="text-red-600 text-lg mb-4">{status === 'error' ? 'Artikel gagal dimuat. Periksa koneksi internet.' : 'Artikel tidak ditemukan'}</p>
           <Link
             to="/berita"
             className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors inline-block"
@@ -92,10 +46,6 @@ const Artikel = () => {
         </div>
       </div>
     );
-  }
-
-  if (!article) {
-    return null;
   }
 
   const shareUrl = encodeURIComponent(window.location.href);

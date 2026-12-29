@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion';
 import { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import contactData, { getWhatsAppLink } from '../data/contactData';
+import { defaultAcademicYear } from '../data/registrationData';
+import { useData } from '../services/dataStore';
 
 const Pendaftaran = () => {
   useEffect(() => {
@@ -8,6 +11,8 @@ const Pendaftaran = () => {
   }, []);
 
   const [activeTab, setActiveTab] = useState('info');
+  const { data: settings } = useData('settings');
+  const isClosed = settings?.isOpen === false;
 
   // Animation variants
   const variants = useMemo(() => ({
@@ -86,9 +91,21 @@ const Pendaftaran = () => {
       color: 'purple'
     },
     {
+      icon: 'fa-users',
+      title: 'KTP Orang Tua atau Wali',
+      description: 'Foto atau scan KTP ayah dan ibu, atau KTP wali',
+      color: 'emerald'
+    },
+    {
+      icon: 'fa-book-open',
+      title: 'Rapor Terakhir',
+      description: 'Halaman nilai semester terakhir (kalau ada)',
+      color: 'blue'
+    },
+    {
       icon: 'fa-hospital',
       title: 'Surat Keterangan Sehat',
-      description: 'Surat keterangan sehat dari dokter',
+      description: 'Surat keterangan sehat dari dokter, boleh menyusul',
       color: 'red'
     },
     {
@@ -110,14 +127,14 @@ const Pendaftaran = () => {
     {
       step: '01',
       title: 'Isi Formulir & Upload Berkas',
-      description: 'Isi formulir pendaftaran online via Google Form. Upload semua berkas yang diperlukan dalam format digital.',
+      description: 'Isi formulir pendaftaran di situs ini, lalu upload foto atau PDF berkasnya. Kamu akan mendapat nomor pendaftaran untuk mengecek status.',
       icon: 'fa-clipboard-list',
       color: 'emerald'
     },
     {
       step: '02',
       title: 'Bayar Biaya Pendaftaran',
-      description: 'Transfer biaya pendaftaran Rp 100.000 ke rekening yang tertera, lalu upload bukti pembayaran ke form.',
+      description: 'Transfer biaya pendaftaran Rp 100.000 ke rekening di formulir atau yang dikirim panitia lewat WhatsApp, lalu upload buktinya.',
       icon: 'fa-money-bill-wave',
       color: 'green'
     },
@@ -233,7 +250,7 @@ const Pendaftaran = () => {
             transition={{ ...transition, delay: 0.3 }}
           >
             <i className="fas fa-calendar-alt mr-2"></i>
-            Tahun Ajaran {contactData.registrationForm.tahunAjaran}
+            Tahun Ajaran {settings?.tahunAjaran || defaultAcademicYear()}
           </motion.div>
         </div>
       </section>
@@ -279,7 +296,7 @@ const Pendaftaran = () => {
               <div className="p-8 md:p-12 flex flex-col justify-center items-center text-center bg-gradient-to-br from-gray-50 to-white">
                 <div className="mb-8 w-full">
                   <div className="inline-block px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full text-sm font-semibold mb-4">
-                    <i className="fas fa-star mr-1"></i> Pendaftaran Dibuka
+                    <i className="fas fa-star mr-1"></i> {isClosed ? 'Pendaftaran Ditutup' : 'Pendaftaran Dibuka'}
                   </div>
                   <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
                     Segera Daftar!
@@ -290,16 +307,17 @@ const Pendaftaran = () => {
                 </div>
                 
                 {/* CTA Button */}
-                <a 
-                  href={contactData.registrationForm.googleFormUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
+                <Link
+                  to="/pendaftaran/formulir"
                   className="group inline-flex items-center justify-center bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl mb-4 w-full md:w-auto"
                 >
                   <i className="fas fa-clipboard-list mr-3 text-xl"></i>
                   <span>Daftar Sekarang</span>
                   <i className="fas fa-arrow-right ml-3 group-hover:translate-x-1 transition-transform"></i>
-                </a>
+                </Link>
+                <Link to="/pendaftaran/status" className="font-semibold text-emerald-700 hover:underline">
+                  Sudah mendaftar? Cek status
+                </Link>
                 
                 <p className="text-sm text-gray-500 mt-4">
                   <i className="fas fa-lock mr-1"></i> Data Anda aman dan terlindungi
@@ -604,7 +622,7 @@ const Pendaftaran = () => {
                       <ul className="text-gray-700 space-y-1 text-sm">
                         <li>• Semua berkas harus dalam kondisi baik dan jelas (tidak rusak/luntur)</li>
                         <li>• Legalisir dilakukan oleh sekolah asal</li>
-                        <li>• Berkas dapat dikirim via pos atau diserahkan langsung saat daftar ulang</li>
+                        <li>• Saat mendaftar cukup upload foto atau scan. Berkas fisik diserahkan saat daftar ulang</li>
                         <li>• Simpan salinan berkas untuk keperluan sendiri</li>
                       </ul>
                     </div>
@@ -863,16 +881,14 @@ const Pendaftaran = () => {
             Jangan lewatkan kesempatan emas ini! Daftarkan putra-putri Anda sekarang dan jadilah bagian dari generasi Qur'ani yang unggul.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href={contactData.registrationForm.googleFormUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/pendaftaran/formulir"
               className="inline-flex items-center justify-center bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
             >
               <i className="fas fa-clipboard-list mr-2"></i>
               Daftar Sekarang
               <i className="fas fa-arrow-right ml-2"></i>
-            </a>
+            </Link>
             <a
               href={getWhatsAppLink('Halo, saya ingin konsultasi tentang pendaftaran santri baru')}
               target="_blank"
