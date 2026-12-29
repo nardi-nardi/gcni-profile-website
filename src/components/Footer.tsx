@@ -1,174 +1,74 @@
 import Link from 'next/link';
-import contactData from '../data/contactData';
+import contactData, { getWhatsAppLink } from '../data/contactData';
 
-const Footer = () => {
-  const currentYear = new Date().getFullYear();
+const { address, social, operatingHours } = contactData;
 
-  return (
-    <footer className="bg-gray-900 text-white py-16">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <div className="flex items-center mb-4">
-              <div className="w-12 h-12 bg-teal-600 rounded-full flex items-center justify-center mr-3">
-                <img className="text-white font-bold text-xl rounded-full" src="/gcni-logo.png" alt="GCNI Logo" />
-              </div>
-              <div>
-                <h3 className="font-bold text-xl">GCNI</h3>
-                <p className="text-sm text-gray-400">Global Cahaya Nubuwwah Insani</p>
-              </div>
-            </div>
-            <p className="text-gray-400 mb-4">
-              Yayasan pendidikan Islam yang berkomitmen mencetak generasi Qur'ani yang berakhlak mulia dan berjiwa entrepreneur.
-            </p>
-            <div className="flex space-x-3 mt-4">
-              <a 
-                href={contactData.social.instagram.url} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-800 hover:bg-pink-600 rounded-full flex items-center justify-center transition-colors"
-                aria-label="Instagram GCNI"
-              >
-                <i className="fab fa-instagram text-lg"></i>
-              </a>
-              <a 
-                href={contactData.social.youtube.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-800 hover:bg-red-600 rounded-full flex items-center justify-center transition-colors"
-                aria-label="YouTube GCNI"
-              >
-                <i className="fab fa-youtube text-lg"></i>
-              </a>
-              <a 
-                href={contactData.social.tiktok.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center transition-colors"
-                aria-label="TikTok GCNI"
-              >
-                <i className="fab fa-tiktok text-lg"></i>
-              </a>
-              <a 
-                href={`https://wa.me/${contactData.whatsapp}`} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-800 hover:bg-green-600 rounded-full flex items-center justify-center transition-colors"
-                aria-label="WhatsApp GCNI"
-              >
-                <i className="fab fa-whatsapp text-lg"></i>
-              </a>
+const halaman = [
+  { label: 'Tentang Kami', href: '/tentang' },
+  { label: 'Program', href: '/program' },
+  { label: 'Pendaftaran', href: '/pendaftaran' },
+  { label: 'Berita', href: '/berita' },
+  { label: 'Galeri', href: '/gallery' },
+  { label: 'Tanya Jawab', href: '/faq' },
+  { label: 'Kontak', href: '/kontak' },
+  { label: 'Donasi', href: '/donasi' }
+];
+
+const mediaSosial = [
+  { label: 'Instagram', href: social.instagram.url },
+  { label: 'YouTube', href: social.youtube.url },
+  { label: 'TikTok', href: social.tiktok.url }
+];
+
+const tautan = 'inline-block py-1 transition-colors hover:text-white hover:underline';
+
+const Footer = () => (
+  <footer className="bg-[#123b33] py-14 text-teal-50">
+    <div className="container mx-auto px-4">
+      <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_1.2fr_1fr]">
+        <div>
+          <div className="mb-4 flex items-center">
+            <img src="/gcni-logo.png" alt="" className="mr-3 size-12 rounded-full" />
+            <div>
+              <p className="text-xl font-bold text-white">GCNI</p>
+              <p className="text-sm">Global Cahaya Nubuwwah Insani</p>
             </div>
           </div>
-
-          <div>
-            <h4 className="font-semibold text-lg mb-4">Program</h4>
-            <ul className="space-y-2 text-gray-400">
-              <li>
-                <Link href="/program" className="hover:text-teal-400 transition-colors">
-                  IEBS (SMP & SMA)
-                </Link>
-              </li>
-              <li>
-                <Link href="/program" className="hover:text-teal-400 transition-colors">
-                  Tahfizh Qur'an
-                </Link>
-              </li>
-              <li>
-                <Link href="/program" className="hover:text-teal-400 transition-colors">
-                  TPQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/program" className="hover:text-teal-400 transition-colors">
-                  International Program
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-lg mb-4">Informasi</h4>
-            <ul className="space-y-2 text-gray-400">
-              <li>
-                <Link href="/tentang" className="hover:text-teal-400 transition-colors">
-                  Tentang Kami
-                </Link>
-              </li>
-              <li>
-                <Link href="/program" className="hover:text-teal-400 transition-colors">
-                  Program Kami
-                </Link>
-              </li>
-              <li>
-                <Link href="/pendaftaran" className="hover:text-teal-400 transition-colors">
-                  Pendaftaran
-                </Link>
-              </li>
-              <li>
-                <Link href="/berita" className="hover:text-teal-400 transition-colors">
-                  Berita & Artikel
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="hover:text-teal-400 transition-colors">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/kontak" className="hover:text-teal-400 transition-colors">
-                  Kontak
-                </Link>
-              </li>
-              <li>
-                <Link href="/donasi" className="hover:text-teal-400 transition-colors">
-                  Donasi
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-lg mb-4">Kontak Kami</h4>
-            <div className="space-y-3 text-gray-400">
-              <div className="flex items-start">
-                <i className="fas fa-map-marker-alt mr-3 mt-1 text-teal-400"></i>
-                <div>
-                  <p className="text-sm">{contactData.address.street}</p>
-                  <p className="text-sm">{contactData.address.district}</p>
-                  <p className="text-sm">{contactData.address.regency}, {contactData.address.province}</p>
-                  <p className="text-sm">{contactData.address.postalCode}</p>
-                </div>
-              </div>
-              <div className="flex items-center">
-                <i className="fab fa-whatsapp mr-3 text-teal-400"></i>
-                <a href={`https://wa.me/${contactData.whatsapp}`} className="hover:text-white transition-colors">
-                  {contactData.whatsappFormatted}
-                </a>
-              </div>
-              <div className="flex items-center">
-                <i className="fas fa-envelope mr-3 text-teal-400"></i>
-                <a href={`mailto:${contactData.email}`} className="hover:text-white transition-colors">
-                  {contactData.email}
-                </a>
-              </div>
-              <div className="mt-4 pt-4 border-t border-gray-800">
-                <p className="text-sm text-gray-500">Jam Operasional:</p>
-                <p className="text-sm">Senin - Jumat: {contactData.operatingHours.weekdays}</p>
-                <p className="text-sm">Sabtu: {contactData.operatingHours.saturday}</p>
-                <p className="text-sm text-teal-400">WhatsApp: {contactData.operatingHours.whatsapp24x7}</p>
-              </div>
-            </div>
-          </div>
+          <p>Pondok pesantren yang mendidik generasi Qur'ani berakhlak mulia dan berjiwa entrepreneur.</p>
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-          <p>&copy; {currentYear} GCNI - Global Cahaya Nubuwwah Insani. All rights reserved.</p>
-          <p className="text-sm mt-2 text-gray-500">Islamic Entrepreneurship Boarding School</p>
+        <div>
+          <h2 className="mb-3 text-lg font-semibold text-white">Halaman</h2>
+          <ul className="grid grid-cols-2 gap-x-4">
+            {halaman.map(({ label, href }) => <li key={href}><Link href={href} className={tautan}>{label}</Link></li>)}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="mb-3 text-lg font-semibold text-white">Kontak</h2>
+          <p>{address.street}, {address.district}</p>
+          <p className="mb-2">{address.regency}, {address.province} {address.postalCode}</p>
+          <a href={getWhatsAppLink()} target="_blank" rel="noopener noreferrer" className={tautan}>WhatsApp {contactData.whatsappFormatted}</a>
+          <a href={`mailto:${contactData.email}`} className={tautan}>{contactData.email}</a>
+          <p className="mt-2">Senin - Jumat: {operatingHours.weekdays}</p>
+          <p>Sabtu: {operatingHours.saturday}</p>
+        </div>
+
+        <div>
+          <h2 className="mb-3 text-lg font-semibold text-white">Media Sosial</h2>
+          <ul>
+            {mediaSosial.map(({ label, href }) => (
+              <li key={label}><a href={href} target="_blank" rel="noopener noreferrer" className={tautan}>{label}</a></li>
+            ))}
+          </ul>
         </div>
       </div>
-    </footer>
-  );
-};
+
+      <p className="mt-10 border-t border-white/20 pt-6 text-center text-sm">
+        &copy; {new Date().getFullYear()} GCNI, Islamic Entrepreneurship Boarding School
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

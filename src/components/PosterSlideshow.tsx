@@ -1,238 +1,111 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { useData } from '../services/dataStore';
 import type { Poster } from '../types';
+import { Panah, Silang } from './Bagian';
+
+const tombolGeser = 'absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-teal-800 shadow-lg transition-colors hover:bg-teal-50';
 
 const PosterSlideshow = ({ posters: initial }: { posters?: Poster[] }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
   const { status, data: posters = [] } = useData('posters', initial);
-  const [fullscreenImage, setFullscreenImage] = useState<Poster | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [fullscreen, setFullscreen] = useState<Poster | null>(null);
+  const total = posters.length;
+  const poster = posters[currentIndex];
 
-  // Disable scroll when fullscreen is open
+  // Kunci gulir dan tutup dengan Esc selama gambar penuh terbuka
   useEffect(() => {
-    if (fullscreenImage) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFullscreen(null);
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
     };
-  }, [fullscreenImage]);
+  }, [fullscreen]);
 
-  // Auto slide setiap 5 detik
+  // Ganti poster tiap 5 detik
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => 
-        prevIndex === posters.length - 1 ? 0 : prevIndex + 1
-      );
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [posters.length]);
-
-  const goToSlide = (index: number) => {
-    setCurrentIndex(index);
-  };
-
-  const goToPrevious = () => {
-    setCurrentIndex((prevIndex) => 
-      prevIndex === 0 ? posters.length - 1 : prevIndex - 1
-    );
-  };
-
-  const goToNext = () => {
-    setCurrentIndex((prevIndex) => 
-      prevIndex === posters.length - 1 ? 0 : prevIndex + 1
-    );
-  };
+    if (total < 2 || fullscreen) return;
+    const timer = setInterval(() => setCurrentIndex((i) => (i + 1) % total), 5000);
+    return () => clearInterval(timer);
+  }, [total, fullscreen]);
 
   if (status === 'loading') {
-    return (
-      <div className="relative w-full max-w-5xl mx-auto">
-        <div role="status" aria-label="Memuat poster" className="aspect-video md:aspect-21/9 bg-gray-200 rounded-2xl" />
-      </div>
-    );
+    return <div role="status" aria-label="Memuat poster" className="mx-auto aspect-video w-full max-w-5xl rounded-xl bg-gray-200 md:aspect-21/9" />;
   }
 
-  if (posters.length === 0) {
-    return (
-      <div className="relative w-full max-w-5xl mx-auto">
-        <div className="aspect-video md:aspect-21/9 bg-gray-100 rounded-2xl flex items-center justify-center">
-          <div className="text-center">
-            <i className="fas fa-images text-6xl text-gray-300 mb-4"></i>
-            <p className="text-gray-500 text-lg">Belum ada poster tersedia</p>
-          </div>
-        </div>
-      </div>
-    );
+  if (!poster) {
+    return <p className="mx-auto max-w-5xl rounded-xl bg-[#e3f1ea] py-16 text-center text-lg text-gray-700">Belum ada pengumuman baru</p>;
   }
 
   return (
-    <div className="relative w-full max-w-5xl mx-auto">
-      {/* Main Slideshow Container */}
-      <div className="relative aspect-video md:aspect-21/9 bg-gray-900 rounded-2xl overflow-hidden shadow-2xl">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentIndex}
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="absolute inset-0"
-          >
-            <div 
-              className="relative w-full h-full group cursor-pointer"
-              onClick={() => setFullscreenImage(posters[currentIndex])}
-            >
-              <img
-                src={posters[currentIndex].imageUrl}
-                alt={posters[currentIndex].title}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              
-              {/* Overlay gradient */}
-              <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent"></div>
-              
-              {/* Fullscreen Icon - Shows on hover */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/30">
-                <div className="bg-white/90 backdrop-blur-xs rounded-full p-4 transform group-hover:scale-110 transition-transform duration-300">
-                  <i className="fas fa-expand text-3xl text-gray-900"></i>
-                </div>
-              </div>
-            </div>
-            
-            {/* Poster Info */}
-            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 text-white">
-              <motion.h3 
-                className="text-2xl md:text-4xl font-bold mb-2"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                {posters[currentIndex].title}
-              </motion.h3>
-              {posters[currentIndex].description && (
-                <motion.p 
-                  className="text-sm md:text-base text-gray-200 line-clamp-1"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                >
-                  {posters[currentIndex].description}
-                  {posters[currentIndex].description.length > 80 && (
-                    <span className="ml-2 text-yellow-400 font-semibold cursor-pointer">...more</span>
-                  )}
-                </motion.p>
-              )}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Navigation Arrows */}
-        <button
-          onClick={goToPrevious}
-          className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 bg-emerald-600 hover:bg-emerald-700 md:bg-white/20 md:hover:bg-white/40 md:backdrop-blur-xs text-white p-2 md:p-3 rounded-full transition-all duration-300 hover:scale-110 z-10 shadow-lg"
-          aria-label="Previous slide"
-        >
-          <i className="fas fa-chevron-left text-sm md:text-xl"></i>
-        </button>
-        <button
-          onClick={goToNext}
-          className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 bg-emerald-600 hover:bg-emerald-700 md:bg-white/20 md:hover:bg-white/40 md:backdrop-blur-xs text-white p-2 md:p-3 rounded-full transition-all duration-300 hover:scale-110 z-10 shadow-lg"
-          aria-label="Next slide"
-        >
-          <i className="fas fa-chevron-right text-sm md:text-xl"></i>
-        </button>
-      </div>
-
-      {/* Dots Indicator */}
-      <div className="flex justify-center gap-2 mt-6">
-        {posters.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => goToSlide(index)}
-            className={`transition-all duration-300 rounded-full ${
-              index === currentIndex
-                ? 'w-8 h-3 bg-emerald-600'
-                : 'w-3 h-3 bg-gray-300 hover:bg-gray-400'
-            }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
-      </div>
-
-      {/* Slide Counter */}
-      <div className="text-center mt-4 text-gray-600 font-medium">
-        <span className="text-emerald-600 font-bold">{currentIndex + 1}</span> / {posters.length}
-      </div>
-
-      {/* Fullscreen Image Modal */}
-      <AnimatePresence>
-        {fullscreenImage && (
-          <motion.div
+    <div className="mx-auto w-full max-w-5xl">
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-teal-900 shadow-lg md:aspect-21/9">
+        <AnimatePresence initial={false}>
+          <motion.button
+            key={poster.id}
+            type="button"
+            onClick={() => setFullscreen(poster)}
+            aria-label={`Lihat ukuran penuh: ${poster.title}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 overflow-hidden"
-            onClick={() => setFullscreenImage(null)}
+            transition={{ duration: 0.5 }}
+            className="absolute inset-0 block h-full w-full text-left"
           >
-            {/* Close Button */}
-            <button
-              className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors z-10"
-              onClick={() => setFullscreenImage(null)}
-            >
-              <i className="fas fa-times text-3xl"></i>
+            <img src={poster.imageUrl} alt="" className="h-full w-full object-cover" />
+            <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-6 pt-20 pb-5 text-white md:px-20">
+              <span className="line-clamp-2 text-xl font-bold md:text-3xl">{poster.title}</span>
+              {poster.description && <span className="mt-1 line-clamp-1 text-gray-100">{poster.description}</span>}
+            </span>
+          </motion.button>
+        </AnimatePresence>
+
+        {total > 1 && (
+          <>
+            <button type="button" onClick={() => setCurrentIndex((currentIndex + total - 1) % total)} aria-label="Poster sebelumnya" className={`${tombolGeser} left-3`}>
+              <Panah arah="kiri" />
             </button>
+            <button type="button" onClick={() => setCurrentIndex((currentIndex + 1) % total)} aria-label="Poster berikutnya" className={`${tombolGeser} right-3`}>
+              <Panah arah="kanan" />
+            </button>
+          </>
+        )}
+      </div>
 
-            {/* Image Container - Stack vertically (gambar di atas, teks di bawah) */}
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ type: "spring", damping: 25 }}
-              className="flex flex-col items-center justify-start w-full max-w-7xl h-full overflow-y-auto py-4 md:py-8 px-2 md:px-4"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Image */}
-              <div className="relative w-full shrink-0 flex items-center justify-center mb-4 md:mb-6">
-                <img
-                  src={fullscreenImage.imageUrl}
-                  alt={fullscreenImage.title}
-                  className="max-w-full max-h-[60vh] md:max-h-[70vh] object-contain rounded-lg shadow-2xl"
-                  style={{ display: 'block' }}
-                  onLoad={(e) => {
-                    // Set description box width to match image width
-                    const image = e.currentTarget;
-                    const descBox = image.parentElement?.nextElementSibling;
-                    if (descBox instanceof HTMLElement) {
-                      descBox.style.width = image.offsetWidth + 'px';
-                      descBox.style.maxWidth = '100%'; // Ensure it doesn't overflow on mobile
-                    }
-                  }}
-                />
-              </div>
-              
-              {/* Image Info - Always below image, width matches image */}
-              <div className="bg-gray-900/90 backdrop-blur-xs rounded-lg md:rounded-xl p-4 md:p-8 shadow-2xl">
-                <h3 className="text-white text-lg md:text-3xl font-bold mb-3 md:mb-4">
-                  {fullscreenImage.title}
-                </h3>
-                {fullscreenImage.description && (
-                  <p className="text-gray-200 text-xs md:text-lg leading-relaxed whitespace-pre-wrap wrap-break-word">
-                    {fullscreenImage.description}
-                  </p>
-                )}
-              </div>
-            </motion.div>
+      {total > 1 && (
+        <div className="mt-4 flex justify-center">
+          {posters.map((item, i) => (
+            <button key={item.id} type="button" onClick={() => setCurrentIndex(i)} aria-label={`Poster ${i + 1}`} aria-current={i === currentIndex} className="p-2">
+              <span className={`block h-3 rounded-full transition-all ${i === currentIndex ? 'w-8 bg-teal-700' : 'w-3 bg-gray-300'}`} />
+            </button>
+          ))}
+        </div>
+      )}
 
-            {/* Instructions */}
-            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-xs md:text-sm opacity-75">
-              <i className="fas fa-mouse-pointer mr-2"></i>
-              Klik di luar gambar atau tombol X untuk menutup
+      <AnimatePresence>
+        {fullscreen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={fullscreen.title}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 overflow-y-auto bg-black/95 px-4 py-16"
+            onClick={() => setFullscreen(null)}
+          >
+            <button type="button" autoFocus onClick={() => setFullscreen(null)} aria-label="Tutup" className="fixed top-3 right-3 z-10 flex size-11 items-center justify-center rounded-full bg-white text-gray-900">
+              <Silang />
+            </button>
+            <div className="mx-auto max-w-3xl" onClick={(e) => e.stopPropagation()}>
+              <img src={fullscreen.imageUrl} alt={fullscreen.title} className="mx-auto max-h-[70vh] rounded-lg object-contain" />
+              <h3 className="mt-6 text-xl font-bold text-white md:text-2xl">{fullscreen.title}</h3>
+              {fullscreen.description && <p className="mt-2 leading-relaxed whitespace-pre-wrap text-gray-200">{fullscreen.description}</p>}
             </div>
           </motion.div>
         )}

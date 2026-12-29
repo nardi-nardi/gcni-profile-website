@@ -1,797 +1,147 @@
-'use client';
+import { Ajakan, Hero, JudulBagian, Muncul } from '../components/Bagian';
+import { GambarBenda, PohonTumbuh, type JenisBenda } from '../components/BendaArt';
+import { NgajiDiBawahPohon } from '../components/PemandanganArt';
 
-import { motion } from 'framer-motion';
-import Link from 'next/link';
+const karakter = [
+  { nama: 'Morality', isi: ['Aqidah Salimah', 'Ibadah Shalihah'] },
+  { nama: 'Intellectuality', isi: ['Syumuliyyatul Fahm (Pemahaman yang Menyeluruh)', 'Wasatiyyatul Fikr (Pemikiran yang Moderat)'] },
+  { nama: 'Responsibility', isi: ['Mandiri Ekonomi', "Nafi'un Lighoirihi (Bermanfaat bagi Sesama)"] }
+];
 
-const Tentang = () => {
-  // Animation variants
-  const variants = {
-    fadeUp: {
-      hidden: { opacity: 0, y: 50 },
-      visible: { opacity: 1, y: 0 }
-    },
-    fadeRight: {
-      hidden: { opacity: 0, x: -50 },
-      visible: { opacity: 1, x: 0 }
-    },
-    fadeLeft: {
-      hidden: { opacity: 0, x: 50 },
-      visible: { opacity: 1, x: 0 }
-    },
-    zoomIn: {
-      hidden: { opacity: 0, scale: 0.8 },
-      visible: { opacity: 1, scale: 1 }
-    }
-  };
+const perjalanan = [
+  { nama: 'Pendirian', isi: "Yayasan Global Cahaya Nubuwwah Insani (GCNI) didirikan untuk mencetak generasi Qur'ani yang berakhlak mulia, cerdas, dan berjiwa entrepreneur." },
+  { nama: 'Program Tahfidz', isi: "Tahfidz Al-Qur'an menjadi program unggulan, dengan target hafalan 30 juz, metode yang terstruktur, dan bimbingan ustadz berpengalaman." },
+  { nama: 'SMP dan SMA', isi: 'Jenjang formal dibuka dengan menggabungkan kurikulum nasional, kurikulum Cambridge, dan pendidikan Islam.' },
+  { nama: 'Islamic Entrepreneurship', isi: 'Pondok berjalan dengan lima program unggulan: Tahfidz, Courtesy, Entrepreneurship, International Program, dan Language Development Center.' },
+  { nama: 'Masa Kini', isi: 'Fasilitas, program, dan mutu belajar terus dikembangkan supaya santri membawa manfaat bagi umat dan bangsa.' }
+];
 
-  const transition = { duration: 0.6, ease: "easeOut" as const };
+const nilai: { jenis: JenisBenda; title: string; text: string }[] = [
+  { jenis: 'quran', title: "Qur'ani", text: "Al-Qur'an menjadi pedoman utama dalam kehidupan dan pendidikan." },
+  { jenis: 'salim', title: 'Akhlak Mulia', text: 'Karakter dibentuk sesuai ajaran Rasulullah SAW.' },
+  { jenis: 'inovatif', title: 'Inovatif', text: 'Cara belajar dikembangkan mengikuti perkembangan zaman.' },
+  { jenis: 'mitra', title: 'Kemitraan', text: 'Bekerja sama dengan berbagai pihak untuk kemajuan bersama.' }
+];
 
-  return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-        <section className="relative pt-32 pb-20 bg-linear-to-r from-teal-600 to-teal-800 text-white">
-          <div className="absolute inset-0 bg-black/20"></div>
-          <div className="relative container mx-auto px-4 text-center">
-            <motion.div 
-              className="w-20 h-20 bg-white/20 backdrop-blur-xs rounded-full flex items-center justify-center mx-auto mb-6"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.zoomIn}
-              transition={transition}
-            >
-              <i className="fas fa-info-circle text-5xl text-white"></i>
-            </motion.div>
-            <motion.h1 
-              className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 wrap-break-word"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.fadeUp}
-              transition={transition}
-            >
-              <span className="gradient-text">Tentang GCNI</span>
-            </motion.h1>
-            <motion.p 
-              className="text-lg sm:text-xl md:text-2xl text-teal-100 max-w-3xl mx-auto px-4"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.fadeUp}
-              transition={{ ...transition, delay: 0.2 }}
-            >
-              Mengenal lebih dekat Yayasan Global Cahaya Nurbuwwah Insani dan perjalanan kami dalam mendidik generasi Qur'ani
-            </motion.p>
-          </div>
-        </section>
+const kurikulum: typeof nilai = [
+  { jenis: 'nasional', title: 'Kurikulum Nasional', text: 'Standar pendidikan Indonesia yang komprehensif.' },
+  { jenis: 'cambridge', title: 'Standar Cambridge', text: 'Kurikulum internasional untuk daya saing global.' },
+  { jenis: 'kitab', title: 'Pendidikan Islam', text: 'Nilai-nilai luhur Islam sebagai fondasi.' }
+];
 
-        {/* Visi Misi Section */}
-        <section className="py-12 md:py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-              {/* Visi */}
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeRight}
-                transition={transition}
-              >
-                <div className="bg-emerald-50 rounded-2xl p-6 md:p-8">
-                  <div className="flex items-center mb-4 md:mb-6">
-                    <div className="w-12 h-12 md:w-16 md:h-16 bg-emerald-600 rounded-full flex items-center justify-center mr-3 md:mr-4 shrink-0">
-                      <i className="fas fa-eye text-xl md:text-2xl text-white"></i>
-                    </div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Visi</h2>
-                  </div>
-                  <p className="text-gray-700 text-base md:text-lg leading-relaxed wrap-break-word mb-6">
-                    Terbentuknya santripreneur berjiwa leader dengan 3 karakter:
-                  </p>
-                  
-                  <div className="space-y-4">
-                    {/* Morality */}
-                    <div className="bg-white rounded-xl p-4">
-                      <h3 className="font-bold text-emerald-600 mb-2 flex items-center">
-                        <i className="fas fa-praying-hands mr-2"></i>
-                        1. Morality
-                      </h3>
-                      <ul className="space-y-1 ml-6 text-gray-700 text-sm">
-                        <li className="flex items-start">
-                          <span className="mr-2">•</span>
-                          <span>Aqidah Salimah</span>
-                        </li>
-                        <li className="flex items-start">
-                          <span className="mr-2">•</span>
-                          <span>Ibadah Shalihah</span>
-                        </li>
-                      </ul>
-                    </div>
+const caraBelajar: typeof nilai = [
+  { jenis: 'selidik', title: 'Inquiry', text: 'Santri mencari tahu sendiri lewat pengamatan.' },
+  { jenis: 'proyek', title: 'Project', text: 'Santri belajar sambil membuat karya.' },
+  { jenis: 'bersama', title: 'Collaborative', text: 'Santri belajar dan berdiskusi berkelompok.' },
+  { jenis: 'renung', title: 'Reflective', text: 'Santri merenungkan apa yang sudah dipelajari.' }
+];
 
-                    {/* Intellectuality */}
-                    <div className="bg-white rounded-xl p-4">
-                      <h3 className="font-bold text-emerald-600 mb-2 flex items-center">
-                        <i className="fas fa-brain mr-2"></i>
-                        2. Intellectuality
-                      </h3>
-                      <ul className="space-y-1 ml-6 text-gray-700 text-sm">
-                        <li className="flex items-start">
-                          <span className="mr-2">•</span>
-                          <span>Syumuliyyatul Fahm (Pemahaman yang Menyeluruh)</span>
-                        </li>
-                        <li className="flex items-start">
-                          <span className="mr-2">•</span>
-                          <span>Wasatiyyatul Fikr (Pemikiran yang Moderat)</span>
-                        </li>
-                      </ul>
-                    </div>
+const penjelasan = [
+  { judul: 'Nilai Islam di setiap pelajaran', isi: ["Pelajaran dikaitkan dengan ayat Al-Qur'an dan Hadits", 'Akhlak dikuatkan dalam setiap kegiatan', 'Adab dipraktikkan dalam kehidupan sehari-hari'] },
+  { judul: 'Contohnya di kelas', isi: ["Sains dikaitkan dengan ayat Al-Qur'an", 'Geometri dipelajari lewat seni Islam', 'Bahasa memakai standar Cambridge', 'Penilaian formatif dan portofolio'] },
+  { judul: 'Dibantu teknologi', isi: ['LMS (Learning Management System)', 'Media interaktif', 'Kolaborasi digital'] }
+];
 
-                    {/* Responsibility */}
-                    <div className="bg-white rounded-xl p-4">
-                      <h3 className="font-bold text-emerald-600 mb-2 flex items-center">
-                        <i className="fas fa-hands-helping mr-2"></i>
-                        3. Responsibility
-                      </h3>
-                      <ul className="space-y-1 ml-6 text-gray-700 text-sm">
-                        <li className="flex items-start">
-                          <span className="mr-2">•</span>
-                          <span>Mandiri Ekonomi</span>
-                        </li>
-                        <li className="flex items-start">
-                          <span className="mr-2">•</span>
-                          <span>Nafi'un Lighoirihi (Bermanfaat bagi Sesama)</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Misi */}
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeLeft}
-                transition={transition}
-              >
-                <div className="bg-yellow-50 rounded-2xl p-6 md:p-8 h-full">
-                  <div className="flex items-center mb-4 md:mb-6">
-                    <div className="w-12 h-12 md:w-16 md:h-16 bg-yellow-500 rounded-full flex items-center justify-center mr-3 md:mr-4 shrink-0">
-                      <i className="fas fa-bullseye text-xl md:text-2xl text-white"></i>
-                    </div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Misi</h2>
-                  </div>
-                  <div className="bg-white rounded-xl p-6">
-                    <p className="text-gray-700 text-base md:text-lg leading-relaxed wrap-break-word">
-                      Menyelenggarakan proses pendidikan Islami yang <strong>komprehensif</strong>, <strong>universal</strong>, <strong>informatif</strong>, dan <strong>kontributif</strong> berbasis <strong>Islamic Entrepreneurship</strong> untuk kemajuan bangsa Indonesia dan umat Islam dunia.
-                    </p>
-                  </div>
-
-                  <div className="mt-6 space-y-3">
-                    <div className="flex items-start bg-white rounded-lg p-3">
-                      <i className="fas fa-check-circle text-yellow-500 mt-1 mr-3 shrink-0"></i>
-                      <span className="text-gray-700 text-sm md:text-base">Pendidikan Islami yang komprehensif</span>
-                    </div>
-                    <div className="flex items-start bg-white rounded-lg p-3">
-                      <i className="fas fa-check-circle text-yellow-500 mt-1 mr-3 shrink-0"></i>
-                      <span className="text-gray-700 text-sm md:text-base">Universal dan informatif</span>
-                    </div>
-                    <div className="flex items-start bg-white rounded-lg p-3">
-                      <i className="fas fa-check-circle text-yellow-500 mt-1 mr-3 shrink-0"></i>
-                      <span className="text-gray-700 text-sm md:text-base">Kontributif berbasis Islamic Entrepreneurship</span>
-                    </div>
-                    <div className="flex items-start bg-white rounded-lg p-3">
-                      <i className="fas fa-check-circle text-yellow-500 mt-1 mr-3 shrink-0"></i>
-                      <span className="text-gray-700 text-sm md:text-base">Untuk kemajuan bangsa dan umat Islam</span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* Sejarah Section */}
-        <section className="py-12 md:py-20 bg-gray-50">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-12 md:mb-16">
-                <motion.h2 
-                  className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 md:mb-6 px-4 wrap-break-word"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
-                  variants={variants.fadeUp}
-                  transition={transition}
-                >
-                  Perjalanan GCNI
-                </motion.h2>
-                <motion.p 
-                  className="text-base sm:text-lg md:text-xl text-gray-600 px-4"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
-                  variants={variants.fadeUp}
-                  transition={{ ...transition, delay: 0.1 }}
-                >
-                  Langkah demi langkah dalam mengabdi untuk pendidikan umat
-                </motion.p>
-              </div>
-
-              <div className="space-y-8 md:space-y-12">
-                {/* Timeline Item 1 */}
-                <motion.div 
-                  className="flex items-start gap-4 md:gap-6"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
-                  variants={variants.fadeUp}
-                  transition={{ ...transition, delay: 0.2 }}
-                >
-                  <div className="shrink-0 w-16 h-16 md:w-20 md:h-20 bg-emerald-600 rounded-full flex items-center justify-center">
-                    <i className="fas fa-flag text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 md:p-6 shadow-lg hover-lift flex-1 min-w-0">
-                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2 md:mb-3 wrap-break-word">Fase Awal - Pendirian</h3>
-                    <p className="text-gray-600 text-sm md:text-base wrap-break-word">
-                      Yayasan Global Cahaya Nubuwwah Insani (GCNI) didirikan dengan visi mulia untuk mencetak generasi Qur'ani yang berakhlak mulia, cerdas, dan berjiwa entrepreneur. Dimulai dengan komitmen kuat untuk berkontribusi dalam pendidikan Islam yang berkualitas.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Timeline Item 2 */}
-                <motion.div 
-                  className="flex items-start gap-4 md:gap-6"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
-                  variants={variants.fadeUp}
-                  transition={{ ...transition, delay: 0.3 }}
-                >
-                  <div className="shrink-0 w-16 h-16 md:w-20 md:h-20 bg-green-600 rounded-full flex items-center justify-center">
-                    <i className="fas fa-book-quran text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 md:p-6 shadow-lg hover-lift flex-1 min-w-0">
-                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2 md:mb-3 wrap-break-word">Fase Pengembangan - Program Tahfidz</h3>
-                    <p className="text-gray-600 text-sm md:text-base wrap-break-word">
-                      Meluncurkan program Tahfidz Al-Qur'an sebagai program unggulan, dengan metode pembelajaran yang terstruktur dan bimbingan ustadz berpengalaman. Target hafalan 30 juz dengan pembinaan karakter Islami yang komprehensif.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Timeline Item 3 */}
-                <motion.div 
-                  className="flex items-start gap-4 md:gap-6"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
-                  variants={variants.fadeUp}
-                  transition={{ ...transition, delay: 0.4 }}
-                >
-                  <div className="shrink-0 w-16 h-16 md:w-20 md:h-20 bg-blue-600 rounded-full flex items-center justify-center">
-                    <i className="fas fa-school text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 md:p-6 shadow-lg hover-lift flex-1 min-w-0">
-                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2 md:mb-3 wrap-break-word">Fase Ekspansi - Jenjang Pendidikan</h3>
-                    <p className="text-gray-600 text-sm md:text-base wrap-break-word">
-                      Membuka jenjang pendidikan formal SMP dan SMA dengan mengintegrasikan kurikulum nasional, kurikulum Cambridge, dan nilai-nilai pendidikan Islam. Fokus pada pembentukan santripreneur yang berkarakter dan berprestasi.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Timeline Item 4 */}
-                <motion.div 
-                  className="flex items-start gap-4 md:gap-6"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
-                  variants={variants.fadeUp}
-                  transition={{ ...transition, delay: 0.5 }}
-                >
-                  <div className="shrink-0 w-16 h-16 md:w-20 md:h-20 bg-purple-600 rounded-full flex items-center justify-center">
-                    <i className="fas fa-rocket text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 md:p-6 shadow-lg hover-lift flex-1 min-w-0">
-                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2 md:mb-3 wrap-break-word">Fase Transformasi - Islamic Entrepreneurship</h3>
-                    <p className="text-gray-600 text-sm md:text-base wrap-break-word">
-                      Mengimplementasikan konsep Islamic Entrepreneurship Boarding School dengan 5 program unggulan: Tahfidz, Courtesy, Entrepreneurship, International Program, dan Language Development Center. Mewujudkan lulusan yang mandiri, berkarakter, dan siap bersaing global.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Timeline Item 5 - Present */}
-                <motion.div 
-                  className="flex items-start gap-4 md:gap-6"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
-                  variants={variants.fadeUp}
-                  transition={{ ...transition, delay: 0.6 }}
-                >
-                  <div className="shrink-0 w-16 h-16 md:w-20 md:h-20 bg-yellow-600 rounded-full flex items-center justify-center">
-                    <i className="fas fa-star text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 md:p-6 shadow-lg hover-lift flex-1 min-w-0">
-                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2 md:mb-3 wrap-break-word">Masa Kini - Terus Berkembang</h3>
-                    <p className="text-gray-600 text-sm md:text-base wrap-break-word">
-                      GCNI terus berkomitmen untuk memberikan pendidikan Islam terbaik dengan mengembangkan fasilitas, program, dan kualitas pembelajaran. Bersama mewujudkan generasi santripreneur berjiwa leader yang membawa keberkahan bagi umat dan bangsa.
-                    </p>
-                  </div>
-                </motion.div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Nilai-Nilai Section */}
-        <section className="py-12 md:py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12 md:mb-16">
-              <motion.h2 
-                className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 md:mb-6 px-4 wrap-break-word"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={transition}
-              >
-                Nilai-Nilai Kami
-              </motion.h2>
-              <motion.p 
-                className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.1 }}
-              >
-                Landasan moral dan spiritual yang menjadi pedoman dalam setiap langkah perjalanan kami
-              </motion.p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-              {/* Nilai 1 */}
-              <motion.div 
-                className="group"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.2 }}
-              >
-                <div className="bg-white rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 h-full">
-                  <div className="w-16 h-16 md:w-20 md:h-20 bg-linear-to-br from-teal-500 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-4 md:mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                    <i className="fas fa-quran text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-3 md:mb-4 text-center">Qur'ani</h3>
-                  <p className="text-gray-600 text-sm md:text-base text-center leading-relaxed">
-                    Menjadikan Al-Qur'an sebagai pedoman utama dalam kehidupan dan pendidikan
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Nilai 2 */}
-              <motion.div 
-                className="group"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.3 }}
-              >
-                <div className="bg-white rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 h-full">
-                  <div className="w-16 h-16 md:w-20 md:h-20 bg-linear-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-4 md:mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                    <i className="fas fa-heart text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-3 md:mb-4 text-center">Akhlak Mulia</h3>
-                  <p className="text-gray-600 text-sm md:text-base text-center leading-relaxed">
-                    Membentuk karakter yang berakhlak mulia sesuai dengan ajaran Rasulullah SAW
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Nilai 3 */}
-              <motion.div 
-                className="group"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.4 }}
-              >
-                <div className="bg-white rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 h-full">
-                  <div className="w-16 h-16 md:w-20 md:h-20 bg-linear-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 md:mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                    <i className="fas fa-lightbulb text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-3 md:mb-4 text-center">Inovatif</h3>
-                  <p className="text-gray-600 text-sm md:text-base text-center leading-relaxed">
-                    Mengembangkan metode pembelajaran yang inovatif dan sesuai perkembangan zaman
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Nilai 4 */}
-              <motion.div 
-                className="group"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.5 }}
-              >
-                <div className="bg-white rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 h-full">
-                  <div className="w-16 h-16 md:w-20 md:h-20 bg-linear-to-br from-yellow-500 to-yellow-600 rounded-2xl flex items-center justify-center mx-auto mb-4 md:mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                    <i className="fas fa-handshake text-2xl md:text-3xl text-white"></i>
-                  </div>
-                  <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-3 md:mb-4 text-center">Kemitraan</h3>
-                  <p className="text-gray-600 text-sm md:text-base text-center leading-relaxed">
-                    Membangun kemitraan yang kuat dengan berbagai pihak untuk kemajuan bersama
-                  </p>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* Blended Curriculum Section */}
-        <section className="py-12 md:py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12 md:mb-16">
-              <motion.h2 
-                className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 md:mb-6 px-4 wrap-break-word"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={transition}
-              >
-                <span className="gradient-text">Blended Curriculum</span>
-              </motion.h2>
-              <motion.p 
-                className="text-base sm:text-lg md:text-xl text-gray-600 px-4 max-w-3xl mx-auto"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.1 }}
-              >
-                Kurikulum Unggulan yang Mengintegrasikan Tiga Pilar Utama
-              </motion.p>
-            </div>
-
-            {/* Tiga Pilar Kurikulum */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              <motion.div 
-                className="bg-emerald-50 rounded-xl p-6 text-center"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={transition}
-              >
-                <div className="w-16 h-16 bg-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-book text-2xl text-white"></i>
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Kurikulum Nasional</h3>
-                <p className="text-gray-600">Standar pendidikan Indonesia yang komprehensif</p>
-              </motion.div>
-
-              <motion.div 
-                className="bg-blue-50 rounded-xl p-6 text-center"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.1 }}
-              >
-                <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-globe text-2xl text-white"></i>
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Standar Cambridge</h3>
-                <p className="text-gray-600">Kurikulum internasional untuk daya saing global</p>
-              </motion.div>
-
-              <motion.div 
-                className="bg-yellow-50 rounded-xl p-6 text-center"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.2 }}
-              >
-                <div className="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-mosque text-2xl text-white"></i>
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Pendidikan Islam</h3>
-                <p className="text-gray-600">Nilai-nilai luhur Islam sebagai fondasi</p>
-              </motion.div>
-            </div>
-
-            {/* Keunggulan */}
-            <motion.div 
-              className="bg-linear-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 mb-8"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.fadeUp}
-              transition={transition}
-            >
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">Keunggulan Blended Curriculum:</h3>
-              <div className="grid md:grid-cols-3 gap-4">
-                <div className="flex items-start">
-                  <i className="fas fa-check-circle text-emerald-600 mr-3 mt-1"></i>
-                  <span className="text-gray-700">Lulusan berdaya saing global</span>
-                </div>
-                <div className="flex items-start">
-                  <i className="fas fa-check-circle text-emerald-600 mr-3 mt-1"></i>
-                  <span className="text-gray-700">Pembentukan karakter mulia</span>
-                </div>
-                <div className="flex items-start">
-                  <i className="fas fa-check-circle text-emerald-600 mr-3 mt-1"></i>
-                  <span className="text-gray-700">Kesiapan menghadapi masa depan</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Metode Pembelajaran */}
-            <div className="grid md:grid-cols-2 gap-6 mb-8">
-              <motion.div
-                className="bg-white rounded-xl p-6 shadow-lg"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeRight}
-                transition={transition}
-              >
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Metode Pembelajaran:</h3>
-                <ul className="space-y-3">
-                  <li className="flex items-start">
-                    <i className="fas fa-search text-emerald-600 mr-3 mt-1"></i>
-                    <span className="text-gray-700">Inquiry-Based Learning</span>
-                  </li>
-                  <li className="flex items-start">
-                    <i className="fas fa-project-diagram text-emerald-600 mr-3 mt-1"></i>
-                    <span className="text-gray-700">Project-Based Learning</span>
-                  </li>
-                  <li className="flex items-start">
-                    <i className="fas fa-users text-emerald-600 mr-3 mt-1"></i>
-                    <span className="text-gray-700">Collaborative Learning</span>
-                  </li>
-                  <li className="flex items-start">
-                    <i className="fas fa-brain text-emerald-600 mr-3 mt-1"></i>
-                    <span className="text-gray-700">Reflective Learning</span>
-                  </li>
-                </ul>
-              </motion.div>
-
-              <motion.div
-                className="bg-white rounded-xl p-6 shadow-lg"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeLeft}
-                transition={transition}
-              >
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Contoh Integrasi:</h3>
-                <ul className="space-y-3">
-                  <li className="flex items-start">
-                    <i className="fas fa-flask text-blue-600 mr-3 mt-1"></i>
-                    <span className="text-gray-700">Sains dikaitkan dengan ayat Al-Qur'an</span>
-                  </li>
-                  <li className="flex items-start">
-                    <i className="fas fa-shapes text-blue-600 mr-3 mt-1"></i>
-                    <span className="text-gray-700">Geometri melalui seni Islam</span>
-                  </li>
-                  <li className="flex items-start">
-                    <i className="fas fa-language text-blue-600 mr-3 mt-1"></i>
-                    <span className="text-gray-700">Bahasa berbasis standar Cambridge</span>
-                  </li>
-                  <li className="flex items-start">
-                    <i className="fas fa-chart-line text-blue-600 mr-3 mt-1"></i>
-                    <span className="text-gray-700">Penilaian formatif & portofolio</span>
-                  </li>
-                </ul>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* Konsep Pembelajaran Section */}
-        <section className="py-12 md:py-20 bg-gray-50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12 md:mb-16">
-              <motion.h2 
-                className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 md:mb-6 px-4 wrap-break-word"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={transition}
-              >
-                <span className="gradient-text">Konsep Pembelajaran</span>
-              </motion.h2>
-              <motion.p 
-                className="text-base sm:text-lg md:text-xl text-gray-600 px-4 max-w-3xl mx-auto"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.fadeUp}
-                transition={{ ...transition, delay: 0.1 }}
-              >
-                Pembelajaran Aktif, Bermakna, dan Berkarakter
-              </motion.p>
-            </div>
-
-            {/* Empat Pilar Pembelajaran */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-              <motion.div 
-                className="bg-white rounded-xl p-6 shadow-lg text-center hover-lift"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.zoomIn}
-                transition={transition}
-              >
-                <div className="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-search text-2xl text-white"></i>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Inquiry</h3>
-                <p className="text-gray-600 text-sm">Pembelajaran berbasis penyelidikan</p>
-              </motion.div>
-
-              <motion.div 
-                className="bg-white rounded-xl p-6 shadow-lg text-center hover-lift"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.zoomIn}
-                transition={{ ...transition, delay: 0.1 }}
-              >
-                <div className="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-project-diagram text-2xl text-white"></i>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Project</h3>
-                <p className="text-gray-600 text-sm">Pembelajaran berbasis proyek</p>
-              </motion.div>
-
-              <motion.div 
-                className="bg-white rounded-xl p-6 shadow-lg text-center hover-lift"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.zoomIn}
-                transition={{ ...transition, delay: 0.2 }}
-              >
-                <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-users text-2xl text-white"></i>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Collaborative</h3>
-                <p className="text-gray-600 text-sm">Pembelajaran kolaboratif</p>
-              </motion.div>
-
-              <motion.div 
-                className="bg-white rounded-xl p-6 shadow-lg text-center hover-lift"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={variants.zoomIn}
-                transition={{ ...transition, delay: 0.3 }}
-              >
-                <div className="w-16 h-16 bg-cyan-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-brain text-2xl text-white"></i>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Reflective</h3>
-                <p className="text-gray-600 text-sm">Pembelajaran reflektif</p>
-              </motion.div>
-            </div>
-
-            {/* Integrasi Nilai Islam */}
-            <motion.div 
-              className="bg-white rounded-2xl p-8 shadow-lg mb-8"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.fadeUp}
-              transition={transition}
-            >
-              <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">Integrasi Nilai Islam</h3>
-              <div className="grid md:grid-cols-3 gap-6">
-                <div className="text-center">
-                  <i className="fas fa-quran text-4xl text-emerald-600 mb-3"></i>
-                  <h4 className="font-bold text-gray-900 mb-2">Ayat Qur'an & Hadits</h4>
-                  <p className="text-gray-600 text-sm">Integrasi nilai-nilai Al-Qur'an dan Hadits dalam setiap pembelajaran</p>
-                </div>
-                <div className="text-center">
-                  <i className="fas fa-heart text-4xl text-emerald-600 mb-3"></i>
-                  <h4 className="font-bold text-gray-900 mb-2">Penguatan Akhlak</h4>
-                  <p className="text-gray-600 text-sm">Pembentukan karakter dan akhlak mulia dalam setiap aktivitas</p>
-                </div>
-                <div className="text-center">
-                  <i className="fas fa-praying-hands text-4xl text-emerald-600 mb-3"></i>
-                  <h4 className="font-bold text-gray-900 mb-2">Penerapan Adab</h4>
-                  <p className="text-gray-600 text-sm">Praktik adab Islami dalam kehidupan sehari-hari</p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Teknologi Pendukung */}
-            <motion.div 
-              className="bg-linear-to-br from-blue-50 to-indigo-50 rounded-2xl p-8"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.fadeUp}
-              transition={transition}
-            >
-              <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">Didukung Teknologi</h3>
-              <div className="flex flex-wrap justify-center gap-4">
-                <div className="bg-white rounded-lg px-6 py-3 shadow-sm">
-                  <i className="fas fa-laptop-code text-blue-600 mr-2"></i>
-                  <span className="text-gray-700">LMS (Learning Management System)</span>
-                </div>
-                <div className="bg-white rounded-lg px-6 py-3 shadow-sm">
-                  <i className="fas fa-video text-blue-600 mr-2"></i>
-                  <span className="text-gray-700">Media Interaktif</span>
-                </div>
-                <div className="bg-white rounded-lg px-6 py-3 shadow-sm">
-                  <i className="fas fa-network-wired text-blue-600 mr-2"></i>
-                  <span className="text-gray-700">Kolaborasi Digital</span>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="py-12 md:py-20 bg-emerald-600">
-          <div className="container mx-auto px-4 text-center">
-            <motion.h2 
-              className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 md:mb-6"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.fadeUp}
-              transition={transition}
-            >
-              Bergabunglah dengan Misi Kami
-            </motion.h2>
-            <motion.p 
-              className="text-lg md:text-xl text-teal-100 mb-6 md:mb-8 max-w-3xl mx-auto px-4"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.fadeUp}
-              transition={{ ...transition, delay: 0.1 }}
-            >
-              Mari bersama-sama membangun generasi Qur'ani yang siap menghadapi tantangan masa depan
-            </motion.p>
-            <motion.div 
-              className="flex flex-col sm:flex-row gap-4 justify-center px-4"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={variants.fadeUp}
-              transition={{ ...transition, delay: 0.2 }}
-            >
-              <Link
-                href="/program"
-                className="inline-flex items-center justify-center bg-white text-emerald-600 px-6 md:px-8 py-3 md:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg text-sm md:text-base"
-              >
-                <i className="fas fa-graduation-cap mr-2"></i>
-                Lihat Program Kami
-              </Link>
-              <Link
-                href="/donasi"
-                className="inline-flex items-center justify-center bg-yellow-400 text-gray-900 px-6 md:px-8 py-3 md:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg text-sm md:text-base"
-              >
-                <i className="fas fa-heart mr-2"></i>
-                Dukung Misi Kami
-              </Link>
-            </motion.div>
-          </div>
-        </section>
+const Kartu = ({ items, kolom }: { items: typeof nilai; kolom: string }) => (
+  <div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${kolom}`}>
+    {items.map((item) => (
+      <div key={item.jenis} className="overflow-hidden rounded-xl bg-white shadow-lg">
+        <GambarBenda jenis={item.jenis} />
+        <div className="p-5">
+          <h3 className="mb-2 text-lg font-bold text-gray-900">{item.title}</h3>
+          <p className="text-gray-600">{item.text}</p>
+        </div>
       </div>
-  );
-};
+    ))}
+  </div>
+);
+
+const Tentang = () => (
+  <div className="min-h-screen">
+    <Hero title="Tentang GCNI" text="Pondok pesantren di Purwakarta">
+      <NgajiDiBawahPohon />
+    </Hero>
+
+    <section className="bg-white py-16">
+      <Muncul className="container mx-auto max-w-5xl px-4">
+        <JudulBagian title="Visi" text="Terbentuknya santripreneur berjiwa leader dengan 3 karakter" />
+        <div className="grid divide-y divide-gray-200 border-y border-gray-200 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {karakter.map((item) => (
+            <div key={item.nama} className="py-6 md:px-6">
+              <h3 className="mb-2 text-xl font-bold text-teal-700">{item.nama}</h3>
+              <ul className="space-y-1 text-gray-700">
+                {item.isi.map((isi) => <li key={isi}>{isi}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Muncul>
+      <Muncul className="container mx-auto mt-14 max-w-3xl px-4 text-center">
+        <h2 className="text-3xl font-bold text-gray-900 md:text-4xl">Misi</h2>
+        <p className="mt-4 text-lg leading-relaxed text-gray-700">
+          Menyelenggarakan proses pendidikan Islami yang komprehensif, universal, informatif, dan kontributif berbasis <strong>Islamic Entrepreneurship</strong> untuk kemajuan bangsa Indonesia dan umat Islam dunia.
+        </p>
+      </Muncul>
+    </section>
+
+    <section className="bg-gray-50 py-16">
+      <div className="container mx-auto max-w-3xl px-4">
+        <JudulBagian title="Perjalanan GCNI" text="Seperti pohon, pondok ini tumbuh pelan-pelan" />
+        <ol className="space-y-8">
+          {perjalanan.map((item, i) => (
+            <li key={item.nama}>
+              <Muncul className="flex items-center gap-5 md:gap-8">
+                <div className="w-24 shrink-0 md:w-32"><PohonTumbuh tahap={i + 1} /></div>
+                <div>
+                  <h3 className="mb-1 text-xl font-bold text-gray-900">{item.nama}</h3>
+                  <p className="text-gray-600">{item.isi}</p>
+                </div>
+              </Muncul>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section className="bg-white py-16">
+      <Muncul className="container mx-auto max-w-6xl px-4">
+        <JudulBagian title="Nilai yang Kami Pegang" />
+        <Kartu items={nilai} kolom="lg:grid-cols-4" />
+      </Muncul>
+    </section>
+
+    <section className="bg-gray-50 py-16">
+      <Muncul className="container mx-auto max-w-6xl px-4">
+        <JudulBagian title="Blended Curriculum" text="Tiga kurikulum yang dipelajari bersama" />
+        <Kartu items={kurikulum} kolom="lg:grid-cols-3" />
+        <p className="mx-auto mt-8 max-w-3xl text-center text-gray-700">
+          Hasilnya, lulusan yang berdaya saing global, berkarakter mulia, dan siap menghadapi masa depan.
+        </p>
+      </Muncul>
+    </section>
+
+    <section className="bg-white py-16">
+      <Muncul className="container mx-auto max-w-6xl px-4">
+        <JudulBagian title="Cara Santri Belajar" />
+        <Kartu items={caraBelajar} kolom="lg:grid-cols-4" />
+        <div className="mt-12 grid gap-8 border-t border-gray-200 pt-10 md:grid-cols-3">
+          {penjelasan.map((item) => (
+            <div key={item.judul}>
+              <h3 className="mb-3 text-lg font-bold text-gray-900">{item.judul}</h3>
+              <ul className="list-disc space-y-1.5 pl-5 text-gray-700 marker:text-teal-600">
+                {item.isi.map((isi) => <li key={isi}>{isi}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Muncul>
+    </section>
+
+    <Ajakan
+      title="Tumbuh Bersama GCNI"
+      links={[{ label: 'Lihat Program', href: '/program' }, { label: 'Bantu dengan Donasi', href: '/donasi' }]}
+    />
+  </div>
+);
 
 export default Tentang;

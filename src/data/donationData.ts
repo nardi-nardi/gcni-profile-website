@@ -14,10 +14,8 @@ interface PaymentMethod {
     id: string;
     name: string;
     description: string;
-    icon: string;
-    color: string;
     accounts?: { bank: string; accountNumber: string; accountName: string }[];
-    wallets?: { name: string; number: string; icon: string; color: string }[];
+    wallets?: { name: string; number: string }[];
     qrCodeUrl?: string;
 }
 
@@ -37,22 +35,10 @@ export const donationData = {
 
     // Donation purposes
     purposes: [
-        {
-            icon: "fa-building",
-            text: "Pembangunan gedung dan infrastruktur"
-        },
-        {
-            icon: "fa-chalkboard-teacher",
-            text: "Pengadaan fasilitas pembelajaran"
-        },
-        {
-            icon: "fa-mosque",
-            text: "Program pendidikan keagamaan"
-        },
-        {
-            icon: "fa-hands-helping",
-            text: "Kegiatan sosial dan dakwah"
-        }
+        "Pembangunan gedung dan infrastruktur",
+        "Pengadaan fasilitas pembelajaran",
+        "Program pendidikan keagamaan",
+        "Kegiatan sosial dan dakwah"
     ],
 
     // Payment methods
@@ -61,8 +47,6 @@ export const donationData = {
             id: "bank",
             name: "Transfer Bank",
             description: "Bank BTN & Bank BSI",
-            icon: "fa-university",
-            color: "blue",
             accounts: [
                 {
                     bank: "Bank BTN",
@@ -79,48 +63,16 @@ export const donationData = {
         {
             id: "ewallet",
             name: "E-Wallet",
-            description: "Hubungi admin untuk informasi E-Wallet",
-            icon: "fa-mobile-alt",
-            color: "green",
+            description: "Nomornya diberikan lewat WhatsApp",
             wallets: []
         },
         {
             id: "qris",
             name: "QRIS",
-            description: "Scan QR Code",
-            icon: "fa-qrcode",
-            color: "purple",
+            description: "Kode QR dikirim lewat WhatsApp",
             qrCodeUrl: "/images/donation/qris-code.png" // Path ke gambar QRIS
         }
     ] as PaymentMethod[],
-
-    // Impact statistics
-    impact: [
-        {
-            icon: "fa-building",
-            count: "100%",
-            label: "Pembangunan Infrastruktur",
-            color: "teal"
-        },
-        {
-            icon: "fa-chalkboard-teacher",
-            count: "100%",
-            label: "Fasilitas Pembelajaran",
-            color: "yellow"
-        },
-        {
-            icon: "fa-mosque",
-            count: "100%",
-            label: "Program Keagamaan",
-            color: "green"
-        },
-        {
-            icon: "fa-hands-helping",
-            count: "100%",
-            label: "Kegiatan Sosial",
-            color: "blue"
-        }
-    ],
 
     // Testimonials from donors
     testimonials: [
@@ -274,40 +226,6 @@ export function validateDonorInfo(donorInfo: Pick<DonorInfo, 'name' | 'email'>) 
 export function isValidEmail(email: string) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
-}
-
-/**
- * Get color classes for payment method card
- * @param {string} color
- * @returns {object}
- */
-export function getPaymentColorClasses(color: string) {
-    const colors: Record<string, { bg: string; icon: string; border: string }> = {
-        blue: { bg: "bg-blue-100", icon: "text-blue-600", border: "border-blue-600" },
-        green: { bg: "bg-green-100", icon: "text-green-600", border: "border-green-600" },
-        purple: { bg: "bg-purple-100", icon: "text-purple-600", border: "border-purple-600" },
-        teal: { bg: "bg-teal-100", icon: "text-teal-600", border: "border-teal-600" },
-        yellow: { bg: "bg-yellow-100", icon: "text-yellow-600", border: "border-yellow-600" },
-        orange: { bg: "bg-orange-100", icon: "text-orange-600", border: "border-orange-600" }
-    };
-
-    return colors[color] || colors.blue;
-}
-
-/**
- * Get impact color classes
- * @param {string} color
- * @returns {object}
- */
-export function getImpactColorClasses(color: string) {
-    const colors: Record<string, { bg: string; iconBg: string; text: string }> = {
-        teal: { bg: "bg-teal-50", iconBg: "bg-teal-600", text: "text-teal-600" },
-        yellow: { bg: "bg-yellow-50", iconBg: "bg-yellow-600", text: "text-yellow-600" },
-        green: { bg: "bg-green-50", iconBg: "bg-green-600", text: "text-green-600" },
-        blue: { bg: "bg-blue-50", iconBg: "bg-blue-600", text: "text-blue-600" }
-    };
-
-    return colors[color] || colors.teal;
 }
 
 /**

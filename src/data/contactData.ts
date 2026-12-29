@@ -105,27 +105,19 @@ export const contactData = {
     social: {
         instagram: {
             url: "https://www.instagram.com/pm.gcni_iebs",
-            username: "@pm.gcni_iebs",
-            icon: "fab fa-instagram",
-            color: "bg-linear-to-br from-purple-600 via-pink-600 to-orange-500"
+            username: "@pm.gcni_iebs"
         },
         youtube: {
             url: "https://www.youtube.com/@gcnitv9792",
-            username: "@gcnitv9792",
-            icon: "fab fa-youtube",
-            color: "bg-red-600"
+            username: "@gcnitv9792"
         },
         tiktok: {
             url: "https://www.tiktok.com/@ponpes.gcni.iebs",
-            username: "@ponpes.gcni.iebs",
-            icon: "fab fa-tiktok",
-            color: "bg-gray-900"
+            username: "@ponpes.gcni.iebs"
         },
         email: {
             url: "mailto:iebs.gcni@gmail.com",
-            username: "iebs.gcni@gmail.com",
-            icon: "fas fa-envelope",
-            color: "bg-teal-600 hover:bg-teal-700"
+            username: "iebs.gcni@gmail.com"
         }
     },
     

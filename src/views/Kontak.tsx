@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
+import { Ajakan, Hero } from '../components/Bagian';
 import { createMessage } from '../services/messageService';
 import { GambarKontak, GerbangPesantren, JadwalJam, type JenisGambarKontak } from '../components/KontakArt';
 import contactData, { getGoogleMapsLink, getWhatsAppLink, isValidEmail } from '../data/contactData';
@@ -122,31 +123,9 @@ const Kontak = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative pt-28 md:pt-32 bg-linear-to-b from-teal-800 to-teal-600 text-white overflow-hidden">
-        <div className="relative container mx-auto px-4 text-center">
-          <motion.h1 
-            className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 wrap-break-word"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={variants.fadeUp}
-            transition={transition}
-          >
-            Hubungi Kami
-          </motion.h1>
-          <motion.p 
-            className="text-lg sm:text-xl md:text-2xl text-teal-100 max-w-3xl mx-auto px-4"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={variants.fadeUp}
-            transition={{ ...transition, delay: 0.2 }}
-          >
-            Kami siap membantu Anda dengan informasi lengkap tentang program dan layanan GCNI
-          </motion.p>
-        </div>
-        <GerbangPesantren className="block w-full h-52 md:h-80 mt-8" />
-      </section>
+      <Hero title="Hubungi Kami" text="Kami siap membantu Anda">
+        <GerbangPesantren className="mt-8 block h-52 w-full md:h-80" />
+      </Hero>
 
       {/* Contact Form & Info - Column Layout */}
       <section className="py-20 bg-white">
@@ -158,7 +137,7 @@ const Kontak = () => {
                 className="bg-gray-50 rounded-2xl p-8"
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 'some' }}
                 variants={variants.fadeUp}
                 transition={transition}
               >
@@ -401,7 +380,7 @@ const Kontak = () => {
         className="py-20 bg-white"
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
+        viewport={{ once: true, amount: 'some' }}
         variants={variants.fadeUp}
         transition={transition}
       >
@@ -432,7 +411,7 @@ const Kontak = () => {
         className="py-20 bg-gray-50"
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
+        viewport={{ once: true, amount: 'some' }}
         variants={variants.fadeUp}
         transition={transition}
       >
@@ -475,40 +454,10 @@ const Kontak = () => {
         </div>
       </motion.section>
 
-      {/* CTA Section */}
-      <motion.section 
-        className="py-20 bg-teal-600 text-white"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        variants={variants.fadeUp}
-        transition={transition}
-      >
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            Siap Bergabung dengan GCNI?
-          </h2>
-          <p className="text-xl text-teal-100 mb-8 max-w-3xl mx-auto">
-            Jangan ragu untuk menghubungi kami. Tim profesional kami siap membantu mewujudkan impian pendidikan Islam terbaik untuk putra-putri Anda.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href={getWhatsAppLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-8 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
-            >
-              Chat WhatsApp
-            </a>
-            <a
-              href={`tel:${contactData.phone.replace(/\s/g, '')}`}
-              className="inline-flex items-center justify-center bg-white text-teal-600 px-8 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
-            >
-              Telepon Sekarang
-            </a>
-          </div>
-        </div>
-      </motion.section>
+      <Ajakan
+        title="Siap Bergabung dengan GCNI?"
+        links={[{ label: 'Chat WhatsApp', href: getWhatsAppLink() }, { label: 'Daftar Santri Baru', href: '/pendaftaran' }]}
+      />
     </div>
   );
 };

@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import Link from 'next/link';
+import { Ajakan, Hero } from '../components/Bagian';
 import contactData, { getWhatsAppLink } from '../data/contactData';
 import { defaultAcademicYear } from '../data/registrationData';
 import {
@@ -177,43 +178,9 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative pt-28 md:pt-32 bg-linear-to-b from-teal-800 to-teal-600 text-white overflow-hidden">
-        <div className="relative container mx-auto px-4 text-center">
-          <motion.h1 
-            className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 wrap-break-word"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={variants.fadeUp}
-            transition={transition}
-          >
-            Pendaftaran Santri Baru
-          </motion.h1>
-          
-          <motion.p 
-            className="text-lg sm:text-xl md:text-2xl text-emerald-100 max-w-3xl mx-auto px-4 mb-8"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={variants.fadeUp}
-            transition={{ ...transition, delay: 0.2 }}
-          >
-            Bergabunglah dengan kami dan menjadi bagian dari generasi Qur'ani yang berakhlak mulia dan berjiwa entrepreneur
-          </motion.p>
-
-          <motion.div
-            className="inline-block px-6 py-3 bg-yellow-400 text-gray-900 rounded-full text-lg font-bold"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={variants.zoomIn}
-            transition={{ ...transition, delay: 0.3 }}
-          >
-            Tahun Ajaran {settings?.tahunAjaran || defaultAcademicYear()}
-          </motion.div>
-        </div>
-        <PemandanganPesantren className="block w-full h-52 md:h-80 mt-6 md:mt-0" />
-      </section>
+      <Hero title="Pendaftaran Santri" text={`Tahun ajaran ${settings?.tahunAjaran || defaultAcademicYear()}`}>
+        <PemandanganPesantren className="mt-8 block h-52 w-full md:h-80" />
+      </Hero>
 
       {/* CTA Daftar Sekarang */}
       <section className="py-12 bg-linear-to-br from-yellow-50 via-white to-emerald-50">
@@ -222,7 +189,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
             className="max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 'some' }}
             variants={variants.zoomIn}
             transition={transition}
           >
@@ -289,7 +256,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
             className="mt-8 text-center"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 'some' }}
             variants={variants.fadeUp}
             transition={{ ...transition, delay: 0.2 }}
           >
@@ -365,7 +332,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                 className="text-center mb-12"
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 'some' }}
                 variants={variants.fadeUp}
                 transition={transition}
               >
@@ -379,7 +346,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                   className="bg-white rounded-xl shadow-lg p-6 hover-lift"
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
+                  viewport={{ once: true, amount: 'some' }}
                   variants={variants.fadeUp}
                   transition={{ ...transition, delay: 0.1 }}
                 >
@@ -396,7 +363,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                   className="bg-white rounded-xl shadow-lg p-6 hover-lift"
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
+                  viewport={{ once: true, amount: 'some' }}
                   variants={variants.fadeUp}
                   transition={{ ...transition, delay: 0.2 }}
                 >
@@ -417,7 +384,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                   className="bg-white rounded-xl shadow-lg p-6 hover-lift"
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
+                  viewport={{ once: true, amount: 'some' }}
                   variants={variants.fadeUp}
                   transition={{ ...transition, delay: 0.3 }}
                 >
@@ -436,7 +403,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                 className="bg-white rounded-2xl shadow-lg p-8"
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 'some' }}
                 variants={variants.fadeUp}
                 transition={transition}
               >
@@ -516,7 +483,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                       className="bg-white rounded-xl shadow-lg overflow-hidden"
                       initial="hidden"
                       whileInView="visible"
-                      viewport={{ once: true, amount: 0.3 }}
+                      viewport={{ once: true, amount: 'some' }}
                       variants={variants.fadeUp}
                       transition={{ ...transition, delay: (index % 4) * 0.1 }}
                     >
@@ -558,7 +525,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                 className="text-center mb-12"
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 'some' }}
                 variants={variants.fadeUp}
                 transition={transition}
               >
@@ -573,7 +540,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                     className="bg-white rounded-xl shadow-lg p-6 hover-lift flex items-start gap-6"
                     initial="hidden"
                     whileInView="visible"
-                    viewport={{ once: true, amount: 0.3 }}
+                    viewport={{ once: true, amount: 'some' }}
                     variants={variants.fadeRight}
                     transition={{ ...transition, delay: index * 0.1 }}
                   >
@@ -591,7 +558,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                 className="mt-12 bg-emerald-50 border-l-4 border-emerald-600 p-6 rounded-lg"
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 'some' }}
                 variants={variants.fadeUp}
                 transition={transition}
               >
@@ -616,7 +583,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                 className="text-center mb-12"
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 'some' }}
                 variants={variants.fadeUp}
                 transition={transition}
               >
@@ -630,7 +597,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                   className="bg-white rounded-2xl shadow-xl overflow-hidden"
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
+                  viewport={{ once: true, amount: 'some' }}
                   variants={variants.fadeRight}
                   transition={transition}
                 >
@@ -662,27 +629,27 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                   className="bg-white rounded-2xl shadow-xl overflow-hidden"
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: 0.3 }}
+                  viewport={{ once: true, amount: 'some' }}
                   variants={variants.fadeLeft}
                   transition={transition}
                 >
-                  <div className="bg-linear-to-r from-blue-600 to-blue-700 p-6 text-white text-center">
+                  <div className="bg-[#123b33] p-6 text-white text-center">
                     <h3 className="text-2xl font-bold mb-2">SMA</h3>
-                    <p className="text-blue-100">Sekolah Menengah Atas</p>
+                    <p className="text-emerald-100">Sekolah Menengah Atas</p>
                   </div>
                   <div className="p-6">
                     <div className="space-y-4">
                       {biayaPendidikan.sma.map((item, index) => (
                         <div key={index} className="flex justify-between items-center py-3 border-b border-gray-200 last:border-0">
                           <span className="text-gray-700">{item.item}</span>
-                          <span className="font-bold text-blue-600 text-lg">{item.nominal}</span>
+                          <span className="font-bold text-emerald-600 text-lg">{item.nominal}</span>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-6 pt-6 border-t-2 border-blue-200">
+                    <div className="mt-6 pt-6 border-t-2 border-emerald-200">
                       <div className="flex justify-between items-center">
                         <span className="text-lg font-bold text-gray-900">Total Tahun Pertama:</span>
-                        <span className="text-2xl font-bold text-blue-600">Rp 15.300.000</span>
+                        <span className="text-2xl font-bold text-emerald-600">Rp 15.300.000</span>
                       </div>
                       <p className="text-xs text-gray-500 mt-2">*Belum termasuk SPP bulan ke-2 dan seterusnya</p>
                     </div>
@@ -695,7 +662,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                 className="mt-12 bg-white rounded-2xl shadow-lg p-8"
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 'some' }}
                 variants={variants.fadeUp}
                 transition={transition}
               >
@@ -718,7 +685,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
                 className="mt-8 bg-linear-to-r from-yellow-50 to-yellow-100 border-l-4 border-yellow-600 p-6 rounded-lg"
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 'some' }}
                 variants={variants.fadeUp}
                 transition={transition}
               >
@@ -741,40 +708,10 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
         </section>
       )}
 
-      {/* CTA Bottom */}
-      <motion.section 
-        className="py-20 bg-linear-to-r from-emerald-600 to-emerald-800 text-white"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        variants={variants.fadeUp}
-        transition={transition}
-      >
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            Siap Menjadi Bagian dari GCNI?
-          </h2>
-          <p className="text-xl text-emerald-100 mb-8 max-w-3xl mx-auto">
-            Jangan lewatkan kesempatan emas ini! Daftarkan putra-putri Anda sekarang dan jadilah bagian dari generasi Qur'ani yang unggul.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/pendaftaran/formulir"
-              className="inline-flex items-center justify-center bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
-            >
-              Daftar Sekarang
-            </Link>
-            <a
-              href={getWhatsAppLink('Halo, saya ingin konsultasi tentang pendaftaran santri baru')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center bg-white text-emerald-600 px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
-            >
-              Konsultasi WhatsApp
-            </a>
-          </div>
-        </div>
-      </motion.section>
+      <Ajakan
+        title="Siap Mondok di GCNI?"
+        links={[{ label: 'Daftar Sekarang', href: '/pendaftaran/formulir' }, { label: 'Tanya lewat WhatsApp', href: getWhatsAppLink('Halo, saya ingin konsultasi tentang pendaftaran santri baru') }]}
+      />
     </div>
   );
 };

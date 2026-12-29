@@ -19,7 +19,7 @@ export const secondaryButton =
 
 export const PageShell = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
   <div className="min-h-screen bg-gray-50">
-    <section className="bg-linear-to-r from-emerald-600 to-teal-700 pb-10 pt-28 text-white">
+    <section className="bg-linear-to-b from-teal-800 to-teal-600 pb-10 pt-28 text-white">
       <div className="mx-auto max-w-3xl px-4">
         <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
         {note && <p className="mt-2 text-lg text-emerald-50">{note}</p>}
@@ -92,8 +92,7 @@ const DocumentRow = ({ item, file, onUpload }: DocumentRowProps) => {
         </p>
         {file ? (
           <p className="wrap-break-word text-sm font-semibold text-teal-700">
-            <i className="fas fa-check mr-1.5" aria-hidden="true"></i>
-            {file.name}, {formatSize(file.size)}
+            Sudah masuk: {file.name}, {formatSize(file.size)}
           </p>
         ) : (
           <p className="text-sm text-gray-600">{item.hint}</p>

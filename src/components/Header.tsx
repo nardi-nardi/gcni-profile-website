@@ -1,200 +1,85 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { showFallback } from '../utils/showFallback';
+import { useEffect, useState } from 'react';
+import { Silang } from './Bagian';
+
+const menu = [
+  { label: 'Beranda', href: '/' },
+  { label: 'Tentang', href: '/tentang' },
+  { label: 'Program', href: '/program' },
+  { label: 'Berita', href: '/berita' },
+  { label: 'Galeri', href: '/gallery' },
+  { label: 'Tanya Jawab', href: '/faq' },
+  { label: 'Pendaftaran', href: '/pendaftaran' },
+  { label: 'Kontak', href: '/kontak' }
+];
 
 const Header = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const close = () => setOpen(false);
 
-  const openMobileMenu = () => {
-    setIsMobileMenuOpen(true);
-    document.body.style.overflow = 'hidden';
-    document.body.style.position = 'fixed';
-    document.body.style.width = '100%';
-  };
-
-  const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
-    document.body.style.overflow = '';
-    document.body.style.position = '';
-    document.body.style.width = '';
-  };
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname.startsWith(href) || (href === '/berita' && pathname.startsWith('/artikel'));
 
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        closeMobileMenu();
-      }
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
     };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, []);
+  }, [open]);
 
   return (
     <>
-      {/* Navigation Header */}
-      <nav className="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-xs shadow-md z-50">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between py-4">
-            <Link href="/" className="flex items-center">
-              <img 
-                src="/gcni-logo.png" 
-                alt="Logo GCNI" 
-                className="w-12 h-12 rounded-full mr-3"
-                onError={showFallback}
-              />
-              <div className="w-12 h-12 bg-teal-600 rounded-full items-center justify-center mr-3 hidden">
-                <span className="text-white font-bold text-xl">G</span>
-              </div>
-              <div>
-                <h1 className="font-bold text-xl text-gray-900">GCNI</h1>
-                <p className="text-xs text-gray-600">Global Cahaya Nurbuwwah Insani</p>
-              </div>
-            </Link>
+      <header className="fixed inset-x-0 top-0 z-50 bg-white shadow-md">
+        <div className="container mx-auto flex items-center justify-between px-4 py-4">
+          <Link href="/" className="flex items-center">
+            <img src="/gcni-logo.png" alt="" className="mr-3 size-12 rounded-full" />
+            <span>
+              <span className="block text-xl leading-tight font-bold text-gray-900">GCNI</span>
+              <span className="block text-xs text-gray-600">Global Cahaya Nurbuwwah Insani</span>
+            </span>
+          </Link>
 
-            <div className="hidden md:flex items-center space-x-8">
-              <Link href="/" className={`font-medium transition-colors ${pathname === '/' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
-                Beranda
+          <nav aria-label="Menu utama" className="hidden items-center gap-5 lg:flex xl:gap-7">
+            {menu.map(({ label, href }) => (
+              <Link key={href} href={href} aria-current={isActive(href) ? 'page' : undefined} className={`font-medium whitespace-nowrap transition-colors hover:text-teal-700 ${isActive(href) ? 'text-teal-700' : 'text-gray-700'}`}>
+                {label}
               </Link>
-              <Link href="/tentang" className={`font-medium transition-colors ${pathname === '/tentang' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
-                Tentang
-              </Link>
-              <Link href="/program" className={`font-medium transition-colors ${pathname === '/program' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
-                Program
-              </Link>
-              <Link href="/berita" className={`font-medium transition-colors ${pathname === '/berita' || pathname.startsWith('/artikel/') ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
-                Berita
-              </Link>
-              <Link href="/gallery" className={`font-medium transition-colors ${pathname === '/gallery' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
-                Gallery
-              </Link>
-              <Link href="/faq" className={`font-medium transition-colors ${pathname === '/faq' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
-                FAQ
-              </Link>
-              <Link href="/pendaftaran" className={`font-medium transition-colors ${pathname.startsWith('/pendaftaran') ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
-                Pendaftaran
-              </Link>
-              <Link href="/kontak" className={`font-medium transition-colors ${pathname === '/kontak' ? 'text-teal-600' : 'text-gray-700 hover:text-teal-600'}`}>
-                Kontak
-              </Link>
-              <Link 
-                href="/donasi" 
-                className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg font-medium transition-all"
-              >
-                Donasi
-              </Link>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={openMobileMenu}
-              className="md:hidden text-gray-700 focus:outline-hidden"
-              aria-label="Buka menu"
-              title="Buka menu"
-            >
-              <i className="fas fa-bars text-2xl"></i>
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* Mobile Menu */}
-      <div
-        className={`fixed inset-y-0 right-0 w-64 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out md:hidden z-9999 ${
-          isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-xl font-bold text-gray-900">Menu</h2>
-            <button
-              onClick={closeMobileMenu}
-              className="text-gray-500 hover:text-gray-700"
-              aria-label="Tutup menu"
-              title="Tutup menu"
-            >
-              <i className="fas fa-times text-2xl"></i>
-            </button>
-          </div>
-          <nav className="flex-1 overflow-y-auto p-4">
-            <Link
-              href="/"
-              onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${pathname === '/' ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
-            >
-              <i className="fas fa-home mr-3"></i>Beranda
-            </Link>
-            <Link
-              href="/tentang"
-              onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${pathname === '/tentang' ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
-            >
-              <i className="fas fa-info-circle mr-3"></i>Tentang
-            </Link>
-            <Link
-              href="/program"
-              onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${pathname === '/program' ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
-            >
-              <i className="fas fa-graduation-cap mr-3"></i>Program
-            </Link>
-            <Link
-              href="/berita"
-              onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${pathname === '/berita' || pathname.startsWith('/artikel/') ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
-            >
-              <i className="fas fa-newspaper mr-3"></i>Berita
-            </Link>
-            <Link
-              href="/gallery"
-              onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${pathname === '/gallery' ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
-            >
-              <i className="fas fa-video mr-3"></i>Gallery
-            </Link>
-            <Link
-              href="/faq"
-              onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${pathname === '/faq' ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
-            >
-              <i className="fas fa-question-circle mr-3"></i>FAQ
-            </Link>
-            <Link
-              href="/kontak"
-              onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${pathname === '/kontak' ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
-            >
-              <i className="fas fa-envelope mr-3"></i>Kontak
-            </Link>
-            <Link
-              href="/pendaftaran"
-              onClick={closeMobileMenu}
-              className={`block py-3 px-4 rounded-lg font-medium transition-colors mb-2 ${pathname.startsWith('/pendaftaran') ? 'bg-teal-50 text-teal-600' : 'text-gray-700 hover:bg-teal-50 hover:text-teal-600'}`}
-            >
-              <i className="fas fa-user-graduate mr-3"></i>Pendaftaran
-            </Link>
-            <Link
-              href="/donasi"
-              onClick={closeMobileMenu}
-              className="block py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-medium transition-colors mt-4"
-            >
-              <i className="fas fa-heart mr-3"></i>Donasi
-            </Link>
+            ))}
+            <Link href="/donasi" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white transition-colors hover:bg-teal-800">Donasi</Link>
           </nav>
-        </div>
-      </div>
 
-      {/* Mobile Menu Overlay */}
-      <div
-        onClick={closeMobileMenu}
-        className={`fixed inset-0 bg-black/90 transition-all duration-300 md:hidden z-9998 ${
-          isMobileMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'
-        }`}
-      ></div>
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="min-h-11 rounded-lg border border-gray-300 px-4 font-semibold text-gray-800 lg:hidden">
+            Menu
+          </button>
+        </div>
+      </header>
+
+      {/* Menu HP */}
+      <div onClick={close} className={`fixed inset-0 z-9998 bg-black/70 transition-all duration-300 lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`} />
+      <div className={`fixed inset-y-0 right-0 z-9999 w-64 overflow-y-auto bg-white p-4 shadow-2xl transition-all duration-300 lg:hidden ${open ? 'visible translate-x-0' : 'invisible translate-x-full'}`}>
+        <div className="mb-4 flex items-center justify-between pl-4">
+          <p className="text-xl font-bold text-gray-900">Menu</p>
+          <button type="button" onClick={close} aria-label="Tutup menu" className="flex size-11 items-center justify-center text-gray-700">
+            <Silang />
+          </button>
+        </div>
+        <nav aria-label="Menu HP">
+          {menu.map(({ label, href }) => (
+            <Link key={href} href={href} onClick={close} aria-current={isActive(href) ? 'page' : undefined} className={`mb-1 block rounded-lg px-4 py-3 font-medium ${isActive(href) ? 'bg-teal-50 text-teal-700' : 'text-gray-800 hover:bg-teal-50'}`}>
+              {label}
+            </Link>
+          ))}
+          <Link href="/donasi" onClick={close} className="mt-4 block rounded-lg bg-teal-700 px-4 py-3 font-medium text-white hover:bg-teal-800">Donasi</Link>
+        </nav>
+      </div>
     </>
   );
 };
