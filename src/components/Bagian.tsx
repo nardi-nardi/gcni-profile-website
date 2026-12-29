@@ -10,8 +10,9 @@ interface JudulProps {
 }
 
 /** Bagian atas halaman: hanya gambar. Judul tetap ada untuk pembaca layar dan Google. */
-export const Hero = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section data-hero className="overflow-hidden bg-linear-to-b from-teal-800 to-teal-600 pt-20">
+/** `latar` mengganti warna langit bawaan. */
+export const Hero = ({ title, latar = 'from-teal-800 to-teal-600', children }: { title: string; latar?: string; children: ReactNode }) => (
+  <section data-hero className={`overflow-hidden bg-linear-to-b pt-20 ${latar}`}>
     <h1 className="sr-only">{title}</h1>
     {children}
   </section>
@@ -60,8 +61,8 @@ export const tombolKuning = `${tombol} bg-yellow-400 text-gray-900 hover:bg-yell
 export const tombolPutih = `${tombol} bg-white text-teal-800 hover:bg-teal-50`;
 
 /** Ajakan di akhir halaman. Tautan pertama tampil paling menonjol. */
-export const Ajakan = ({ title, text, links }: JudulProps & { links: { label: string; href: string }[] }) => (
-  <section className="bg-teal-700 py-16 text-center text-white">
+export const Ajakan = ({ title, text, links, latar = 'bg-teal-700' }: JudulProps & { links: { label: string; href: string }[]; latar?: string }) => (
+  <section className={`py-16 text-center text-white ${latar}`}>
     <div className="container mx-auto px-4">
       <h2 className="text-3xl font-bold text-balance md:text-4xl">{title}</h2>
       {text && <p className="mx-auto mt-3 max-w-2xl text-lg text-teal-50">{text}</p>}

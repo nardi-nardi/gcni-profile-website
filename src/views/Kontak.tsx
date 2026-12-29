@@ -123,24 +123,17 @@ const Kontak = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <Hero title="Hubungi Kami">
-        <GerbangPesantren className="mt-4 block h-52 w-full md:h-80 lg:h-auto" />
+      <Hero title="Hubungi Kami" latar="from-[#075343] via-[#1b8063] to-[#7fcaa8]">
+        <GerbangPesantren className="mt-4 -mb-px block h-60 w-full md:h-92 lg:h-auto" />
       </Hero>
 
       {/* Contact Form & Info - Column Layout */}
-      <section className="py-20 bg-white">
+      <section className="bg-linear-to-b from-[#e4f3ea] to-white to-60% pt-14 pb-20">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="space-y-12">
               {/* Contact Form */}
-              <motion.div 
-                className="bg-gray-50 rounded-2xl p-8"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 'some' }}
-                variants={variants.fadeUp}
-                transition={transition}
-              >
+              <div className="rounded-2xl bg-white p-6 shadow-xl shadow-emerald-900/10 md:p-10">
                 <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center">Kirim Pesan</h2>
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -155,7 +148,7 @@ const Kontak = () => {
                         value={formData.nama}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden transition-colors"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden transition-colors"
                       />
                     </div>
                     <div>
@@ -169,7 +162,7 @@ const Kontak = () => {
                         value={formData.email}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden transition-colors"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden transition-colors"
                       />
                     </div>
                   </div>
@@ -185,7 +178,7 @@ const Kontak = () => {
                         name="telepon"
                         value={formData.telepon}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden transition-colors"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden transition-colors"
                       />
                     </div>
                     <div>
@@ -198,7 +191,7 @@ const Kontak = () => {
                         value={formData.subjek}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden transition-colors"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden transition-colors"
                       >
                         {contactData.formSubjects.map((subject, index) => (
                           <option key={index} value={subject.value}>
@@ -221,14 +214,14 @@ const Kontak = () => {
                       onChange={handleInputChange}
                       required
                       placeholder="Tuliskan pesan Anda di sini..."
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden transition-colors resize-none"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden transition-colors resize-none"
                     ></textarea>
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-teal-600 hover:bg-teal-700 disabled:bg-gray-400 text-white py-4 px-8 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg disabled:transform-none disabled:cursor-not-allowed"
+                    className="w-full bg-emerald-700 hover:bg-emerald-800 disabled:bg-gray-400 text-white py-4 px-8 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? 'Mengirim...' : 'Kirim Pesan'}
                   </button>
@@ -246,7 +239,7 @@ const Kontak = () => {
                     </div>
                   </div>
                 )}
-              </motion.div>
+              </div>
 
             </div>
           </div>
@@ -282,7 +275,7 @@ const Kontak = () => {
                 <GambarKontak jenis="telepon" />
                 <div className="mt-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-2">Telepon</h3>
-                  <a href={`tel:${contactData.phone}`} className="font-semibold text-teal-700 hover:underline">{contactData.whatsappFormatted}</a>
+                  <a href={`tel:${contactData.phone}`} className="font-semibold text-emerald-700 hover:underline">{contactData.whatsappFormatted}</a>
                   <p className="text-sm text-gray-600 mt-1">Pada jam kerja, Senin sampai Sabtu</p>
                 </div>
               </div>
@@ -292,7 +285,7 @@ const Kontak = () => {
                 <div className="mt-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-2">WhatsApp</h3>
                   <p className="text-sm text-gray-600">{contactData.whatsappFormatted}</p>
-                  <a href={getWhatsAppLink()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-teal-700 hover:underline">
+                  <a href={getWhatsAppLink()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-emerald-700 hover:underline">
                     Chat Sekarang
                   </a>
                 </div>
@@ -303,7 +296,7 @@ const Kontak = () => {
                 <div className="mt-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-2">Email</h3>
                   {[...new Set([contactData.email, contactData.emailRegistration])].map((email) => (
-                    <a key={email} href={`mailto:${email}`} className="block font-semibold text-teal-700 hover:underline">{email}</a>
+                    <a key={email} href={`mailto:${email}`} className="block font-semibold text-emerald-700 hover:underline">{email}</a>
                   ))}
                 </div>
               </div>
@@ -312,8 +305,8 @@ const Kontak = () => {
             <div className="mt-8 flex flex-col gap-x-10 gap-y-3 border-t border-gray-200 pt-6 md:flex-row md:justify-center">
               <h3 className="font-bold text-gray-900">Ikuti Kami</h3>
               {sosial.map((akun) => (
-                <a key={akun.nama} href={akun.url} target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-teal-700">
-                  {akun.nama} <span className="font-semibold text-teal-700">{akun.username}</span>
+                <a key={akun.nama} href={akun.url} target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-emerald-700">
+                  {akun.nama} <span className="font-semibold text-emerald-700">{akun.username}</span>
                 </a>
               ))}
             </div>
@@ -323,7 +316,7 @@ const Kontak = () => {
 
       {/* Access & Transportation */}
       <motion.section 
-        className="py-20 bg-gray-50"
+        className="py-20 bg-[#f1f8f4]"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 'some' }}
@@ -349,7 +342,7 @@ const Kontak = () => {
                     <p className="text-sm text-gray-600">{item.detail}</p>
                     {item.time && <p className="text-sm text-gray-600">{item.time}</p>}
                     {item.link && (
-                      <a href={item.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-teal-700 hover:underline">
+                      <a href={item.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline">
                         Buka di Google Maps
                       </a>
                     )}
@@ -408,7 +401,7 @@ const Kontak = () => {
 
       {/* Map Section */}
       <motion.section 
-        className="py-20 bg-gray-50"
+        className="py-20 bg-[#f1f8f4]"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 'some' }}
@@ -442,7 +435,7 @@ const Kontak = () => {
                 href={getGoogleMapsLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl"
+                className="inline-flex items-center bg-emerald-700 hover:bg-emerald-800 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl"
               >
                 Buka di Google Maps
               </a>
@@ -455,6 +448,7 @@ const Kontak = () => {
       </motion.section>
 
       <Ajakan
+        latar="bg-[#0b6b50]"
         title="Siap Bergabung dengan GCNI?"
         links={[{ label: 'Chat WhatsApp', href: getWhatsAppLink() }, { label: 'Daftar Santri Baru', href: '/pendaftaran' }]}
       />

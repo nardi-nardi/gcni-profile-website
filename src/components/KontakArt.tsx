@@ -37,15 +37,15 @@ const Ojek = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
 );
 
 export const GerbangPesantren = ({ className = '' }: { className?: string }) => (
-  <svg viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
+  <svg viewBox="0 0 1440 392" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
     <circle cx="520" cy="96" r="36" fill={C.gold} />
-    <path d="M560 300 C720 220 850 110 930 58 C950 45 978 45 1000 60 C1100 134 1240 226 1420 300 Z" fill="#0b5f58" />
-    <path d="M966 48 C978 48 990 53 1000 60 C1100 134 1240 226 1420 300 H1090 C1040 216 1010 130 966 48 Z" fill="#094f4c" />
+    <path d="M560 300 C720 220 850 110 930 58 C950 45 978 45 1000 60 C1100 134 1240 226 1420 300 Z" fill="#3a9a7b" />
+    <path d="M966 48 C978 48 990 53 1000 60 C1100 134 1240 226 1420 300 H1090 C1040 216 1010 130 966 48 Z" fill="#2f8b6e" />
     <g fill="#fff" fillOpacity=".8">
       <path d="M842 140 C850 122 878 124 888 136 C902 120 934 124 942 140 C960 128 984 134 990 148 C1012 144 1024 156 1018 164 H830 C820 158 826 142 842 140 Z" />
       <path d="M262 132 C268 114 294 112 304 124 C316 108 346 112 350 130 C368 126 378 140 372 148 H254 C244 144 248 132 262 132 Z" />
     </g>
-    <path d="M0 226 C200 190 360 220 560 208 C800 196 1000 222 1180 206 C1290 198 1380 204 1440 212 V340 H0 Z" fill="#0c6b4f" />
+    <path d="M0 226 C200 190 360 220 560 208 C800 196 1000 222 1180 206 C1290 198 1380 204 1440 212 V340 H0 Z" fill="#23805f" />
 
     {/* Asrama dan masjid di balik pagar */}
     <path d="M800 176 H940 V250 H800 Z" fill={C.sand} />
@@ -53,11 +53,12 @@ export const GerbangPesantren = ({ className = '' }: { className?: string }) => 
     {[816, 842, 868, 894, 920].map((x) => <rect key={x} x={x - 6} y="194" width="12" height="17" fill={C.forest} />)}
     <path d="M520 184 H608 V250 H520 Z" fill={C.paper} />
     <path d="M514 178 H614 V188 H514 Z" fill={C.gold} />
-    <path d="M536 178 C530 156 546 146 564 130 C582 146 598 156 592 178 Z" fill={C.leaf} />
+    <path d="M536 178 C530 156 546 146 564 130 C582 146 598 156 592 178 Z" fill={C.mint} />
+    <path d="M564 130 C582 146 598 156 592 178 H572 C582 160 578 146 564 130 Z" fill="#84c4a8" />
     <path d="M564 130 V116" stroke={C.gold} strokeWidth="3" />
     <circle cx="564" cy="113" r="4" fill={C.gold} />
 
-    <path d="M0 254 C260 226 480 246 720 242 C980 238 1200 252 1440 236 V340 H0 Z" fill="#178a5e" />
+    <path d="M0 254 C260 226 480 246 720 242 C980 238 1200 252 1440 236 V340 H0 Z" fill="#1f9067" />
 
     {/* Pagar dan gapura */}
     <path d="M420 228 H650 V272 H420 Z M790 228 H1020 V272 H790 Z" fill={C.paper} />
@@ -69,11 +70,14 @@ export const GerbangPesantren = ({ className = '' }: { className?: string }) => 
     <path d="M622 130 L654 100 H786 L818 130 Z" fill={C.clay} />
     <path d="M622 130 H818" stroke="#8f3826" strokeWidth="5" />
 
-    <path d="M0 278 C300 262 520 272 720 270 C980 268 1200 276 1440 266 V340 H0 Z" fill="#2ba06c" />
+    <path d="M0 278 C300 262 520 272 720 270 C980 268 1200 276 1440 266 V392 H0 Z" fill="#35a876" />
     <path d="M672 270 H768 L800 300 H640 Z" fill="#cbb98e" />
     <path d="M0 292 H1440 V332 H0 Z" fill={ASPAL} />
     <path d="M0 312 H1440" stroke={C.paper} strokeWidth="3" strokeDasharray="34 26" opacity=".7" />
-    <path d="M0 332 H1440 V340 H0 Z" fill={C.forest} />
+    {/* Rumput yang melebur ke latar halaman (#e4f3ea) */}
+    <path d="M0 350 C220 336 460 340 700 352 C960 365 1220 362 1440 344 V392 H0 Z" fill="#7cc9a1" />
+    <path d="M0 362 C260 352 480 346 740 360 C1000 374 1220 374 1440 358 V392 H0 Z" fill="#b3e0c8" />
+    <path d="M0 376 C240 364 500 360 760 372 C1020 384 1240 384 1440 371 V393 H0 Z" fill="#e4f3ea" />
 
     <Kelapa x={228} y={284} />
     <Kelapa x={282} y={288} s={0.78} />
