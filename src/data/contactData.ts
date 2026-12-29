@@ -144,9 +144,9 @@ export const contactData = {
     // Form Pendaftaran
     registrationForm: {
         features: [
-            { icon: "fa-clipboard-list", title: "Pendaftaran Online", description: "Proses cepat dan mudah" },
-            { icon: "fa-comments", title: "Konsultasi Gratis", description: "Tanya dulu sebelum daftar" },
-            { icon: "fa-clock", title: "Respon Cepat", description: "Tim kami akan segera menghubungi Anda" }
+            { title: "Pendaftaran Online", description: "Proses cepat dan mudah" },
+            { title: "Konsultasi Gratis", description: "Tanya dulu sebelum daftar" },
+            { title: "Respon Cepat", description: "Tim kami akan segera menghubungi Anda" }
         ]
     },
     
