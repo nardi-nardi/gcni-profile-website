@@ -1,7 +1,7 @@
 // Gambar khusus halaman Pendaftaran. Semuanya SVG buatan sendiri dengan palet yang sama.
 import type { ReactNode } from 'react';
 
-const C = {
+export const C = {
   ink: '#123b33',
   forest: '#065f46',
   leaf: '#0f8a65',
@@ -15,7 +15,7 @@ const C = {
   line: '#c9d6cf',
 };
 
-const Santri = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C.paper }: { x: number; y: number; s?: number; putri?: boolean; sarung?: string; atasan?: string }) => (
+export const Santri = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C.paper }: { x: number; y: number; s?: number; putri?: boolean; sarung?: string; atasan?: string }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     {putri ? (
       <>
@@ -37,7 +37,7 @@ const Santri = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C.paper 
   </g>
 );
 
-const Kelapa = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
+export const Kelapa = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} fill="none" strokeLinecap="round">
     <path d="M0 0 C3 -30 -2 -55 5 -84" stroke="#5b4a35" strokeWidth="4" />
     <path d="M5 -84 C-8 -98 -24 -94 -31 -80 M5 -84 C-4 -90 -20 -80 -22 -66 M5 -84 C6 -100 24 -104 37 -92 M5 -84 C18 -92 33 -82 35 -67 M5 -84 C2 -98 -8 -108 -19 -107 M5 -84 C10 -100 18 -109 28 -110" stroke="#0b5a43" strokeWidth="5" />

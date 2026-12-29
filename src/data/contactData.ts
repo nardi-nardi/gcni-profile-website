@@ -46,62 +46,50 @@ export const contactData = {
         {
             id: 1,
             type: "toll",
-            icon: "fa-road",
             title: "Akses Tol",
             description: "Tol Cipularang",
             detail: "Exit Sadang/Purwakarta (± 5 km)",
-            time: "± 10 menit dari pintu tol",
-            color: "blue"
+            time: "± 10 menit dari pintu tol"
         },
         {
             id: 2,
             type: "train",
-            icon: "fa-train",
             title: "Kereta / KRL",
             description: "Stasiun Purwakarta",
             detail: "Jarak ± 8 km dari yayasan",
-            time: "🚕 Lanjut ojek online/angkot",
-            color: "green"
+            time: "Lanjut ojek online/angkot"
         },
         {
             id: 3,
             type: "bus",
-            icon: "fa-bus",
             title: "Bus / Terminal",
             description: "Terminal Purwakarta",
             detail: "Jarak ± 7 km (DAMRI, Primajasa)",
-            time: "🚐 Angkot Sadang-Plered tersedia",
-            color: "yellow"
+            time: "Angkot Sadang-Plered tersedia"
         },
         {
             id: 4,
             type: "car",
-            icon: "fa-car",
             title: "Mobil Pribadi",
             description: "Parkir Luas",
             detail: "Area parkir untuk mobil & motor",
-            time: "📍 Gunakan Google Maps/Waze",
-            color: "purple"
+            time: "Gunakan Google Maps/Waze"
         },
         {
             id: 5,
             type: "ojek",
-            icon: "fa-motorcycle",
             title: "Ojek Online",
             description: "Gojek / Grab",
             detail: "Tersedia di area Purwakarta",
-            time: '📱 Input: "GCNI Neglasari"',
-            color: "red"
+            time: 'Input: "GCNI Neglasari"'
         },
         {
             id: 6,
             type: "gps",
-            icon: "fa-map-marked-alt",
             title: "Navigasi GPS",
             description: "Plus Code",
             detail: "7FVV+Q5 Neglasari",
-            link: "https://www.google.com/maps/place/7FVV%2BQ5+Neglasari,+Purwakarta+Regency,+West+Java/@-6.5056,107.4929,17z",
-            color: "teal"
+            link: "https://www.google.com/maps/place/7FVV%2BQ5+Neglasari,+Purwakarta+Regency,+West+Java/@-6.5056,107.4929,17z"
         }
     ],
     
@@ -222,24 +210,6 @@ export function getSocialMediaLinks() {
 export function isValidEmail(email: string) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
-}
-
-/**
- * Get color class untuk akses card
- * @param {string} color
- * @returns {object}
- */
-export function getAccessColorClasses(color: string) {
-    const colors: Record<string, { bg: string; icon: string; text: string }> = {
-        blue: { bg: "from-blue-50 to-blue-100", icon: "bg-blue-600", text: "text-blue-600" },
-        green: { bg: "from-green-50 to-green-100", icon: "bg-green-600", text: "text-green-600" },
-        yellow: { bg: "from-yellow-50 to-yellow-100", icon: "bg-yellow-600", text: "text-yellow-600" },
-        purple: { bg: "from-purple-50 to-purple-100", icon: "bg-purple-600", text: "text-purple-600" },
-        red: { bg: "from-red-50 to-red-100", icon: "bg-red-600", text: "text-red-600" },
-        teal: { bg: "from-teal-50 to-teal-100", icon: "bg-teal-600", text: "text-teal-600" }
-    };
-    
-    return colors[color] || colors.blue;
 }
 
 export default contactData;
