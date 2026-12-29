@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Ajakan, JudulBagian, Muncul, tombolKuning, tombolPutih, tombolUtama } from '../components/Bagian';
-import { GambarBenda, type JenisBenda } from '../components/BendaArt';
+import { GambarKeunggulan, type JenisKeunggulan } from '../components/KeunggulanArt';
 import NewsSection from '../components/NewsSection';
 import { TanggaKelas } from '../components/PendaftaranArt';
 import PosterSlideshow from '../components/PosterSlideshow';
@@ -15,7 +15,7 @@ interface Props {
   posters?: Poster[];
 }
 
-const keunggulan: { jenis: JenisBenda; title: string; text: string }[] = [
+const keunggulan: { jenis: JenisKeunggulan; title: string; text: string }[] = [
   { jenis: 'quran', title: 'Tahfidz Terpadu', text: "Hafalan Al-Qur'an yang terstruktur dan dibimbing para ahli." },
   { jenis: 'kurikulum', title: 'Blended Curriculum', text: 'Kurikulum nasional, kurikulum internasional, dan pendidikan Islam jadi satu.' },
   { jenis: 'adab', title: 'Karakter dan Adab', text: 'Santun, etika, dan kepemimpinan dilatih dalam keseharian santri.' },
@@ -63,11 +63,11 @@ const Home = ({ news, videos, posters }: Props) => (
         <JudulBagian title="Mengapa Memilih GCNI?" />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {keunggulan.map((item) => (
-            <div key={item.jenis} className="overflow-hidden rounded-xl bg-white shadow-lg">
-              <GambarBenda jenis={item.jenis} />
-              <div className="p-5">
+            <div key={item.jenis} className="rounded-xl bg-white px-6 pt-8 pb-7 text-center shadow-sm">
+              <GambarKeunggulan jenis={item.jenis} />
+              <div className="mt-6">
                 <h3 className="mb-2 text-lg font-bold text-gray-900">{item.title}</h3>
-                <p className="text-gray-600">{item.text}</p>
+                <p className="text-balance text-gray-600">{item.text}</p>
               </div>
             </div>
           ))}

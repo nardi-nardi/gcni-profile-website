@@ -10,13 +10,6 @@ const BATA = '#8f3826';
 
 const Lantai = ({ fill = C.mint }: { fill?: string }) => <path d="M0 108 H200 V130 H0 Z" fill={fill} />;
 
-const Sandal = ({ x, y, warna }: { x: number; y: number; warna: string }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <path d="M0 0 C-2 -9 1 -17 6 -17 C11 -17 13 -9 11 0 C10 5 1 5 0 0 Z M15 0 C13 -9 16 -17 21 -17 C26 -17 28 -9 26 0 C25 5 16 5 15 0 Z" fill={warna} />
-    <path d="M1 -6 L6 -13 L10 -6 M16 -6 L21 -13 L25 -6" fill="none" stroke={C.paper} strokeWidth="2" />
-  </g>
-);
-
 const GAMBAR = {
   quran: (
     <g>
@@ -28,41 +21,6 @@ const GAMBAR = {
       <path d="M100 50 C84 32 58 22 34 22 V36 C58 38 84 48 100 66 C116 48 142 38 166 36 V22 C142 22 116 32 100 50 Z" fill={C.paper} stroke={C.gold} strokeWidth="2.4" />
       <path d="M44 29 C60 31 76 38 88 48 M156 29 C140 31 124 38 112 48" fill="none" stroke={C.leaf} strokeWidth="2.4" strokeDasharray="7 3" />
       <path d="M100 50 V68" stroke={C.line} strokeWidth="2" />
-    </g>
-  ),
-  kurikulum: (
-    <g>
-      <path d="M20 106 H180 V114 H20 Z" fill={KAYU} />
-      <path d="M44 24 H76 V106 H44 Z" fill={C.clay} /><path d="M44 58 H76 V92 H44 Z" fill={C.paper} />
-      <path d="M80 34 H110 V106 H80 Z" fill={BIRU} /><path d="M80 44 H110 V50 H80 Z M80 92 H110 V96 H80 Z" fill={C.gold} />
-      <path d="M114 20 H148 V106 H114 Z" fill={C.forest} /><path d="M118 26 H144 V100 H118 Z" fill="none" stroke={C.gold} strokeWidth="2" />
-      <path d="M131 48 L139 60 L131 72 L123 60 Z" fill={C.gold} />
-      <circle cx="95" cy="70" r="10" fill="none" stroke={C.paper} strokeWidth="2" /><path d="M85 70 H105 M95 60 C89 66 89 74 95 80 C101 74 101 66 95 60" fill="none" stroke={C.paper} strokeWidth="1.6" />
-      <path d="M152 40 L170 104 L160 107 L142 43 Z" fill={C.gold} transform="translate(8 -1)" />
-    </g>
-  ),
-  adab: (
-    <g>
-      <path d="M0 0 H200 V52 H0 Z" fill={C.paper} />
-      <path d="M22 52 V26 C22 14 34 12 40 4 C46 12 58 14 58 26 V52 Z M82 52 V26 C82 14 94 12 100 4 C106 12 118 14 118 26 V52 Z M142 52 V26 C142 14 154 12 160 4 C166 12 178 14 178 26 V52 Z" fill={C.forest} />
-      <path d="M0 52 H200 V64 H0 Z" fill={C.gold} /><path d="M0 64 H200 V84 H0 Z" fill={C.sand} />
-      <path d="M0 84 H200 V130 H0 Z" fill="#cbb98e" />
-      <Sandal x={16} y={112} warna={C.clay} /><Sandal x={52} y={112} warna={C.leaf} /><Sandal x={88} y={112} warna={C.ink} /><Sandal x={124} y={112} warna={BIRU} /><Sandal x={160} y={112} warna={KAYU_TUA} />
-    </g>
-  ),
-  usaha: (
-    <g>
-      <Lantai />
-      <path d="M40 40 H160 V112 H40 Z" fill={C.paper} />
-      <path d="M48 46 H152 V78 H48 Z" fill={C.forest} />
-      <path d="M54 58 H82 M118 58 H146" stroke={KAYU} strokeWidth="4" />
-      <path d="M56 46 h7 v10 h-7 Z M66 48 h7 v8 h-7 Z M121 46 h7 v10 h-7 Z M131 48 h10 v8 h-10 Z" fill={C.gold} />
-      <Santri x={100} y={102} s={1.16} atasan={C.mint} />
-      <path d="M36 78 H164 V112 H36 Z" fill={KAYU} /><path d="M32 74 H168 V82 H32 Z" fill={KAYU_TUA} />
-      <path d="M50 64 h20 v10 h-20 Z" fill={C.clay} /><path d="M132 62 C132 57 156 57 156 62 L152 74 H136 Z" fill={C.sand} />
-      <path d="M24 42 L40 16 H160 L176 42 Z" fill={C.clay} />
-      <path d="M54 42 L63 16 H82 L78 42 Z M122 42 L118 16 H137 L146 42 Z M92 42 V16 H108 V42 Z" fill={C.paper} />
-      <rect x="66" y="88" width="68" height="17" rx="2" fill={C.paper} /><text x="100" y="100.5" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={C.forest}>KANTIN</text>
     </g>
   ),
   salim: (
