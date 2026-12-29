@@ -100,62 +100,25 @@ const Velg = ({ x, y, r }: { x: number; y: number; r: number }) => (
 const GAMBAR = {
   alamat: (
     <>
-      <path d="M84 154 V104 H156 V154 Z" fill="#c9e6d7" />
-      <path d="M92 118 H148 V140 H92 Z" fill={C.paper} /><path d="M86 119 L98 106 H142 L154 119 Z" fill={C.clay} /><path d="M100 124 H108 V132 H100 Z M132 124 H140 V132 H132 Z" fill="#7fb0b8" /><path d="M115 124 H125 V140 H115 Z" fill="#8a6a44" />
-      <path d="M84 140 H156 V154 H84 Z" fill="#8fcdb0" /><path d="M114 140 H126 L142 154 H98 Z" fill="#e6dcc4" />
-      <path d="M24 122 H62 V154 H24 Z M178 122 H216 V154 H178 Z" fill="#f3ead6" /><path d="M21 118 H62 V124 H21 Z M178 118 H219 V124 H178 Z" fill="#b9854f" />
-      <path d="M24 146 H62 V154 H24 Z M178 146 H216 V154 H178 Z" fill="#a9674a" />
-      <path d="M62 88 H84 V154 H62 Z M156 88 H178 V154 H156 Z" fill={C.paper} /><path d="M78 88 H84 V154 H78 Z M172 88 H178 V154 H172 Z" fill="#e8dfca" />
-      <path d="M60 136 H86 V154 H60 Z M154 136 H180 V154 H154 Z" fill="#b0603f" /><path d="M60 142 H86 M60 148 H86 M154 142 H180 M154 148 H180 M69 136 V142 M78 142 V148 M69 148 V154 M163 136 V142 M172 142 V148 M163 148 V154" stroke="#d99a78" strokeWidth="1" />
-      <path d="M54 76 H186 V90 H54 Z" fill={C.paper} /><path d="M54 86 H186 V90 H54 Z" fill="#e8dfca" /><rect x="88" y="77" width="64" height="9" rx="1.5" fill={C.forest} /><path d="M96 81.5 H144" stroke={C.gold} strokeWidth="2" strokeLinecap="round" />
-      <path d="M44 76 L66 54 H174 L196 76 Z" fill={C.clay} /><path d="M74 54 L92 34 H148 L166 54 Z" fill={C.clay} />
-      <path d="M51 69 H189 M58.5 61.5 H181.5 M80.5 47 H159.5 M86.5 40.5 H153.5" stroke="#a23f2b" strokeWidth="1.5" />
-      <path d="M43 76 H197 M73 54.5 H167 M91 34 H149" stroke="#8f3524" strokeWidth="3" strokeLinecap="round" />
-      <path d="M84 98 L94 104 V152 L84 154 Z M156 98 L146 104 V152 L156 154 Z" fill="none" stroke={C.ink} strokeWidth="2" strokeLinejoin="round" /><path d="M87.5 100 V153 M90.8 102 V152.5 M152.5 100 V153 M149.2 102 V152.5 M84 126 L94 127 M156 126 L146 127" stroke={C.ink} strokeWidth="1.3" />
-      <path d="M26 154 C22 144 30 138 36 142 C40 134 50 138 50 145 C56 146 57 151 55 154 Z M186 154 C183 146 190 141 195 144 C199 136 209 139 209 146 C215 147 216 151 214 154 Z" fill={C.leaf} /><path d="M34 154 C33 148 39 145 43 148 C47 146 50 150 49 154 Z M196 154 C195 149 200 146 204 149 C207 148 209 151 208 154 Z" fill="#2ea57d" />
+      <ellipse cx="120" cy="136" rx="22" ry="5" fill={C.mint} />
+      <path d="M120 135 C104 112 90 98 90 80 a30 30 0 0 1 60 0 C150 98 136 112 120 135 Z" fill="#ea4335" />
+      <circle cx="120" cy="80" r="11.5" fill="#fff" />
     </>
   ),
   telepon: (
-    <>
-      <path d="M74 146 C54 148 46 142 46 134 C46 126 54 126 54 132 C54 139 44 139 43 131 C42 122 51 121 51 127 C51 134 41 133 41 124 C41 112 58 106 74 110" fill="none" stroke="#26312f" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M84 60 H170 C176 60 180 63 181 69 L189 145 C190 150 187 154 182 154 H72 C67 154 64 150 65 145 L73 69 C74 63 78 60 84 60 Z" fill={C.ink} />
-      <path d="M84 60 H170 C176 60 180 63 181 69 L188.5 140 H65.5 L73 69 C74 63 78 60 84 60 Z" fill="#1f5449" />
-      <path d="M80 66 H101 L98 136 H73 Z" fill="#17453b" />
-      <path d="M82 52 H100 C104 52 106 55 106 59 V70 C106 75 103 77 100 79 V117 C103 119 105 122 105 126 V137 C105 142 102 145 98 145 H77 C72 145 70 141 70 137 V126 C70 121 73 119 76 117 L78 79 C75 77 74 74 74 70 L75 59 C75 55 78 52 82 52 Z" fill="#0f2f29" />
-      <path d="M83 55 H92 C89 57 89 60 89 63 V131 C89 136 88 140 85 142 H78 C75 142 73 140 73 137 V127 C73 123 76 121 79 119 L81 78 C78 76 77 73 77 70 L78 60 C78 57 80 55 83 55 Z" fill="#2c6659" />
-      <rect x="114" y="67" width="60" height="22" rx="3" fill="#0f2f29" /><rect x="117" y="70" width="54" height="16" rx="1.5" fill="#cfe9dc" /><path d="M121 75 H140 M121 81 H156" stroke="#1f5449" strokeWidth="2" strokeLinecap="round" /><circle cx="164" cy="76" r="2.2" fill={C.leaf} />
-      <rect x="114.0" y="95" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="128.5" y="95" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="143.0" y="95" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="113.6" y="105.5" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="128.1" y="105.5" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="142.6" y="105.5" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="113.2" y="116" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="127.7" y="116" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="142.2" y="116" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="112.8" y="126.5" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="127.3" y="126.5" width="11.5" height="7.5" rx="2" fill="#f4f7f3" /><rect x="141.8" y="126.5" width="11.5" height="7.5" rx="2" fill="#f4f7f3" />
-      <path d="M160 95 H174 a2 2 0 0 1 2 2 V100.5 a2 2 0 0 1 -2 2 H160 a2 2 0 0 1 -2 -2 V97 a2 2 0 0 1 2 -2 Z" fill={C.leaf} /><path d="M160 105.5 H175 a2 2 0 0 1 2 2 V111 a2 2 0 0 1 -2 2 H160 a2 2 0 0 1 -2 -2 V107.5 a2 2 0 0 1 2 -2 Z" fill={C.clay} />
-      <path d="M161 119.7 H176 M161 125 H176.5 M161 130.3 H177" stroke="#4c8375" strokeWidth="2.2" strokeLinecap="round" />
-    </>
+    <path transform="translate(76 50) scale(3.67)" fill={C.leaf} d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
   ),
   whatsapp: (
-    <>
-      <rect x="84" y="22" width="72" height="132" rx="12" fill="#26312f" /><path d="M156 52 h1.5 v14 h-1.5 Z M156 72 h1.5 v9 h-1.5 Z" fill="#26312f" />
-      <rect x="85.5" y="23.5" width="69" height="129" rx="10.5" fill="none" stroke="#5d6b68" strokeWidth="1" />
-      <path d="M97 26 H143 a9 9 0 0 1 9 9 V141 a9 9 0 0 1 -9 9 H97 a9 9 0 0 1 -9 -9 V35 a9 9 0 0 1 9 -9 Z" fill="#efe7da" />
-      <path d="M97 26 H143 a9 9 0 0 1 9 9 V52 H88 V35 a9 9 0 0 1 9 -9 Z" fill="#0b6e55" /><circle cx="120" cy="30.5" r="1.8" fill="#1b2523" /><path d="M138 31 H146" stroke="#d6ede2" strokeWidth="2" strokeLinecap="round" /><path d="M94 31 H101" stroke="#d6ede2" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M94.5 40.5 L91.5 43.5 L94.5 46.5" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><circle cx="103" cy="43.5" r="5" fill="#cfe9dc" /><path d="M98.9 46.4 a4.5 4.5 0 0 0 8.2 0 a4.3 3 0 0 0 -8.2 0 Z" fill={C.leaf} /><circle cx="103" cy="41.8" r="1.9" fill={C.leaf} /><path d="M111 42 H128" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" /><path d="M111 46.5 H121" stroke={C.mint} strokeWidth="1.5" strokeLinecap="round" /><path d="M146 40.3 V40.310 M146 43.5 V43.510 M146 46.7 V46.710" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M91 58 H126 a3 3 0 0 1 3 3 V71 a3 3 0 0 1 -3 3 H97 a3 3 0 0 1 -3 -3 V61 Z" fill="#fff" /><path d="M98 63 H124 M98 68.5 H116" stroke="#b9c4c0" strokeWidth="2" strokeLinecap="round" />
-      <path d="M149 79 H112 a3 3 0 0 0 -3 3 V97 a3 3 0 0 0 3 3 H143 a3 3 0 0 0 3 -3 V82 Z" fill="#cdf0c4" /><path d="M113.5 84.5 H141 M113.5 89.5 H137" stroke="#7fb07b" strokeWidth="2" strokeLinecap="round" /><path d="M133 95.5 l1.8 1.8 l3.6 -3.9 M137 97.3 l3.7 -3.9" fill="none" stroke="#2f8fd0" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M91 105 H119 a3 3 0 0 1 3 3 V125 a3 3 0 0 1 -3 3 H97 a3 3 0 0 1 -3 -3 V108 Z" fill="#fff" /><path d="M97 108 H119 V125 H97 Z" fill="#bfe0ea" /><path d="M97 125 V120 L104 113 L110 119 L113 116 L119 121 V125 Z" fill={C.leaf} /><circle cx="114" cy="112" r="2" fill={C.gold} />
-      <rect x="91" y="134" width="45" height="11" rx="5.5" fill="#fff" /><path d="M97 139.5 H113" stroke="#c4cdca" strokeWidth="1.8" strokeLinecap="round" /><path d="M130 137 V141.5" stroke="#93a19d" strokeWidth="1.4" strokeLinecap="round" /><circle cx="143.5" cy="139.5" r="5.5" fill={C.leaf} /><path d="M141.3 136.9 L146.8 139.5 L141.3 142.1 L142.2 139.5 Z" fill="#fff" />
-    </>
+    <path transform="translate(78 52) scale(3.5)" fill="#25d366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
   ),
   email: (
-    <>
-      <path d="M66 50 H174 a7 7 0 0 1 7 7 V142 H59 V57 a7 7 0 0 1 7 -7 Z" fill="#3c4a47" /><circle cx="120" cy="54" r="1.2" fill="#8fa19d" />
-      <rect x="64" y="58" width="112" height="78" rx="1.5" fill={C.paper} />
-      <path d="M65.5 58 H174.5 a1.5 1.5 0 0 1 1.5 1.5 V69 H64 V59.5 a1.5 1.5 0 0 1 1.5 -1.5 Z" fill={C.forest} /><path d="M69 61 H77 V66.5 H69 Z" fill={C.paper} /><path d="M69 61 L73 64.2 L77 61" fill="none" stroke={C.forest} strokeWidth="1" /><rect x="95" y="60.8" width="52" height="5.8" rx="2.9" fill="#2e7a63" /><circle cx="169" cy="63.7" r="3" fill={C.gold} />
-      <path d="M64 69 H90 V136 H65.5 a1.5 1.5 0 0 1 -1.5 -1.5 Z" fill="#edf5f0" /><rect x="67" y="73" width="20" height="7" rx="3.5" fill={C.gold} /><path d="M71 86.5 H84 M71 93.5 H81 M71 100.5 H83 M71 107.5 H79" stroke="#a9c4b8" strokeWidth="2" strokeLinecap="round" />
-      <path d="M90 69 H176 V82.4 H90 Z" fill="#e2f3ea" />
-      <circle cx="97" cy="75.7" r="3.3" fill={C.leaf} /><path d="M104 73.7 H126" stroke={C.ink} strokeWidth="2.2" strokeLinecap="round" /><path d="M104 78.3 H158" stroke="#c3cfca" strokeWidth="1.7" strokeLinecap="round" /><path d="M166 75.7 H171" stroke="#a9b8b3" strokeWidth="1.7" strokeLinecap="round" /><path d="M90 82.4 H176" stroke="#e6ece8" strokeWidth=".8" />
-      <circle cx="97" cy="89.1" r="3.3" fill={C.clay} /><path d="M104 87.1 H121" stroke="#6d7f7a" strokeWidth="2.2" strokeLinecap="round" /><path d="M104 91.7 H150" stroke="#c3cfca" strokeWidth="1.7" strokeLinecap="round" /><path d="M166 89.1 H171" stroke="#a9b8b3" strokeWidth="1.7" strokeLinecap="round" /><path d="M90 95.8 H176" stroke="#e6ece8" strokeWidth=".8" />
-      <circle cx="97" cy="102.5" r="3.3" fill="#7fb0b8" /><path d="M104 100.5 H128" stroke="#6d7f7a" strokeWidth="2.2" strokeLinecap="round" /><path d="M104 105.1 H161" stroke="#c3cfca" strokeWidth="1.7" strokeLinecap="round" /><path d="M166 102.5 H171" stroke="#a9b8b3" strokeWidth="1.7" strokeLinecap="round" /><path d="M90 109.2 H176" stroke="#e6ece8" strokeWidth=".8" />
-      <circle cx="97" cy="115.9" r="3.3" fill={C.gold} /><path d="M104 113.9 H119" stroke="#6d7f7a" strokeWidth="2.2" strokeLinecap="round" /><path d="M104 118.5 H154" stroke="#c3cfca" strokeWidth="1.7" strokeLinecap="round" /><path d="M166 115.9 H171" stroke="#a9b8b3" strokeWidth="1.7" strokeLinecap="round" /><path d="M90 122.6 H176" stroke="#e6ece8" strokeWidth=".8" />
-      <circle cx="97" cy="129.3" r="3.3" fill={C.leaf} /><path d="M104 127.3 H124" stroke="#6d7f7a" strokeWidth="2.2" strokeLinecap="round" /><path d="M104 131.9 H148" stroke="#c3cfca" strokeWidth="1.7" strokeLinecap="round" /><path d="M166 129.3 H171" stroke="#a9b8b3" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M42 142 H198 V146 C198 151 194 154 188 154 H52 C46 154 42 151 42 146 Z" fill="#aebbb7" /><path d="M42 142 H198 V146 H42 Z" fill="#d3dcd9" /><path d="M106 142 H134 C134 145 132 146.5 129 146.5 H111 C108 146.5 106 145 106 142 Z" fill="#94a39f" />
-    </>
+    <g transform="translate(24 19)">
+      <path d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6" fill="#4285f4" />
+      <path d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15" fill="#34a853" />
+      <path d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2" fill="#fbbc04" />
+      <path d="M72 74V48l24 18 24-18v26L96 92" fill="#ea4335" />
+      <path d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2" fill="#c5221f" />
+    </g>
   ),
   toll: (
     <>
@@ -257,11 +220,14 @@ const GAMBAR = {
 
 export type JenisGambarKontak = keyof typeof GAMBAR;
 
+// Empat kartu ini berupa ikon, jadi tidak berdiri di atas garis lantai.
+const IKON: JenisGambarKontak[] = ['alamat', 'telepon', 'whatsapp', 'email'];
+
 export const GambarKontak = ({ jenis }: { jenis: JenisGambarKontak }) => (
   <svg viewBox="0 0 240 164" className="mx-auto block w-full max-w-72" aria-hidden="true">
     <path d="M40 154 V86 C40 54 86 46 120 8 C154 46 200 54 200 86 V154 Z" fill="#dcefe5" />
     {GAMBAR[jenis]}
-    <path d="M24 154 H216" stroke={C.mint} strokeWidth="4" strokeLinecap="round" />
+    {!IKON.includes(jenis) && <path d="M24 154 H216" stroke={C.mint} strokeWidth="4" strokeLinecap="round" />}
   </svg>
 );
 
