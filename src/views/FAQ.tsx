@@ -22,7 +22,7 @@ const FAQ = () => {
 
   return (
     <div className="min-h-screen">
-      <Hero title="Tanya Jawab" text="Yang sering ditanyakan orang tua">
+      <Hero title="Tanya Jawab">
         <SerambiTanya />
       </Hero>
 

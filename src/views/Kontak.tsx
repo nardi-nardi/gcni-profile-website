@@ -123,8 +123,8 @@ const Kontak = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <Hero title="Hubungi Kami" text="Kami siap membantu Anda">
-        <GerbangPesantren className="mt-8 block h-52 w-full md:h-80" />
+      <Hero title="Hubungi Kami">
+        <GerbangPesantren className="mt-4 block h-52 w-full md:h-80 lg:h-auto" />
       </Hero>
 
       {/* Contact Form & Info - Column Layout */}

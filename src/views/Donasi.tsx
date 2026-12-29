@@ -187,7 +187,7 @@ const Donasi = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <Hero title="Donasi" text="Bantu pendidikan santri GCNI">
+      <Hero title="Donasi">
         <GotongRoyong />
       </Hero>
 

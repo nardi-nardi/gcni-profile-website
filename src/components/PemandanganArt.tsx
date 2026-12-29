@@ -83,7 +83,7 @@ interface LatarProps {
   children: ReactNode;
 }
 
-const Latar = ({ tinggi = 340, matahari, gunung, awan, className = 'mt-8 block h-52 w-full md:h-80', children }: LatarProps) => (
+const Latar = ({ tinggi = 340, matahari, gunung, awan, className = 'mt-4 block h-52 w-full md:h-80 lg:h-auto', children }: LatarProps) => (
   <svg viewBox={`0 0 1440 ${tinggi}`} preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
     <circle cx={matahari[0]} cy={matahari[1]} r="36" fill={C.gold} />
     <g transform={`translate(${gunung} ${tinggi - 340})`}>
@@ -109,79 +109,6 @@ const Tanah = ({ y = 340, warna = '#2ba06c' }: { y?: number; warna?: string }) =
 /** Pintu lengkung masjid, y adalah garis lantai. */
 const Lengkung = ({ x, y, w = 11, h = 52 }: { x: number; y: number; w?: number; h?: number }) => (
   <path d={`M${x - w} ${y} V${y - h * 0.62} C${x - w} ${y - h * 0.8} ${x - w * 0.36} ${y - h * 0.88} ${x} ${y - h} C${x + w * 0.36} ${y - h * 0.88} ${x + w} ${y - h * 0.8} ${x + w} ${y - h * 0.62} V${y} Z`} fill={C.forest} />
-);
-
-const Menara = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <path d="M-11 0 V-168 H11 V0 Z" fill={C.paper} />
-    <path d="M-18 -168 H18 V-159 H-18 Z M-14 -112 H14 V-105 H-14 Z" fill={C.gold} />
-    <path d="M-12 -168 C-15 -184 -6 -192 0 -204 C6 -192 15 -184 12 -168 Z" fill={C.leaf} />
-    <path d="M-4 -126 V-142 C-4 -147 4 -147 4 -142 V-126 Z" fill={C.forest} />
-  </g>
-);
-
-/** Beranda: masjid di tengah, asrama, saung, dan jemuran sarung. */
-export const SuasanaPondok = () => (
-  <Latar tinggi={420} matahari={[978, 92]} gunung={560} awan={[[300, 150], [1010, 150, 0.8], [596, 60, 0.7]]} className="mt-8 block h-72 w-full md:h-[26rem]">
-    {/* Asrama dua lantai */}
-    <path d="M426 246 H584 V360 H426 Z" fill={C.sand} />
-    <path d="M410 250 L438 216 H572 L600 250 Z" fill={C.clay} />
-    <path d="M410 250 H600" stroke={GENTENG_TUA} strokeWidth="5" />
-    {[446, 478, 510, 542, 568].map((x) => <rect key={x} x={x - 8} y="264" width="15" height="21" fill={C.forest} />)}
-    <path d="M420 300 H590" stroke={C.paper} strokeWidth="5" />
-    <path d={[430, 446, 462, 478, 494, 510, 526, 542, 558, 574].map((x) => `M${x} 292 V300`).join(' ')} stroke={C.paper} strokeWidth="3" />
-    <path d="M438 318 H456 V360 H438 Z M496 318 H514 V360 H496 Z M554 318 H572 V360 H554 Z" fill={KAYU} />
-    {[476, 534].map((x) => <rect key={x} x={x - 8} y="320" width="15" height="19" fill={C.forest} />)}
-
-    {/* Masjid */}
-    <Menara x={626} y={360} />
-    <Menara x={814} y={360} />
-    <path d="M648 268 H792 V360 H648 Z" fill={C.paper} />
-    <path d="M640 256 H800 V270 H640 Z" fill={C.gold} />
-    <path d="M676 256 C662 214 692 194 720 166 C748 194 778 214 764 256 Z" fill={C.leaf} />
-    <path d="M720 170 C700 200 692 226 698 256 M720 170 C740 200 748 226 742 256" fill="none" stroke={C.forest} strokeOpacity=".5" strokeWidth="2" />
-    <path d="M720 166 V146" stroke={C.gold} strokeWidth="3.5" />
-    <path d="M724 132 A8 8 0 1 0 726 145 A7 7 0 0 1 724 132 Z" fill={C.gold} />
-    <Lengkung x={674} y={360} w={13} h={66} />
-    <Lengkung x={720} y={360} w={17} h={78} />
-    <Lengkung x={766} y={360} w={13} h={66} />
-    <path d="M634 360 H806 V367 H634 Z" fill={C.sand} />
-
-    {/* Saung tempat mengaji */}
-    <path d="M866 296 H874 V362 H866 Z M984 296 H992 V362 H984 Z" fill={KAYU_TUA} />
-    <path d="M850 302 L894 256 H964 L1008 302 Z" fill={KAYU} />
-    <path d="M868 290 H990 M880 278 H978 M892 266 H966" stroke={KAYU_TUA} strokeWidth="2" opacity=".6" />
-    <path d="M858 350 H1000 V362 H858 Z" fill={C.sand} />
-    <Duduk x={892} y={350} s={0.86} ustadz sarung={C.forest} rehal />
-    <Duduk x={930} y={350} s={0.76} atasan={C.mint} rehal />
-    <Duduk x={964} y={350} s={0.76} sarung={BIRU} rehal />
-
-    {/* Kantin */}
-    <path d="M1130 300 H1244 V364 H1130 Z" fill={C.paper} />
-    <path d="M1118 304 L1132 274 H1242 L1256 304 Z" fill={C.gold} />
-    <path d="M1141 304 L1151 274 H1169 L1164 304 Z M1187 304 V274 H1205 L1210 304 Z" fill={C.paper} />
-    <path d="M1142 312 H1232 V338 H1142 Z" fill={C.forest} />
-    <Santri x={1187} y={362} s={0.92} atasan={C.mint} />
-    <path d="M1130 338 H1244 V364 H1130 Z" fill={KAYU} />
-
-    <Tanah y={420} />
-    <path d="M700 366 H740 C748 384 768 402 800 420 H640 C672 402 692 384 700 366 Z" fill="#cbb98e" />
-
-    {/* Jemuran sarung */}
-    <path d="M296 380 V324 M404 380 V324 M296 330 C330 338 370 338 404 330" fill="none" stroke={KAYU_TUA} strokeWidth="4" />
-    <path d="M306 333 H330 V366 H306 Z" fill={C.clay} /><path d="M338 336 H362 V368 H338 Z" fill={C.gold} /><path d="M370 334 H394 V366 H370 Z" fill={BIRU} />
-    <path d="M306 344 H330 M306 355 H330 M314 333 V366 M322 333 V366 M370 345 H394 M370 356 H394 M378 334 V366 M386 334 V366" stroke={C.ink} strokeOpacity=".25" />
-
-    <Kelapa x={206} y={376} s={1.15} />
-    <Kelapa x={256} y={382} s={0.84} />
-    <Kelapa x={1062} y={372} s={1.05} />
-    <Pohon x={1334} y={380} s={1.15} />
-    <Santri x={556} y={394} sarung={BIRU} />
-    <Santri x={586} y={397} s={0.94} />
-    <Santri x={652} y={392} s={0.96} sarung={C.forest} atasan={C.mint} />
-    <Santri x={790} y={394} putri sarung={C.clay} />
-    <Santri x={820} y={398} s={0.94} putri sarung={C.forest} atasan={C.sand} />
-  </Latar>
 );
 
 /** Tentang: mengaji di bawah pohon besar. */
@@ -304,7 +231,6 @@ export const PapanMading = () => (
     <path d="M540 134 H900 M552 122 H888" stroke={GENTENG_TUA} strokeWidth="2" opacity=".6" />
     <path d="M574 156 H866 V272 H574 Z" fill={KAYU} />
     <path d="M581 163 H859 V265 H581 Z" fill={C.sand} />
-    <text x="720" y="181" textAnchor="middle" fontSize="14" fontWeight="700" letterSpacing="3" fill={C.forest}>MADING SANTRI</text>
 
     <g>
       <path d="M592 190 H648 V256 H592 Z" fill={C.paper} transform="rotate(-2 620 223)" />
@@ -346,7 +272,6 @@ export const PanggungSantri = () => (
     <path d="M530 100 H542 V284 H530 Z M898 100 H910 V284 H898 Z" fill={KAYU_TUA} />
     <path d="M542 112 H898 V276 H542 Z" fill={C.forest} />
     <path d="M520 84 H920 V114 H520 Z" fill={C.paper} />
-    <text x="720" y="105" textAnchor="middle" fontSize="17" fontWeight="700" letterSpacing="3" fill={C.forest}>PENTAS SENI SANTRI</text>
     <path d={Array.from({ length: 12 }, (_, i) => `M${542 + i * 29.7} 114 h29.7 l-14.8 18 Z`).join(' ')} fill={C.gold} />
     <path d="M542 114 H592 C594 180 580 236 556 276 H542 Z M898 114 H848 C846 180 860 236 884 276 H898 Z" fill={C.clay} />
     <path d="M558 114 C558 180 552 240 548 276 M574 114 C576 180 566 236 556 268 M882 114 C882 180 888 240 892 276 M866 114 C864 180 874 236 884 268" fill="none" stroke={GENTENG_TUA} strokeWidth="2" />

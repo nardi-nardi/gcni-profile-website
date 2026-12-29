@@ -58,7 +58,7 @@ const Kartu = ({ items, kolom }: { items: typeof nilai; kolom: string }) => (
 
 const Tentang = () => (
   <div className="min-h-screen">
-    <Hero title="Tentang GCNI" text="Pondok pesantren di Purwakarta">
+    <Hero title="Tentang GCNI">
       <NgajiDiBawahPohon />
     </Hero>
 

@@ -5,7 +5,7 @@ import { programs } from '../data/programData';
 
 const Program = () => (
   <div className="min-h-screen">
-    <Hero title="Program Pondok" text="Lima program untuk bekal santri">
+    <Hero title="Program Pondok">
       <LimaRuang />
     </Hero>
 

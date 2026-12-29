@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { Ajakan, Hero, JudulBagian, Muncul, tombolKuning, tombolPutih, tombolUtama } from '../components/Bagian';
+import { Ajakan, JudulBagian, Muncul, tombolKuning, tombolPutih, tombolUtama } from '../components/Bagian';
 import { GambarBenda, type JenisBenda } from '../components/BendaArt';
 import NewsSection from '../components/NewsSection';
-import { SuasanaPondok } from '../components/PemandanganArt';
 import { TanggaKelas } from '../components/PendaftaranArt';
 import PosterSlideshow from '../components/PosterSlideshow';
 import VideoGallery from '../components/VideoGallery';
@@ -40,18 +39,17 @@ const jenjang = [
 
 const Home = ({ news, videos, posters }: Props) => (
   <div className="min-h-screen">
-    <Hero
-      title="Pondok Pesantren GCNI"
-      text="Tempat belajar Al-Qur'an, ilmu, dan wirausaha"
-      action={
-        <div className="mt-6 flex flex-row justify-center gap-3">
+    <section data-hero className="relative flex min-h-[34rem] items-center justify-center bg-teal-900 bg-[url(/hero.jpg)] bg-cover bg-center text-center text-white md:min-h-screen">
+      <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/40 to-black/40" />
+      <div className="relative px-4 pt-20">
+        <h1 className="text-4xl font-bold text-balance md:text-6xl">Pondok Pesantren GCNI</h1>
+        <p className="mt-4 text-lg text-balance md:text-2xl">Tempat belajar Al-Qur'an, ilmu, dan wirausaha</p>
+        <div className="mt-8 flex justify-center gap-3">
           <Link href="/pendaftaran" className={tombolKuning}>Daftar Santri</Link>
           <Link href="/tentang" className={tombolPutih}>Kenali Kami</Link>
         </div>
-      }
-    >
-      <SuasanaPondok />
-    </Hero>
+      </div>
+    </section>
 
     <section className="bg-white py-16">
       <div className="container mx-auto px-4">

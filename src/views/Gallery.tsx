@@ -20,7 +20,7 @@ const Gallery = ({ videos: initial }: { videos?: Video[] }) => {
 
   return (
     <div className="min-h-screen">
-      <Hero title="Galeri Video" text="Kegiatan santri dalam video">
+      <Hero title="Galeri Video">
         <PanggungSantri />
       </Hero>
 

@@ -18,7 +18,7 @@ const Berita = ({ news: initial }: { news?: News[] }) => {
 
   return (
     <div className="min-h-screen">
-      <Hero title="Berita Pondok" text="Kabar terbaru dari GCNI">
+      <Hero title="Berita Pondok">
         <PapanMading />
       </Hero>
 

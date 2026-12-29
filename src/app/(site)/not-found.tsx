@@ -1,15 +1,17 @@
 import Link from 'next/link';
-import { Hero, tombolKuning } from '@/components/Bagian';
+import { Hero, tombolUtama } from '@/components/Bagian';
 import { PersimpanganSawah } from '@/components/PemandanganArt';
 
 const NotFound = () => (
-  <Hero
-    title="Halaman tidak ditemukan"
-    text="Alamatnya mungkin salah atau sudah dihapus"
-    action={<Link href="/" className={`${tombolKuning} mt-6`}>Kembali ke Beranda</Link>}
-  >
-    <PersimpanganSawah />
-  </Hero>
+  <>
+    <Hero title="Halaman tidak ditemukan">
+      <PersimpanganSawah />
+    </Hero>
+    <div className="bg-white px-4 py-14 text-center">
+      <p className="mb-6 text-xl font-semibold text-gray-900">Halaman ini tidak ditemukan</p>
+      <Link href="/" className={tombolUtama}>Kembali ke Beranda</Link>
+    </div>
+  </>
 );
 
 export default NotFound;

@@ -178,8 +178,8 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <Hero title="Pendaftaran Santri" text={`Tahun ajaran ${settings?.tahunAjaran || defaultAcademicYear()}`}>
-        <PemandanganPesantren className="mt-8 block h-52 w-full md:h-80" />
+      <Hero title="Pendaftaran Santri">
+        <PemandanganPesantren className="mt-4 block h-52 w-full md:h-80 lg:h-auto" />
       </Hero>
 
       {/* CTA Daftar Sekarang */}
@@ -217,7 +217,7 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
               <div className="p-8 md:p-12 flex flex-col justify-center items-center text-center bg-linear-to-br from-gray-50 to-white">
                 <div className="mb-8 w-full">
                   <div className="inline-block px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full text-sm font-semibold mb-4">
-                   {isClosed ? 'Pendaftaran Ditutup' : 'Pendaftaran Dibuka'}
+                   {isClosed ? 'Pendaftaran Ditutup' : `Pendaftaran Dibuka ${settings?.tahunAjaran || defaultAcademicYear()}`}
                   </div>
                   <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
                     Segera Daftar!
