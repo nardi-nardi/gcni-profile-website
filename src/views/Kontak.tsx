@@ -269,27 +269,27 @@ const Kontak = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="overflow-hidden rounded-xl bg-white shadow-lg">
+              <div className="rounded-xl bg-white px-5 pt-8 pb-7 text-center shadow-sm">
                 <GambarKontak jenis="alamat" />
-                <div className="p-5">
+                <div className="mt-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-2">Alamat</h3>
                   <p className="text-sm text-gray-600">{contactData.address.street}, {contactData.address.district}</p>
                   <p className="text-sm text-gray-600">{contactData.address.regency}, {contactData.address.province} {contactData.address.postalCode}</p>
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-xl bg-white shadow-lg">
+              <div className="rounded-xl bg-white px-5 pt-8 pb-7 text-center shadow-sm">
                 <GambarKontak jenis="telepon" />
-                <div className="p-5">
+                <div className="mt-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-2">Telepon</h3>
                   <a href={`tel:${contactData.phone}`} className="font-semibold text-teal-700 hover:underline">{contactData.whatsappFormatted}</a>
                   <p className="text-sm text-gray-600 mt-1">Pada jam kerja, Senin sampai Sabtu</p>
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-xl bg-white shadow-lg">
+              <div className="rounded-xl bg-white px-5 pt-8 pb-7 text-center shadow-sm">
                 <GambarKontak jenis="whatsapp" />
-                <div className="p-5">
+                <div className="mt-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-2">WhatsApp</h3>
                   <p className="text-sm text-gray-600">{contactData.whatsappFormatted}</p>
                   <a href={getWhatsAppLink()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-teal-700 hover:underline">
@@ -298,9 +298,9 @@ const Kontak = () => {
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-xl bg-white shadow-lg">
+              <div className="rounded-xl bg-white px-5 pt-8 pb-7 text-center shadow-sm">
                 <GambarKontak jenis="email" />
-                <div className="p-5">
+                <div className="mt-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-2">Email</h3>
                   {[...new Set([contactData.email, contactData.emailRegistration])].map((email) => (
                     <a key={email} href={`mailto:${email}`} className="block font-semibold text-teal-700 hover:underline">{email}</a>
@@ -341,9 +341,9 @@ const Kontak = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {contactData.access.map((item) => (
-                <div key={item.id} className="overflow-hidden rounded-xl bg-white shadow-lg">
+                <div key={item.id} className="rounded-xl bg-white px-5 pt-8 pb-7 text-center shadow-sm">
                   <GambarKontak jenis={item.type as JenisGambarKontak} />
-                  <div className="p-5">
+                  <div className="mt-6">
                     <h3 className="text-lg font-bold text-gray-900 mb-1">{item.title}</h3>
                     <p className="font-semibold text-gray-700 mb-1">{item.description}</p>
                     <p className="text-sm text-gray-600">{item.detail}</p>
