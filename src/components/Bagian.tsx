@@ -11,7 +11,7 @@ interface JudulProps {
 
 /** Bagian atas halaman: satu judul, satu kalimat pendek, lalu pemandangan. */
 export const Hero = ({ title, text, action, children }: JudulProps & { action?: ReactNode; children?: ReactNode }) => (
-  <section className="overflow-hidden bg-linear-to-b from-teal-800 to-teal-600 pt-28 text-white md:pt-32">
+  <section data-hero className="overflow-hidden bg-linear-to-b from-teal-800 to-teal-600 pt-28 text-white md:pt-32">
     <div className="container mx-auto px-4 text-center">
       <h1 className="text-3xl font-bold text-balance sm:text-4xl md:text-5xl">{title}</h1>
       {text && <p className="mt-3 text-base text-balance text-teal-50 md:text-xl">{text}</p>}

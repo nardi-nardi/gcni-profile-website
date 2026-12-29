@@ -19,7 +19,7 @@ export const secondaryButton =
 
 export const PageShell = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
   <div className="min-h-screen bg-gray-50">
-    <section className="bg-linear-to-b from-teal-800 to-teal-600 pb-10 pt-28 text-white">
+    <section data-hero className="bg-linear-to-b from-teal-800 to-teal-600 pb-10 pt-28 text-white">
       <div className="mx-auto max-w-3xl px-4">
         <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
         {note && <p className="mt-2 text-lg text-emerald-50">{note}</p>}

@@ -12,17 +12,28 @@ const menu = [
   { label: 'Berita', href: '/berita' },
   { label: 'Galeri', href: '/gallery' },
   { label: 'Tanya Jawab', href: '/faq' },
-  { label: 'Pendaftaran', href: '/pendaftaran' },
-  { label: 'Kontak', href: '/kontak' }
+  { label: 'Kontak', href: '/kontak' },
+  { label: 'Donasi', href: '/donasi' }
 ];
+
+// Di layar lebar cukup yang utama. Beranda lewat logo, Tanya Jawab ada di bagian bawah situs.
+const menuUtama = menu.filter(({ href }) => !['/', '/faq'].includes(href));
 
 const Header = () => {
   const [open, setOpen] = useState(false);
+  const [atas, setAtas] = useState(true);
   const pathname = usePathname();
   const close = () => setOpen(false);
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href) || (href === '/berita' && pathname.startsWith('/artikel'));
+
+  useEffect(() => {
+    const cek = () => setAtas(window.scrollY < 16);
+    cek();
+    window.addEventListener('scroll', cek, { passive: true });
+    return () => window.removeEventListener('scroll', cek);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -37,26 +48,34 @@ const Header = () => {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 bg-white shadow-md">
+      <header
+        data-atas={atas || undefined}
+        className="fixed inset-x-0 top-0 z-50 bg-white text-gray-800 shadow-md transition-colors duration-300 group-has-data-hero/situs:data-atas:bg-transparent group-has-data-hero/situs:data-atas:text-white group-has-data-hero/situs:data-atas:shadow-none"
+      >
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link href="/" className="flex items-center">
             <img src="/gcni-logo.png" alt="" className="mr-3 size-12 rounded-full" />
             <span>
-              <span className="block text-xl leading-tight font-bold text-gray-900">GCNI</span>
-              <span className="block text-xs text-gray-600">Global Cahaya Nurbuwwah Insani</span>
+              <span className="block text-xl leading-tight font-bold">GCNI</span>
+              <span className="block text-xs">Global Cahaya Nurbuwwah Insani</span>
             </span>
           </Link>
 
-          <nav aria-label="Menu utama" className="hidden items-center gap-5 lg:flex xl:gap-7">
-            {menu.map(({ label, href }) => (
-              <Link key={href} href={href} aria-current={isActive(href) ? 'page' : undefined} className={`font-medium whitespace-nowrap transition-colors hover:text-teal-700 ${isActive(href) ? 'text-teal-700' : 'text-gray-700'}`}>
+          <nav aria-label="Menu utama" className="hidden items-center gap-6 lg:flex xl:gap-8">
+            {menuUtama.map(({ label, href }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive(href) ? 'page' : undefined}
+                className="border-b-2 border-transparent py-1 font-medium whitespace-nowrap transition-colors hover:border-current aria-[current=page]:border-yellow-400"
+              >
                 {label}
               </Link>
             ))}
-            <Link href="/donasi" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white transition-colors hover:bg-teal-800">Donasi</Link>
+            <Link href="/pendaftaran" className="rounded-lg bg-yellow-400 px-5 py-2.5 font-semibold whitespace-nowrap text-gray-900 transition-colors hover:bg-yellow-300">Daftar Santri</Link>
           </nav>
 
-          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="min-h-11 rounded-lg border border-gray-300 px-4 font-semibold text-gray-800 lg:hidden">
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="min-h-11 rounded-lg border border-current px-4 font-semibold lg:hidden">
             Menu
           </button>
         </div>
@@ -77,7 +96,7 @@ const Header = () => {
               {label}
             </Link>
           ))}
-          <Link href="/donasi" onClick={close} className="mt-4 block rounded-lg bg-teal-700 px-4 py-3 font-medium text-white hover:bg-teal-800">Donasi</Link>
+          <Link href="/pendaftaran" onClick={close} className="mt-4 block rounded-lg bg-yellow-400 px-4 py-3 text-center font-semibold text-gray-900 hover:bg-yellow-300">Daftar Santri</Link>
         </nav>
       </div>
     </>

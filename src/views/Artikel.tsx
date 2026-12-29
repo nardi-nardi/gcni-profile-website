@@ -48,7 +48,7 @@ const Artikel = ({ id, news: initial }: { id: string; news?: News[] }) => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <section className="bg-linear-to-b from-teal-800 to-teal-600 pt-28 pb-32 text-white md:pt-32 md:pb-44">
+      <section data-hero className="bg-linear-to-b from-teal-800 to-teal-600 pt-28 pb-32 text-white md:pt-32 md:pb-44">
         <div className="container mx-auto max-w-4xl px-4">
           <Link href="/berita" className="text-teal-50 underline underline-offset-4 hover:text-white">Semua berita</Link>
           <h1 className="mt-4 text-3xl font-bold text-balance md:text-4xl">{article.title}</h1>
