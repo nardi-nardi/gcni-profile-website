@@ -1,6 +1,6 @@
 // Pemandangan pondok di bagian atas tiap halaman. Bagian penting ada di x 420 sampai 1020, karena HP hanya menampilkan bagian tengah.
 import type { ReactNode } from 'react';
-import { C, Kelapa, Santri } from './PendaftaranArt';
+import { C, Kelapa, Muka, Santri } from './PendaftaranArt';
 
 const BIRU = '#3b6ea5';
 const KAYU = '#8a6a44';
@@ -24,13 +24,15 @@ export const Duduk = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C.
       <>
         <path d="M-10 -8 C-12 -26 -8 -41 0 -41 C8 -41 12 -26 10 -8 C4 -5 -4 -5 -10 -8 Z" fill={atasan} />
         <ellipse cx="0" cy="-32" rx="4.6" ry="5.4" fill={C.skin} />
+        <Muka y={-33} />
       </>
     ) : (
       <>
         <path d="M-9 -7 C-10 -22 -7 -28 0 -28 C7 -28 10 -22 9 -7 Z" fill={atasan} />
         <circle cx="0" cy="-34" r="5.6" fill={C.skin} />
-        <path d="M-5.8 -35 L-5.2 -42 H5.2 L5.8 -35 Z" fill={ustadz ? '#fff' : C.ink} stroke={ustadz ? C.line : 'none'} />
+        <path d="M-5.8 -35.8 L-5.2 -42.8 H5.2 L5.8 -35.8 Z" fill={ustadz ? '#fff' : C.ink} stroke={ustadz ? C.line : 'none'} />
         {ustadz && <path d="M-4 -31 C-3 -25 3 -25 4 -31 C2 -29 -2 -29 -4 -31 Z" fill={C.ink} />}
+        <Muka y={ustadz ? -34 : -33.4} />
       </>
     )}
     {rehal && (
@@ -184,6 +186,7 @@ export const LimaRuang = () => (
         <path d="M-10 -24 C-11 -42 -8 -48 0 -48 C8 -48 11 -42 10 -24 Z" fill={C.paper} />
         <circle cx="0" cy="-55" r="6.4" fill={C.skin} />
         <path d="M-6.6 -56 L-6 -64 H6 L6.6 -56 Z" fill="#fff" stroke={C.line} />
+        <Muka x={-1.5} y={-53.8} s={1.05} />
         <path d="M-7 -40 L-24 -29" stroke={C.paper} strokeWidth="6" strokeLinecap="round" />
         <circle cx="-26" cy="-28" r="3" fill={C.skin} />
       </g>
@@ -192,6 +195,7 @@ export const LimaRuang = () => (
         <path d="M-9 -17 C-11 -28 -4 -34 6 -32 L10 -22 L6 -16 Z" fill={C.mint} />
         <circle cx="11" cy="-32" r="5.6" fill={C.skin} />
         <path d="M5 -35 L10 -42 L18 -36 L16 -32 Z" fill={C.ink} />
+        <circle cx="13.4" cy="-30.4" r=".9" fill={C.ink} />
       </g>
     </Ruang>
     {/* Wirausaha */}
@@ -293,6 +297,7 @@ export const PanggungSantri = () => (
       <g key={x}>
         <Belakang x={x} y={274} s={1.22} sarung={i % 2 ? BIRU : C.clay} atasan={i === 2 ? C.gold : C.paper} />
         <path d={`M${x - 7} 225 V220 H${x + 7} V225 C${x + 6} 231 ${x - 6} 231 ${x - 7} 225 Z`} fill={C.skin} />
+        <Muka x={x} y={223.8} s={1.15} />
         {i === 2 ? (
           <path d={`M${x + 4} 238 V230 M${x + 1} 229 a3.4 3.4 0 1 1 6.8 0 a3.4 3.4 0 1 1 -6.8 0`} fill={C.ink} stroke={C.ink} strokeWidth="2.4" />
         ) : (
@@ -375,6 +380,7 @@ export const GotongRoyong = () => (
       <g key={x}>
         <Belakang x={x} y={318} s={1.12} atasan={[C.paper, C.gold, C.mint, C.paper][i]} sarung={[C.clay, C.forest, BIRU, C.leaf][i]} />
         <path d={`M${x - 6} 274 V269 H${x + 6} V274 C${x + 5} 280 ${x - 5} 280 ${x - 6} 274 Z`} fill={C.skin} />
+        <Muka x={x} y={272.8} s={1.05} />
         {i < 3 && <path d={`M${x + 8} 292 H${x + 36}`} stroke={C.skin} strokeWidth="4" strokeLinecap="round" />}
         {i < 3 && <path d={`M${x + 14} 281 h17 v9 h-17 Z`} fill={C.clay} stroke={C.sand} />}
       </g>

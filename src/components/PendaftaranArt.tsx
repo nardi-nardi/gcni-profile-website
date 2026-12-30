@@ -15,6 +15,14 @@ export const C = {
   line: '#c9d6cf',
 };
 
+/** Mata dan senyum. Titik (x, y) ada di antara kedua mata. */
+export const Muka = ({ x = 0, y, s = 1 }: { x?: number; y: number; s?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <circle cx="-2" cy="0" r=".85" fill={C.ink} /><circle cx="2" cy="0" r=".85" fill={C.ink} />
+    <path d="M-1.7 2.2 C-0.9 3.5 0.9 3.5 1.7 2.2" fill="none" stroke="#8f4a35" strokeWidth=".9" strokeLinecap="round" />
+  </g>
+);
+
 export const Santri = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C.paper }: { x: number; y: number; s?: number; putri?: boolean; sarung?: string; atasan?: string }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     {putri ? (
@@ -22,6 +30,7 @@ export const Santri = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C
         <path d="M-11 0 L-6 -32 H6 L11 0 Z" fill={sarung} />
         <path d="M-10 -22 C-11 -38 -8 -49 0 -49 C8 -49 11 -38 10 -22 C4 -18 -4 -18 -10 -22 Z" fill={atasan} />
         <ellipse cx="0" cy="-40" rx="4.6" ry="5.4" fill={C.skin} />
+        <Muka y={-41} />
       </>
     ) : (
       <>
@@ -30,7 +39,8 @@ export const Santri = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C
         <path d="M-8 -17 C-9 -30 -7 -35 0 -35 C7 -35 9 -30 8 -17 Z" fill={atasan} />
         <path d="M0 -35 V-24" stroke={C.line} />
         <circle cx="0" cy="-41" r="5.6" fill={C.skin} />
-        <path d="M-5.8 -42 L-5.2 -49 H5.2 L5.8 -42 Z" fill={C.ink} />
+        <path d="M-5.8 -42.8 L-5.2 -49.8 H5.2 L5.8 -42.8 Z" fill={C.ink} />
+        <Muka y={-40.4} />
       </>
     )}
     <rect x="5" y="-26" width="8" height="10" rx="1" fill={C.gold} transform="rotate(-8 9 -21)" />
@@ -167,6 +177,7 @@ const Wajah = ({ x, y, s }: { x: number; y: number; s: number }) => (
     <path d="M12 22 H18 V28 L15 31 L12 28 Z" fill="#c78d68" />
     <ellipse cx="15" cy="18" rx="6.4" ry="7.6" fill={C.skin} />
     <path d="M8 15 L9 7 H21 L22 15 Z" fill={C.ink} />
+    <Muka x={15} y={18} s={1.15} />
   </g>
 );
 

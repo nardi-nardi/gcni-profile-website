@@ -32,6 +32,7 @@ const Ojek = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
     <path d="M34 -46 L49 -36" stroke={C.leaf} strokeWidth="5" strokeLinecap="round" />
     <circle cx="33" cy="-59" r="6" fill={C.skin} />
     <path d="M25 -59 C25 -70 41 -70 41 -60 L34 -61 V-55 H27 C25 -56 25 -58 25 -59 Z" fill={C.forest} />
+    <circle cx="36.8" cy="-58.6" r=".95" fill={C.ink} /><path d="M35.2 -55.6 C36 -55 37 -55 37.6 -55.6" fill="none" stroke="#8f4a35" strokeWidth="1" strokeLinecap="round" />
     <Roda x={9} y={-8} /><Roda x={59} y={-8} />
   </g>
 );
