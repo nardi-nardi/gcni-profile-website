@@ -247,7 +247,7 @@ export const PetaPerjalanan = ({ titik }: { titik: Titik[] }) => {
   const bagian = useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={bagian} className="relative mx-auto aspect-[360/1900] max-w-md md:aspect-[1000/2100] md:max-w-6xl">
+    <div ref={bagian} className="relative mx-auto mt-16 aspect-[360/1900] max-w-md md:mt-28 md:aspect-[1000/2100] md:max-w-6xl">
       <Jalan
         bagian={bagian} d={JALAN_LEBAR} lebar={1000} tinggi={2100} tebal={34} className="hidden md:block"
         jembatan={<g transform="translate(500 840) rotate(-19)"><path d="M-54 -22 H54 V22 H-54 Z" fill="#b98f5e" /><path d="M-42 -22 V22 M-28 -22 V22 M-14 -22 V22 M0 -22 V22 M14 -22 V22 M28 -22 V22 M42 -22 V22" stroke={KAYU} strokeWidth="2" /><path d="M-58 -23 H58 M-58 23 H58" stroke={KAYU_TUA} strokeWidth="6" strokeLinecap="round" /></g>}
