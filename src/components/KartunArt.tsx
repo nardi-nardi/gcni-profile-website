@@ -236,11 +236,11 @@ export const Santri = ({ x, y, s = 1, putri = false, sarung, atasan, polos = fal
 );
 
 /** Orang duduk bersila. Ustadz memakai peci putih. */
-export const Duduk = ({ x, y, s = 1, putri = false, sarung, atasan, ustadz = false, rehal = false }: SantriProps & { ustadz?: boolean; rehal?: boolean }) => {
+export const Duduk = ({ x, y, s = 1, putri = false, sarung, atasan, ustadz = false, rehal = false, angguk = false }: SantriProps & { ustadz?: boolean; rehal?: boolean; angguk?: boolean }) => {
   const pangku = { d: putri ? 'M18 -45 C20 -41 19 -38 17 -36' : 'M14 -57 C20 -50 21 -42 17 -37', x: 13, y: -33, putar: 40 };
   return (
     <>
-      <Orang x={x} y={y} s={+(s * 0.47).toFixed(3)} duduk tokoh={putri ? 'putri' : ustadz ? 'ustadz' : 'putra'} atasan={atasan} bawahan={sarung} jeda={jeda(x)} kiri={pangku} kanan={pangku} />
+      <g transform={`translate(${x} ${y})`}><g className={angguk ? k.angguk : undefined} style={{ animationDelay: `${jeda(x)}s` }}><Orang s={+(s * 0.47).toFixed(3)} duduk tokoh={putri ? 'putri' : ustadz ? 'ustadz' : 'putra'} atasan={atasan} bawahan={sarung} jeda={jeda(x)} kiri={pangku} kanan={pangku} /></g></g>
       {rehal && <Rehal x={x} y={y + 4 * s} s={+(s * 0.42).toFixed(3)} />}
     </>
   );

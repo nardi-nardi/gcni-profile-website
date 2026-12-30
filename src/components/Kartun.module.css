@@ -23,6 +23,21 @@
 .ucap { transform-box: fill-box; animation: ucap 8s ease-out infinite both; }
 @keyframes ucap { 0% { transform: scale(0); } 6% { transform: scale(1.08); } 9%, 52% { transform: scale(1); opacity: 1; } 57%, 100% { transform: scale(1); opacity: 0; } }
 
+.awan { animation: awan 26s ease-in-out infinite alternate; }
+@keyframes awan { from { transform: translateX(-34px); } to { transform: translateX(46px); } }
+
+.sinar { transform-box: fill-box; transform-origin: 50% 50%; animation: sinar 5s ease-in-out infinite alternate; }
+@keyframes sinar { from { transform: scale(1); opacity: .1; } to { transform: scale(1.22); opacity: .24; } }
+
+.burung { animation: burung 46s linear infinite; }
+@keyframes burung { from { transform: translate(-560px, 30px); } to { transform: translate(1180px, -40px); } }
+
+.kepak { transform-box: fill-box; transform-origin: 50% 100%; animation: kepak .55s ease-in-out infinite alternate; }
+@keyframes kepak { from { transform: scaleY(1.2); } to { transform: scaleY(-.5); } }
+
+.daun { animation: daun 9s ease-in infinite; }
+@keyframes daun { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: 1; } 35% { transform: translate(26px, 55px) rotate(110deg); } 65% { transform: translate(-10px, 115px) rotate(210deg); } 90% { transform: translate(14px, 168px) rotate(330deg); opacity: 1; } 100% { transform: translate(14px, 172px) rotate(330deg); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .kedip, .angguk, .salam, .apung, .batang, .goyang, .napas, .ucap { animation: none; }
+  .kedip, .angguk, .salam, .apung, .batang, .goyang, .napas, .ucap, .awan, .sinar, .burung, .kepak, .daun { animation: none; }
 }
