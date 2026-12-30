@@ -330,7 +330,7 @@ service cloud.firestore {
         allow create: if (wali() || adminHub()) && pencatatSah() && isValidIzin();
         allow update: if (pindah('ustadz', 'security', 'ustadz') && pengajar())
           || (pindah('ustadz', 'ditolak', 'ditolak') && pengajar())
-          || (pindah('ustadz', 'batal', 'batal') && wali())
+          || (pindah('ustadz', 'batal', 'batal') && (wali() || adminHub()))
           || (pindah('security', 'keluar', 'keluar') && (punyaPeran('security') || adminHub()))
           || (pindah('security', 'ditolak', 'ditolak') && (punyaPeran('security') || adminHub()))
           || (pindah('keluar', 'kembali', 'kembali') && (punyaPeran('security') || adminHub()));
@@ -415,7 +415,7 @@ service cloud.firestore {
         // Tanpa membaca data santrinya, supaya satu paket tagihan untuk banyak santri tidak melewati batas
         allow read: if adminHub() || wali();
         allow create: if adminHub() && isValidTagihan();
-        allow update: if (wali() && laporan()) || (adminHub() && (dilunasi() || tidakMasuk()));
+        allow update: if ((wali() || adminHub()) && laporan()) || (adminHub() && (dilunasi() || tidakMasuk()));
         allow delete: if adminHub();
       }
     }
