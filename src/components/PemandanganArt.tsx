@@ -1,68 +1,13 @@
 // Pemandangan pondok di bagian atas tiap halaman. Bagian penting ada di x 420 sampai 1020, karena HP hanya menampilkan bagian tengah.
 import type { ReactNode } from 'react';
-import { C, Kelapa, Muka, Santri } from './PendaftaranArt';
+import k from './Kartun.module.css';
+import { Duduk, Orang, Santri } from './KartunArt';
+import { C, Kelapa } from './PendaftaranArt';
 
 const BIRU = '#3b6ea5';
 const KAYU = '#8a6a44';
 const KAYU_TUA = '#5b4a35';
 const GENTENG_TUA = '#8f3826';
-
-interface OrangProps {
-  x: number;
-  y: number;
-  s?: number;
-  putri?: boolean;
-  sarung?: string;
-  atasan?: string;
-}
-
-/** Orang duduk bersila. Ustadz memakai peci putih. */
-export const Duduk = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C.paper, ustadz = false, rehal = false }: OrangProps & { ustadz?: boolean; rehal?: boolean }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <path d="M-15 0 C-18 -9 -9 -13 0 -13 C9 -13 18 -9 15 0 Z" fill={sarung} />
-    {putri ? (
-      <>
-        <path d="M-10 -8 C-12 -26 -8 -41 0 -41 C8 -41 12 -26 10 -8 C4 -5 -4 -5 -10 -8 Z" fill={atasan} />
-        <ellipse cx="0" cy="-32" rx="4.6" ry="5.4" fill={C.skin} />
-        <Muka y={-33} />
-      </>
-    ) : (
-      <>
-        <path d="M-9 -7 C-10 -22 -7 -28 0 -28 C7 -28 10 -22 9 -7 Z" fill={atasan} />
-        <circle cx="0" cy="-34" r="5.6" fill={C.skin} />
-        <path d="M-5.8 -35.8 L-5.2 -42.8 H5.2 L5.8 -35.8 Z" fill={ustadz ? '#fff' : C.ink} stroke={ustadz ? C.line : 'none'} />
-        {ustadz && <path d="M-4 -31 C-3 -25 3 -25 4 -31 C2 -29 -2 -29 -4 -31 Z" fill={C.ink} />}
-        <Muka y={ustadz ? -34 : -33.4} />
-      </>
-    )}
-    {rehal && (
-      <>
-        <path d="M-8 5 L8 -4 M8 5 L-8 -4" stroke={KAYU_TUA} strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M0 -5 L-11 -9 V-3 L0 1 L11 -3 V-9 Z" fill={C.paper} stroke={C.gold} />
-      </>
-    )}
-  </g>
-);
-
-/** Santri dilihat dari belakang. */
-const Belakang = ({ x, y, s = 1, putri = false, sarung = C.clay, atasan = C.paper }: OrangProps) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    {putri ? (
-      <>
-        <path d="M-11 0 L-6 -32 H6 L11 0 Z" fill={sarung} />
-        <path d="M-10 -20 C-11 -38 -8 -49 0 -49 C8 -49 11 -38 10 -20 C4 -16 -4 -16 -10 -20 Z" fill={atasan} />
-      </>
-    ) : (
-      <>
-        <path d="M-7 0 L-7.5 -20 H7.5 L7 0 Z" fill={sarung} />
-        <path d="M-7 -6 H7 M-7.2 -13 H7.2 M-2 -20 V0 M3 -20 V0" stroke={C.ink} strokeOpacity=".25" />
-        <path d="M-8 -17 C-9 -30 -7 -35 0 -35 C7 -35 9 -30 8 -17 Z" fill={atasan} />
-        <circle cx="0" cy="-41" r="5.6" fill={C.skin} />
-        <path d="M-5.8 -40 L-5.2 -49 H5.2 L5.8 -40 Z" fill={C.ink} />
-      </>
-    )}
-  </g>
-);
 
 const Awan = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
   <path transform={`translate(${x} ${y}) scale(${s})`} d="M0 20 C10 2 40 4 50 16 C64 -2 100 2 108 18 C126 6 152 12 158 26 C182 20 198 32 192 40 H-12 C-22 34 -16 20 0 20 Z" fill="#fff" fillOpacity=".8" />
@@ -156,84 +101,34 @@ export const NgajiDiBawahPohon = () => (
   </Latar>
 );
 
-const Ruang = ({ x, dinding, children }: { x: number; dinding: string; children: ReactNode }) => (
-  <g transform={`translate(${x} 0)`}>
-    <rect x="0" y="176" width="114" height="112" fill={dinding} />
-    {children}
-  </g>
-);
-
-/** Program: gedung yang dibuka dindingnya, satu ruang untuk satu program. */
-export const LimaRuang = () => (
-  <Latar matahari={[1010, 70]} gunung={600} awan={[[250, 100, 0.9], [1090, 118, 0.8]]}>
-    <Tanah />
-    <path d="M404 178 L446 128 H994 L1036 178 Z" fill={C.clay} />
-    <path d="M424 164 H1016 M434 152 H1006 M444 140 H996" stroke={GENTENG_TUA} strokeWidth="2" opacity=".6" />
-    <path d="M422 172 H1018 V296 H422 Z" fill={C.paper} />
+/** Program: lima orang di halaman pondok, masing-masing membawa ciri satu program. */
+export const LimaProgram = () => (
+  <Latar lembut matahari={[1130, 88]} gunung={690} awan={[[210, 104, 0.9], [890, 58, 0.6]]}>
+    <Tanah lembut />
+    <Kelapa x={330} y={294} s={1.1} /><Kelapa x={278} y={300} s={0.85} /><Kelapa x={1190} y={290} />
+    <Pohon x={150} y={300} s={1.1} /><Pohon x={1320} y={298} s={1.15} />
+    {[482, 602, 722, 842, 958].map((x) => <ellipse key={x} cx={x} cy="332" rx="40" ry="6" fill={C.ink} opacity=".16" />)}
 
     {/* Tahfidz */}
-    <Ruang x={428} dinding={C.mist}>
-      <Lengkung x={26} y={230} w={11} h={40} />
-      <Duduk x={34} y={284} s={0.92} ustadz sarung={C.forest} rehal />
-      <Duduk x={82} y={284} s={0.84} rehal />
-    </Ruang>
-    {/* Adab: salim kepada ustadz */}
-    <Ruang x={546} dinding={C.sand}>
-      <path d="M14 190 H42 V214 H14 Z" fill={C.paper} stroke={KAYU} strokeWidth="3" />
-      <path d="M22 206 L28 198 L36 206" fill="none" stroke={C.leaf} strokeWidth="2" />
-      <g transform="translate(74 286)">
-        <path d="M-9 0 L-10 -30 H10 L9 0 Z" fill={C.forest} />
-        <path d="M-10 -24 C-11 -42 -8 -48 0 -48 C8 -48 11 -42 10 -24 Z" fill={C.paper} />
-        <circle cx="0" cy="-55" r="6.4" fill={C.skin} />
-        <path d="M-6.6 -56 L-6 -64 H6 L6.6 -56 Z" fill="#fff" stroke={C.line} />
-        <Muka x={-1.5} y={-53.8} s={1.05} />
-        <path d="M-7 -40 L-24 -29" stroke={C.paper} strokeWidth="6" strokeLinecap="round" />
-        <circle cx="-26" cy="-28" r="3" fill={C.skin} />
-      </g>
-      <g transform="translate(34 286)">
-        <path d="M-9 0 L-8 -20 H6 L6 0 Z" fill={C.clay} />
-        <path d="M-9 -17 C-11 -28 -4 -34 6 -32 L10 -22 L6 -16 Z" fill={C.mint} />
-        <circle cx="11" cy="-32" r="5.6" fill={C.skin} />
-        <path d="M5 -35 L10 -42 L18 -36 L16 -32 Z" fill={C.ink} />
-        <circle cx="13.4" cy="-30.4" r=".9" fill={C.ink} />
-      </g>
-    </Ruang>
+    <Orang x={482} y={332} s={1.62} bawahan={BIRU} tawa miring={-3} kiri={{ d: 'M15 -57 C24 -50 24 -42 20 -38', x: 15, y: -36, putar: 60 }} kanan={{ d: 'M15 -57 C24 -50 24 -42 20 -38', x: 15, y: -36, putar: 60 }}>
+      <rect x="-13" y="-59" width="26" height="31" rx="2" fill="#fff" /><rect x="-13" y="-59" width="24" height="30" rx="2" fill={C.forest} /><rect x="-10.5" y="-56.5" width="19" height="25" rx="1" fill="none" stroke={C.gold} strokeWidth="1.3" />
+      <path d="M-1 -52 l2.4 3.6 4.2 1 -2.8 3.4 .3 4.4 -4.1 -1.6 -4.1 1.6 .3 -4.4 -2.8 -3.4 4.2 -1 Z" fill={C.gold} />
+    </Orang>
     {/* Wirausaha */}
-    <Ruang x={664} dinding={C.mist}>
-      <path d="M12 196 H102 M12 218 H102" stroke={KAYU} strokeWidth="4" />
-      <path d="M18 184 h9 v10 h-9 Z M50 182 h9 v12 h-9 Z M80 184 h12 v10 h-12 Z" fill={C.clay} />
-      <path d="M34 182 h9 v12 h-9 Z M66 185 h8 v9 h-8 Z M20 205 h12 v11 h-12 Z M74 204 h10 v12 h-10 Z" fill={C.gold} />
-      <path d="M40 206 h10 v10 h-10 Z M88 205 h10 v11 h-10 Z" fill={C.leaf} />
-      <Santri x={58} y={284} s={0.94} atasan={C.gold} />
-      <path d="M8 260 H106 V288 H8 Z" fill={KAYU} />
-      <path d="M20 250 h16 v10 h-16 Z" fill={C.paper} /><path d="M80 248 C80 244 98 244 98 248 L95 260 H83 Z" fill={C.sand} />
-    </Ruang>
+    <Orang x={602} y={332} s={1.62} atasan={C.gold} hias="#fff" bawahan={C.clay} tawa jeda={-1} kiri={{ d: 'M14 -57 C22 -50 23 -44 21 -40', x: 18, y: -35, putar: 30 }} kanan={{ d: 'M14 -57 C22 -50 23 -44 21 -40', x: 18, y: -35, putar: 30 }}>
+      <path d="M-15 -46 C-17 -54 -8 -57 -5 -51 C-4 -58 5 -58 6 -51 C10 -57 17 -53 15 -46 Z" fill={C.leaf} /><circle cx="-9" cy="-47" r="4.6" fill="#dc4a34" /><circle cx="9" cy="-47" r="4.6" fill="#dc4a34" /><circle cx="0" cy="-48" r="4.8" fill="#f08a2c" />
+      <path d="M-19 -47 H19 L17 -30 H-17 Z" fill="#a5825a" /><path d="M-18.5 -41.5 H18.5 M-17.8 -36 H17.8" stroke={KAYU_TUA} strokeOpacity=".6" strokeWidth="1.4" />
+    </Orang>
+    {/* Adab */}
+    <Orang x={722} y={334} s={1.78} tokoh="ustadz" atasan="#fff" hias={C.leaf} bawahan={C.forest} jeda={-2.4} kiri={{ d: 'M14 -57 C22 -48 18 -43 8 -45', x: 1, y: -47, putar: 80 }} />
     {/* Internasional */}
-    <Ruang x={782} dinding={C.sand}>
-      <path d="M12 188 H102 V234 H12 Z" fill={C.forest} stroke={KAYU} strokeWidth="4" />
-      <path d="M22 202 h34 M22 212 h26 M22 222 h30" stroke={C.mint} strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="80" cy="211" r="14" fill="none" stroke={C.gold} strokeWidth="2" />
-      <path d="M66 211 H94 M80 197 C72 204 72 218 80 225 C88 218 88 204 80 197" fill="none" stroke={C.gold} strokeWidth="1.6" />
-      <Santri x={32} y={287} s={0.86} sarung={BIRU} />
-      <path d="M62 268 H104 V273 H62 Z M66 273 V288 M100 273 V288" fill={KAYU} stroke={KAYU} strokeWidth="3" />
-      <circle cx="84" cy="254" r="11" fill="#8fb7d3" /><path d="M77 248 C82 244 88 248 85 254 C82 260 77 256 77 248 Z" fill={C.leaf} /><path d="M84 265 V268" stroke={C.gold} strokeWidth="4" />
-    </Ruang>
+    <Orang x={842} y={332} s={1.62} atasan={C.mint} hias={C.forest} bawahan={C.leaf} tawa jeda={-3.2} kiri={{ d: 'M14 -57 C21 -50 21 -42 15 -38', x: 9.5, y: -35, putar: 70 }} kanan={{ d: 'M14 -57 C22 -52 22 -47 18 -45', x: 13, y: -43, putar: 50 }}>
+      <circle cy="-45" r="13.5" fill="#6fb3d6" /><path d="M-10 -52 C-4 -58 3 -56 2 -51 C1 -46 -5 -48 -6 -43 C-9 -42 -12 -47 -10 -52 Z M4 -44 C9 -48 13 -44 10 -39 C7 -34 3 -38 4 -44 Z M-6 -37 C-3 -39 0 -37 -1 -34 C-3 -32 -6 -34 -6 -37 Z" fill={C.leaf} /><path d="M-8 -52 C-6 -55 -4 -56 -2 -56.5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity=".7" />
+    </Orang>
     {/* Bahasa */}
-    <Ruang x={900} dinding={C.mist}>
-      <path d="M8 184 H58 V210 H34 L26 219 V210 H8 Z" fill={C.paper} stroke={C.leaf} strokeWidth="2" />
-      <text x="33" y="202" textAnchor="middle" fontSize="14" fontWeight="700" fill={C.forest}>أهلا</text>
-      <path d="M62 196 H108 V221 H94 L87 230 V221 H62 Z" fill={C.gold} />
-      <text x="85" y="213" textAnchor="middle" fontSize="13" fontWeight="700" fill={C.ink}>Hello</text>
-      <Santri x={34} y={287} s={0.92} putri sarung={C.clay} atasan={C.leaf} />
-      <Santri x={82} y={287} s={0.92} putri sarung={C.forest} atasan={C.paper} />
-    </Ruang>
-
-    <path d="M422 172 V292 M544 172 V292 M662 172 V292 M780 172 V292 M898 172 V292 M1018 172 V292" stroke={C.paper} strokeWidth="6" />
-    <path d="M410 288 H1030 V298 H410 Z" fill="#cbb98e" />
-    <Kelapa x={300} y={290} />
-    <Kelapa x={1150} y={284} s={0.95} />
-    <Pohon x={190} y={296} s={1.05} />
-    <Pohon x={1300} y={294} />
+    <Orang x={958} y={332} s={1.62} tokoh="putri" atasan="#fff" bawahan="#c9607c" tawa jeda={-0.6} kanan={{ d: 'M17 -48 C24 -46 28 -52 28 -60', x: 28.5, y: -66, putar: 180, className: k.lambai }} />
+    <path d="M884 120 H934 a7 7 0 0 1 7 7 V147 a7 7 0 0 1 -7 7 H926 L922 164 L912 154 H884 a7 7 0 0 1 -7 -7 V127 a7 7 0 0 1 7 -7 Z" fill="#fff" /><text x="909" y="144" textAnchor="middle" fontSize="20" fontWeight="700" fill={C.forest}>أهلا</text>
+    <path d="M960 96 H1018 a7 7 0 0 1 7 7 V125 a7 7 0 0 1 -7 7 H990 L980 143 L976 132 H960 a7 7 0 0 1 -7 -7 V103 a7 7 0 0 1 7 -7 Z" fill={C.gold} /><text x="989" y="120" textAnchor="middle" fontSize="19" fontWeight="700" fill={C.ink}>Hello</text>
   </Latar>
 );
 
@@ -267,10 +162,10 @@ export const PapanMading = () => (
     </g>
     {[[620, 191], [691, 189], [691, 231], [757, 191], [821, 189], [821, 230]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.6" fill={C.ink} />)}
 
-    <Belakang x={612} y={318} s={1.12} sarung={BIRU} />
-    <Belakang x={646} y={322} s={1.08} atasan={C.mint} />
-    <Belakang x={782} y={322} s={1.08} putri sarung={C.forest} atasan={C.paper} />
-    <Belakang x={818} y={319} s={1.12} putri sarung={C.clay} atasan={C.gold} />
+    <Santri belakang x={612} y={318} s={1.12} sarung={BIRU} />
+    <Santri belakang x={646} y={322} s={1.08} atasan={C.mint} />
+    <Santri belakang x={782} y={322} s={1.08} putri sarung={C.forest} atasan={C.paper} />
+    <Santri belakang x={818} y={319} s={1.12} putri sarung={C.clay} atasan={C.gold} />
     <Santri x={468} y={312} s={0.98} sarung={C.leaf} />
     <Santri x={972} y={312} s={0.98} putri sarung={C.forest} atasan={C.mint} />
     <Pohon x={1080} y={296} s={1.15} />
@@ -295,11 +190,9 @@ export const PanggungSantri = () => (
 
     {[624, 672, 720, 768, 816].map((x, i) => (
       <g key={x}>
-        <Belakang x={x} y={274} s={1.22} sarung={i % 2 ? BIRU : C.clay} atasan={i === 2 ? C.gold : C.paper} />
-        <path d={`M${x - 7} 225 V220 H${x + 7} V225 C${x + 6} 231 ${x - 6} 231 ${x - 7} 225 Z`} fill={C.skin} />
-        <Muka x={x} y={223.8} s={1.15} />
+        <Santri polos x={x} y={274} s={1.22} sarung={i % 2 ? BIRU : C.clay} atasan={i === 2 ? C.gold : C.paper} />
         {i === 2 ? (
-          <path d={`M${x + 4} 238 V230 M${x + 1} 229 a3.4 3.4 0 1 1 6.8 0 a3.4 3.4 0 1 1 -6.8 0`} fill={C.ink} stroke={C.ink} strokeWidth="2.4" />
+          <path transform="translate(4 9)" d={`M${x + 4} 238 V230 M${x + 1} 229 a3.4 3.4 0 1 1 6.8 0 a3.4 3.4 0 1 1 -6.8 0`} fill={C.ink} stroke={C.ink} strokeWidth="2.4" />
         ) : (
           <>
             <circle cx={x + 2} cy="246" r="10" fill={C.sand} stroke={KAYU_TUA} strokeWidth="3" />
@@ -314,9 +207,9 @@ export const PanggungSantri = () => (
     <rect x="452" y="230" width="42" height="28" rx="4" fill={C.ink} />
     <path d="M494 238 L510 232 V256 L494 250 Z" fill={C.ink} /><circle cx="466" cy="224" r="8" fill={C.ink} /><circle cx="484" cy="224" r="8" fill={C.ink} />
     <circle cx="460" cy="238" r="2.6" fill={C.clay} />
-    <Belakang x={432} y={328} s={1.14} atasan={C.mint} sarung={C.leaf} />
-    {[588, 628, 668].map((x, i) => <Belakang key={x} x={x} y={352} s={0.98} sarung={C.forest} atasan={[C.paper, C.mint, C.sand][i]} />)}
-    {[774, 814, 854].map((x, i) => <Belakang key={x} x={x} y={350} s={0.94} putri sarung={C.forest} atasan={[C.paper, C.gold, C.mint][i]} />)}
+    <Santri belakang x={432} y={328} s={1.14} atasan={C.mint} sarung={C.leaf} />
+    {[588, 628, 668].map((x, i) => <Santri belakang key={x} x={x} y={352} s={0.98} sarung={C.forest} atasan={[C.paper, C.mint, C.sand][i]} />)}
+    {[774, 814, 854].map((x, i) => <Santri belakang key={x} x={x} y={350} s={0.94} putri sarung={C.forest} atasan={[C.paper, C.gold, C.mint][i]} />)}
     <Kelapa x={300} y={290} />
     <Pohon x={1010} y={298} s={0.95} />
     <Kelapa x={1190} y={288} />
@@ -378,9 +271,7 @@ export const GotongRoyong = () => (
     {/* Estafet bata */}
     {[430, 474, 518, 562].map((x, i) => (
       <g key={x}>
-        <Belakang x={x} y={318} s={1.12} atasan={[C.paper, C.gold, C.mint, C.paper][i]} sarung={[C.clay, C.forest, BIRU, C.leaf][i]} />
-        <path d={`M${x - 6} 274 V269 H${x + 6} V274 C${x + 5} 280 ${x - 5} 280 ${x - 6} 274 Z`} fill={C.skin} />
-        <Muka x={x} y={272.8} s={1.05} />
+        <Santri polos x={x} y={318} s={1.12} atasan={[C.paper, C.gold, C.mint, C.paper][i]} sarung={[C.clay, C.forest, BIRU, C.leaf][i]} />
         {i < 3 && <path d={`M${x + 8} 292 H${x + 36}`} stroke={C.skin} strokeWidth="4" strokeLinecap="round" />}
         {i < 3 && <path d={`M${x + 14} 281 h17 v9 h-17 Z`} fill={C.clay} stroke={C.sand} />}
       </g>

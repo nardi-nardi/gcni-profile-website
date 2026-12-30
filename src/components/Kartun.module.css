@@ -1,0 +1,25 @@
+/* Gerakan kecil untuk tokoh kartun. */
+.kedip { transform-box: fill-box; transform-origin: 50% 50%; animation: kedip 4.6s linear infinite; }
+@keyframes kedip { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+
+.angguk { animation: angguk 3.4s ease-in-out infinite alternate; }
+@keyframes angguk { from { transform: rotate(-2.5deg); } to { transform: rotate(3.5deg); } }
+
+.lambai { transform-origin: 14px -54px; animation: lambai 1.1s ease-in-out infinite alternate; }
+@keyframes lambai { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+
+.salam { animation: salam 1.5s ease-in-out infinite alternate; }
+@keyframes salam { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+
+.tunduk { transform-origin: 0 -32px; animation: tunduk 3.6s ease-in-out infinite; }
+@keyframes tunduk { 0%, 100% { transform: rotate(-5deg); } 35%, 70% { transform: rotate(0); } }
+
+.apung { animation: apung 2.8s ease-in-out infinite alternate; }
+@keyframes apung { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+
+.batang { transform-box: fill-box; transform-origin: 50% 100%; animation: batang 5s ease-out infinite; }
+@keyframes batang { 0% { transform: scaleY(0); } 22%, 88% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kedip, .angguk, .lambai, .salam, .tunduk, .apung, .batang { animation: none; }
+}

@@ -1,5 +1,6 @@
 // Gambar khusus halaman Kontak, satu gaya dengan PendaftaranArt.
-import { C, Kelapa, Santri } from './PendaftaranArt';
+import { Santri } from './KartunArt';
+import { C, Kelapa } from './PendaftaranArt';
 
 const KACA = '#cfe6ee';
 const ASPAL = '#34514a';

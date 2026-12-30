@@ -1,59 +1,13 @@
 // Gambar benda sehari-hari di pondok, satu gaya dengan PendaftaranArt.
-import { Duduk } from './PemandanganArt';
-import { C, Muka, Santri } from './PendaftaranArt';
+import { Duduk, Santri } from './KartunArt';
+import { C } from './PendaftaranArt';
 
 const BIRU = '#3b6ea5';
 const KAYU = '#8a6a44';
-const KAYU_TUA = '#5b4a35';
 
 const Lantai = ({ fill = C.mint }: { fill?: string }) => <path d="M0 108 H200 V130 H0 Z" fill={fill} />;
 
 const GAMBAR = {
-  quran: (
-    <g>
-      <Lantai />
-      <path d="M56 114 L142 66 M144 114 L58 66" stroke={KAYU_TUA} strokeWidth="11" strokeLinecap="round" />
-      <path d="M56 114 L142 66 M144 114 L58 66" stroke={KAYU} strokeWidth="6" strokeLinecap="round" />
-      <path d="M100 76 L30 52 V34 L100 58 L170 34 V52 Z" fill={C.forest} />
-      <path d="M100 70 C82 50 58 40 34 38 V22 C58 22 84 32 100 50 C116 32 142 22 166 22 V38 C142 40 118 50 100 70 Z" fill={C.paper} />
-      <path d="M100 50 C84 32 58 22 34 22 V36 C58 38 84 48 100 66 C116 48 142 38 166 36 V22 C142 22 116 32 100 50 Z" fill={C.paper} stroke={C.gold} strokeWidth="2.4" />
-      <path d="M44 29 C60 31 76 38 88 48 M156 29 C140 31 124 38 112 48" fill="none" stroke={C.leaf} strokeWidth="2.4" strokeDasharray="7 3" />
-      <path d="M100 50 V68" stroke={C.line} strokeWidth="2" />
-    </g>
-  ),
-  salim: (
-    <g>
-      <Lantai />
-      <path d="M122 112 L119 66 H153 L150 112 Z" fill={C.forest} />
-      <path d="M118 76 C115 44 120 32 136 32 C152 32 157 44 154 76 Z" fill={C.paper} /><path d="M136 34 V74" stroke={C.line} strokeWidth="2" />
-      <circle cx="136" cy="22" r="10" fill={C.skin} /><path d="M126 20 L127 7 H145 L146 20 Z" fill="#fff" stroke={C.line} strokeWidth="1.6" /><path d="M128 26 C129 38 143 38 144 26 C140 30 132 30 128 26 Z" fill={C.ink} /><Muka x={135} y={23} s={1.5} />
-      <path d="M62 112 L64 78 H88 L86 112 Z" fill={C.clay} /><path d="M63 92 H87 M63 102 H87 M72 78 V112 M79 78 V112" stroke={C.ink} strokeOpacity=".25" strokeWidth="1.6" />
-      <path d="M62 82 C58 58 70 46 90 50 L98 66 L88 82 Z" fill={C.mint} />
-      <circle cx="98" cy="50" r="9.6" fill={C.skin} /><path d="M87 46 L94 32 L110 41 L107 51 Z" fill={C.ink} /><path d="M99 52.6 C100 54 101.6 54 102.6 53" fill="none" stroke={C.ink} strokeWidth="1.4" strokeLinecap="round" /><path d="M96.6 56.6 C97.6 57.8 99 58 100.2 57.4" fill="none" stroke="#8f4a35" strokeWidth="1.3" strokeLinecap="round" />
-      <path d="M122 46 L108 62" stroke={C.paper} strokeWidth="10" strokeLinecap="round" /><path d="M84 66 L104 66" stroke={C.mint} strokeWidth="9" strokeLinecap="round" /><circle cx="107" cy="63" r="5" fill={C.skin} />
-    </g>
-  ),
-  inovatif: (
-    <g>
-      <Lantai />
-      <path d="M44 24 H136 V88 H44 Z" fill={C.ink} /><path d="M50 30 H130 V82 H50 Z" fill={C.paper} />
-      <path d="M58 72 V60 h10 v12 Z M74 72 V50 h10 v22 Z M90 72 V42 h10 v30 Z" fill={C.leaf} /><path d="M106 72 V36 h10 v36 Z" fill={C.gold} />
-      <path d="M34 88 H146 L154 100 H26 Z" fill="#b4c4bd" /><path d="M78 88 H102 V92 H78 Z" fill={C.ink} opacity=".4" />
-      <path d="M160 100 L163 78 H179 L182 100 Z" fill={C.clay} /><path d="M171 78 C170 66 160 60 156 52 C168 52 172 60 171 68 C172 56 178 48 188 46 C188 58 180 66 171 78 Z" fill={C.leaf} />
-    </g>
-  ),
-  mitra: (
-    <g>
-      <Lantai />
-      <path d="M52 112 V74 H76 V112 Z M124 112 V74 H148 V112 Z" fill={C.ink} />
-      <path d="M46 78 C44 48 50 38 64 38 C78 38 84 48 82 78 Z" fill={C.leaf} /><path d="M118 78 C116 48 122 38 136 38 C150 38 156 48 154 78 Z" fill={C.gold} />
-      <circle cx="64" cy="27" r="10" fill={C.skin} /><path d="M54 25 L55 12 H73 L74 25 Z" fill={C.ink} /><Muka x={65} y={28.4} s={1.65} />
-      <circle cx="136" cy="27" r="10" fill={C.skin} /><path d="M126 26 C125 12 147 12 146 26 C140 20 132 20 126 26 Z" fill={C.ink} /><Muka x={135} y={26.6} s={1.65} />
-      <path d="M76 50 L98 64" stroke={C.leaf} strokeWidth="10" strokeLinecap="round" /><path d="M124 50 L102 64" stroke={C.gold} strokeWidth="10" strokeLinecap="round" />
-      <path d="M93 60 L107 68 M107 60 L94 69" stroke={C.skin} strokeWidth="7" strokeLinecap="round" />
-      <path d="M150 62 H168 V84 H150 Z" fill={C.paper} stroke={C.line} /><path d="M154 68 h10 M154 73 h10 M154 78 h6" stroke={C.line} strokeWidth="2" />
-    </g>
-  ),
   gedung: (
     <g>
       <Lantai />

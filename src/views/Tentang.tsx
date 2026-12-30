@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Ajakan, Hero, JudulBagian, Muncul } from '../components/Bagian';
 import { GambarBelajar, type JenisBelajar } from '../components/BelajarArt';
-import { GambarBenda, type JenisBenda } from '../components/BendaArt';
+import { GambarNilai, type JenisNilai } from '../components/NilaiArt';
 import { NgajiDiBawahPohon } from '../components/PemandanganArt';
 import { PetaPerjalanan } from '../components/PetaPerjalanan';
 
@@ -19,7 +19,7 @@ interface Item<J> {
   text: string;
 }
 
-const nilai: Item<JenisBenda>[] = [
+const nilai: Item<JenisNilai>[] = [
   { jenis: 'quran', title: "Qur'ani", text: "Al-Qur'an menjadi pedoman utama dalam kehidupan dan pendidikan." },
   { jenis: 'salim', title: 'Akhlak Mulia', text: 'Karakter dibentuk sesuai ajaran Rasulullah SAW.' },
   { jenis: 'inovatif', title: 'Inovatif', text: 'Cara belajar dikembangkan mengikuti perkembangan zaman.' },
@@ -92,7 +92,7 @@ const Tentang = () => (
     <section className="bg-linear-to-b from-[#d5ecdc] to-white to-35% pt-20 pb-16">
       <Muncul className="container mx-auto max-w-6xl px-4">
         <JudulBagian title="Nilai yang Kami Pegang" />
-        <Kartu items={nilai} kolom="lg:grid-cols-4" gambar={(jenis) => <GambarBenda jenis={jenis} />} />
+        <Kartu items={nilai} kolom="lg:grid-cols-4" gambar={(jenis) => <GambarNilai jenis={jenis} />} />
       </Muncul>
     </section>
 

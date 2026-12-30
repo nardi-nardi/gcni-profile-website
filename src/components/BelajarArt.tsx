@@ -2,8 +2,8 @@
 import type { CSSProperties } from 'react';
 import { Adegan } from './Adegan';
 import g from './GambarGerak.module.css';
-import { Duduk } from './PemandanganArt';
-import { C, Santri } from './PendaftaranArt';
+import { Duduk, Orang, Santri } from './KartunArt';
+import { C } from './PendaftaranArt';
 
 const KAYU = '#8a6a44';
 const KAYU_TUA = '#5b4a35';
@@ -13,11 +13,7 @@ const DINDING = '#e3f1ea';
 const tunda = (detik: number): CSSProperties => ({ animationDelay: `${detik}s` });
 
 const Hormat = ({ x, y, putri = false, sarung }: { x: number; y: number; putri?: boolean; sarung: string }) => (
-  <g transform={`translate(${x} ${y}) scale(1.45)`}>
-    <Santri x={0} y={0} putri={putri} sarung={sarung} />
-    <path d="M-7 -29 L-14 -34 L-6 -43" fill="none" stroke="#e9e0c8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="-5.6" cy="-43.4" r="2.2" fill={C.skin} />
-  </g>
+  <Orang x={x} y={y} s={0.68} tokoh={putri ? 'putri' : 'putra'} atasan={putri ? '#fff' : '#fffdf7'} bawahan={sarung} jeda={-x / 40} kiri={{ d: putri ? 'M18 -48 C27 -50 31 -58 27 -66 L22 -78' : 'M14 -57 C24 -54 31 -60 27 -68 L22 -78', x: 18, y: -84, putar: 145 }} />
 );
 
 const Benua = () => (
@@ -148,7 +144,7 @@ const GAMBAR = {
       <g className={g.rakit2}><path d="M118 100 L146 62 H200 L228 100 Z" fill={C.clay} /><path d="M127 88 H219 M136 76 H210" stroke="#a23f2b" strokeWidth="2" /></g>
       <g className={g.rakit4}><path d="M233 158 V134 H239 V158 Z" fill={KAYU_TUA} /><path d="M218 136 C210 122 220 110 230 112 C232 100 248 100 250 112 C262 112 264 128 254 136 C246 142 226 142 218 136 Z" fill="#0b5a43" /><path d="M226 126 C225 119 232 116 237 119" fill="none" stroke={C.leaf} strokeWidth="3.5" strokeLinecap="round" /></g>
       <path className={g.kilau} d="M112 52 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z M242 44 l3.5 9 9 3.5 -9 3.5 -3.5 9 -3.5 -9 -9 -3.5 9 -3.5 Z M268 92 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill={C.gold} />
-      <Santri x={48} y={186} s={1.9} atasan={C.mint} sarung="#3b6ea5" />
+      <Santri polos x={48} y={186} s={1.9} atasan={C.mint} sarung="#3b6ea5" />
       <g className={g.palu}><path d="M62 130 L82 112" stroke={C.mint} strokeWidth="9" strokeLinecap="round" /><circle cx="84" cy="110" r="5" fill={C.skin} /><path d="M84 114 V84" stroke={KAYU} strokeWidth="4" strokeLinecap="round" /><path d="M75 78 H95 V88 H75 Z" fill="#4d5a57" /></g>
     </>
   ),

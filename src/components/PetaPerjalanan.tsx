@@ -2,7 +2,8 @@
 
 import { useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { C, Kelapa, Santri } from './PendaftaranArt';
+import { Santri } from './KartunArt';
+import { C, Kelapa } from './PendaftaranArt';
 
 const KAYU = '#8a6a44';
 const KAYU_TUA = '#5b4a35';
