@@ -2,16 +2,16 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { logout, subscribeToAuthChanges } from '../services/authService';
+import { santriUntuk, sedangMelihat } from './lihatSebagai';
 import { bukaFirestore, type HubStore } from './store';
-import type { Izin, Peran, Santri, Tagihan } from './types';
+import { daftarMapel, labelPeran, type Izin, type Peran, type Santri, type Tagihan } from './types';
 
-const KUNCI_CONTOH = 'hub-peran';
 const KUNCI_PERAN = 'hub-peran-aktif';
-export const BISA_CONTOH = process.env.NODE_ENV === 'development';
+const KUNCI_LIHAT = 'hub-lihat-santri';
 
 type Keadaan =
   | { tahap: 'memuat' | 'keluar' | 'gagal' }
-  | { tahap: 'siap'; store: HubStore; daftarPeran: Peran[]; peran: Peran | null; santri: Santri[]; mapel: string[] };
+  | { tahap: 'siap'; store: HubStore; daftarPeran: Peran[]; asli: Peran[]; peran: Peran | null; santri: Santri[]; mapel: string[]; mapelAsli: string[] };
 
 interface Pintu {
   keadaan: Keadaan;
@@ -23,8 +23,10 @@ interface Pintu {
   tagihanGagal: boolean;
   muatUlang: () => Promise<void>;
   gantiPeran: (peran: Peran) => void;
+  /** Untuk admin yang melihat sebagai orang tua atau santri. */
+  pilihSantri: (id: string) => void;
+  pilihanSantri: Santri[];
   keluar: () => Promise<boolean>;
-  bukaContoh: (peran: Peran) => void;
 }
 
 const HubContext = createContext<Pintu | null>(null);
@@ -42,11 +44,7 @@ export const useHub = () => {
   return { store: keadaan.store, peran: keadaan.peran, santri: keadaan.santri, mapel: keadaan.mapel, izin, izinGagal, tagihan, tagihanGagal, muatUlang };
 };
 
-interface Cara {
-  store: () => Promise<HubStore>;
-  /** Peran yang dipaksakan saat mencoba data contoh. */
-  peran?: Peran;
-}
+type Cara = () => Promise<HubStore>;
 
 export const HubProvider = ({ children }: { children: ReactNode }) => {
   const [keadaan, setKeadaan] = useState<Keadaan>({ tahap: 'memuat' });
@@ -68,13 +66,19 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
     }
     let hasil: Keadaan;
     try {
-      const store = await baru.store();
-      const { daftarPeran, santri, mapel } = await store.masuk();
+      const store = await baru();
+      const { daftarPeran: asli, santri, mapel } = await store.masuk();
+      // Admin boleh melihat sebagai semua peran
+      const daftarPeran = asli.includes('admin') ? (Object.keys(labelPeran) as Peran[]) : asli;
       if (giliran !== urutan.current) return;
-      const simpanan = baru.peran ?? (localStorage.getItem(KUNCI_PERAN) as Peran | null);
+      const simpanan = localStorage.getItem(KUNCI_PERAN) as Peran | null;
       const peran = simpanan && daftarPeran.includes(simpanan) ? simpanan : (daftarPeran[0] ?? null);
       semuaSantri.current = santri;
-      hasil = { tahap: 'siap', store, daftarPeran, peran, santri: santri.filter((item) => item.peran === peran), mapel };
+      hasil = {
+        tahap: 'siap', store, daftarPeran, asli, peran, mapelAsli: mapel,
+        santri: peran ? santriUntuk(santri, asli, peran, localStorage.getItem(KUNCI_LIHAT)) : [],
+        mapel: peran && sedangMelihat(asli, peran) ? daftarMapel : mapel
+      };
     } catch (error) {
       console.error('Hub gagal dimuat:', error);
       hasil = { tahap: 'gagal' };
@@ -82,28 +86,14 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
     if (giliran === urutan.current) setKeadaan(hasil);
   }, []);
 
-  const bukaContoh = useCallback(
-    (peran: Peran) => {
-      if (!BISA_CONTOH) return;
-      sessionStorage.setItem(KUNCI_CONTOH, peran);
-      muat({ peran, store: async () => (await import('./contoh')).bukaContoh(peran) });
-    },
-    [muat]
-  );
-
   useEffect(
     () =>
       subscribeToAuthChanges((user) => {
-        const peran = BISA_CONTOH && (sessionStorage.getItem(KUNCI_CONTOH) as Peran | null);
-        if (peran) {
-          bukaContoh(peran);
-          return;
-        }
         const email = user?.email;
         if (email) setKeadaan({ tahap: 'memuat' });
-        muat(email ? { store: async () => bukaFirestore(email, user.photoURL?.replace(/=s\d+-c$/, '=s192-c') ?? '') } : null);
+        muat(email ? async () => bukaFirestore(email, user.photoURL?.replace(/=s\d+-c$/, '=s192-c') ?? '') : null);
       }),
-    [muat, bukaContoh]
+    [muat]
   );
 
   // Izin dipantau di sini karena dipakai menu, beranda, dan halaman izin sekaligus
@@ -134,26 +124,26 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
       izinGagal,
       tagihan,
       tagihanGagal,
-      bukaContoh,
       muatUlang: () => muat(cara.current),
       gantiPeran: (peran: Peran) => {
-        if (cara.current?.peran) {
-          bukaContoh(peran);
-          return;
-        }
         localStorage.setItem(KUNCI_PERAN, peran);
-        setKeadaan((lama) => (lama.tahap === 'siap' ? { ...lama, peran, santri: semuaSantri.current.filter((item) => item.peran === peran) } : lama));
+        setKeadaan((lama) => (lama.tahap !== 'siap' ? lama : {
+          ...lama,
+          peran,
+          santri: santriUntuk(semuaSantri.current, lama.asli, peran, localStorage.getItem(KUNCI_LIHAT)),
+          mapel: sedangMelihat(lama.asli, peran) ? daftarMapel : lama.mapelAsli
+        }));
       },
+      pilihSantri: (id: string) => {
+        localStorage.setItem(KUNCI_LIHAT, id);
+        setKeadaan((lama) => (lama.tahap === 'siap' && lama.peran ? { ...lama, santri: santriUntuk(semuaSantri.current, lama.asli, lama.peran, id) } : lama));
+      },
+      pilihanSantri: semuaSantri.current.filter((item) => item.peran === 'admin'),
       keluar: async () => {
-        if (cara.current?.peran) {
-          sessionStorage.removeItem(KUNCI_CONTOH);
-          await muat(null);
-          return true;
-        }
         return (await logout()).success;
       }
     }),
-    [keadaan, izin, izinGagal, tagihan, tagihanGagal, bukaContoh, muat]
+    [keadaan, izin, izinGagal, tagihan, tagihanGagal, muat]
   );
 
   return <HubContext.Provider value={value}>{children}</HubContext.Provider>;

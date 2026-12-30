@@ -1,20 +1,23 @@
 'use client';
 
-import { useCallback, useMemo, useState, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Field, LoadError, inputClass } from '../../components/admin/ui';
 import { useHub } from '../../hub/HubContext';
-import { Baris, Daftar, Foto, Kolom, Kosong, Layar, Memuat, PilihAtauTulis, PilihBaris, Pilihan, Tahap, TidakAda, Tombol, tombolClass, useLangkah } from '../../hub/bagian';
+import { Baris, Daftar, Foto, Kosong,Layar, Memuat, PilihAtauTulis, PilihBaris, Pilihan, Tahap, TidakAda, Tombol, tombolClass, useLangkah } from '../../hub/bagian';
+import { Grade, KetPredikat, warnaPredikat } from '../../hub/gambar/Grade';
 import { Panel } from '../../hub/gambar/Grafik';
 import { Ikon } from '../../hub/gambar/Ikon';
-import { useAksi, useIngat, usePantau, useRekaman } from '../../hub/hooks';
+import { useAksi, useIngat, useRekaman } from '../../hub/hooks';
 import { jumlahJuz } from '../../hub/quran';
 import {
-  bisaMencatat, bisaMenilai, daftarMapel, hariIni, labelAbsensi, labelAdab, labelJenisNilai, periodeDari, periodeSebelum, rataMapel, rataSemua, tulisKelas, tulisPeriode,
+  bisaMencatat, bisaMenilai, daftarMapel, hariIni, labelAbsensi, labelAdab, labelJenisNilai, periodeDari, predikat, rataMapel, rataSemua, tulisKelas, tulisPeriode,
   tulisTanggal, type Absensi, type Isian, type Nilai, type Rapor, type Santri
 } from '../../hub/types';
-import { Catat, LayarSantri, TombolHapus } from './CatatanSantri';
+import { AnalitikNilai } from './AnalitikNilai';
+import { LayarSantri, TombolHapus } from './CatatanSantri';
+import { PilihKelas, PilihPeriode, useRingkas } from './RingkasNilai';
 
 const kelasDari = (santri: Santri[]) => [...new Set(santri.map((item) => item.kelas))].sort((a, b) => Number(a) - Number(b));
 
@@ -24,8 +27,9 @@ const Batang = ({ mapel }: { mapel: { nama: string; angka: number }[] }) => (
     {mapel.map(({ nama, angka }) => (
       <li key={nama}>
         <div className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 wrap-break-word font-semibold">{nama}</span>
-          <strong className="text-subjudul tabular-nums">{angka}</strong>
+          <span className="min-w-0 flex-1 self-center wrap-break-word font-semibold">{nama}</span>
+          <strong className="self-center text-subjudul tabular-nums">{angka}</strong>
+          <Grade angka={angka} />
         </div>
         <div aria-hidden="true" className="mt-2 h-2.5 overflow-hidden rounded-full bg-gray-200"><div className="h-full rounded-full bg-brand" style={{ width: `${angka}%` }} /></div>
       </li>
@@ -33,58 +37,68 @@ const Batang = ({ mapel }: { mapel: { nama: string; angka: number }[] }) => (
   </ul>
 );
 
-const PilihPeriode = ({ nilai, onPilih }: { nilai: string; onPilih: (periode: string) => void }) => {
-  const kini = periodeDari(hariIni());
-  return <Pilihan label="Semester" items={{ [kini]: 'Semester ini', [periodeSebelum(kini)]: 'Semester lalu' }} nilai={nilai} onPilih={onPilih} />;
-};
-
 /* Nilai satu santri */
-
-const SEKALI_TAMPIL = 10;
 
 const IsiNilai = ({ santri, mencatat }: { santri: Santri; mencatat: boolean }) => {
   const { store, peran, mapel: diajar } = useHub();
   const [periode, setPeriode] = useState(() => periodeDari(hariIni()));
-  const [tampil, setTampil] = useState(SEKALI_TAMPIL);
   const { data, gagal, ulang } = useRekaman('nilai', santri, null);
   if (gagal) return <LoadError onRetry={ulang} />;
   if (!data) return <Memuat />;
   const nilai = data.filter((item) => periodeDari(item.tanggal) === periode && (peran !== 'guru' || diajar.includes(item.mapel))).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.dibuat - a.dibuat);
   const mapel = rataMapel(nilai);
+  const rata = rataSemua(mapel);
+  const urut = [...mapel].sort((a, b) => b.angka - a.angka);
 
   return (
     <>
-      <div className="lg:max-w-md"><PilihPeriode nilai={periode} onPilih={setPeriode} /></div>
-      {nilai.length === 0 ? <Kosong>Belum ada nilai</Kosong> : (
-        <Kolom
-          utama={
-            <>
-              <Panel className="flex items-center justify-between gap-4 p-6 lg:p-8">
-                <div className="min-w-0"><p className="wrap-break-word text-subjudul">{santri.nama}</p><p className="text-emerald-100">Rata-rata</p></div>
-                <strong className="text-angka">{rataSemua(mapel)}</strong>
-              </Panel>
-              <section className="rounded-md border border-gray-200 bg-white p-4 lg:p-6"><Batang mapel={mapel} /></section>
-            </>
-          }
-          samping={
-            <>
-              <Daftar judul="Semua nilai">
-                {nilai.slice(0, tampil).map((item) => (
-                  <Catat
-                    key={item.id}
-                    ikon="nilai"
-                    nada="biru"
-                    judul={item.mapel}
-                    ket={`${labelJenisNilai[item.jenis]}, ${tulisTanggal(item.tanggal)}`}
-                    tanda={<strong className="text-subjudul tabular-nums">{item.angka}</strong>}
-                    hapus={(mencatat || (peran === 'guru' && item.oleh === store.email)) && <TombolHapus jenis="nilai" santriId={santri.id} id={item.id} nama="nilai ini" />}
-                  />
+      <div className="flex lg:max-w-xs"><PilihPeriode nilai={periode} onPilih={setPeriode} /></div>
+      {rata === null ? <Kosong>Belum ada nilai</Kosong> : (
+        <div className="space-y-6">
+          <Panel className="p-6 lg:p-8">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0"><p className="wrap-break-word text-subjudul">{santri.nama}</p><p className="text-emerald-100">Rata-rata</p><strong className="block text-angka tabular-nums">{rata}</strong></div>
+              <Grade angka={rata} besar="besar" />
+            </div>
+            {urut.length > 1 && (
+              <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/20 pt-4">
+                {([['Paling tinggi', urut[0]], ['Perlu ditingkatkan', urut[urut.length - 1]]] as const).map(([label, { nama, angka }]) => (
+                  <div key={label} className="min-w-0"><dt className="text-ket text-emerald-100">{label}</dt><dd className="wrap-break-word font-semibold">{nama} · {angka}</dd></div>
                 ))}
-              </Daftar>
-              {nilai.length > tampil && <Tombol gaya="biasa" onClick={() => setTampil(tampil + SEKALI_TAMPIL)}>Lihat lagi</Tombol>}
-            </>
-          }
-        />
+              </dl>
+            )}
+          </Panel>
+          <ul className="hub-urut grid items-start gap-3 md:grid-cols-2 lg:gap-4">
+            {mapel.map(({ nama, angka }) => {
+              const rincian = nilai.filter((item) => item.mapel === nama);
+              return (
+                <li key={nama} className="min-w-0 overflow-hidden rounded-md border border-gray-200 bg-white">
+                  <details className="group">
+                    <summary className="cursor-pointer list-none p-4 hover:bg-gray-50 focus:outline-hidden focus-visible:bg-brand-tint [&::-webkit-details-marker]:hidden">
+                      <span className="flex items-center gap-3">
+                        <Grade angka={angka} />
+                        <span className="min-w-0 flex-1"><span className="block wrap-break-word font-semibold">{nama}</span><span className="block text-ket text-gray-600">{rincian.length} nilai</span></span>
+                        <strong className="text-judul tabular-nums">{angka}</strong>
+                        <Ikon nama="lanjut" className="size-5 rotate-90 text-gray-400 transition-transform group-open:-rotate-90" />
+                      </span>
+                      <span aria-hidden="true" className="mt-3 block h-2 overflow-hidden rounded-full bg-gray-100"><span className={`block h-full rounded-full ${warnaPredikat[predikat(angka)].split(' ')[0]}`} style={{ width: `${angka}%` }} /></span>
+                    </summary>
+                    <ul className="divide-y divide-gray-100 border-t border-gray-200">
+                      {rincian.map((item) => (
+                        <li key={item.id} className="flex min-h-14 items-center gap-3 px-4 py-2">
+                          <span className="min-w-0 flex-1"><span className="block">{labelJenisNilai[item.jenis]}</span><span className="block text-ket text-gray-600">{tulisTanggal(item.tanggal)}</span></span>
+                          <strong className="text-subjudul tabular-nums">{item.angka}</strong>
+                          {(mencatat || (peran === 'guru' && item.oleh === store.email)) && <TombolHapus jenis="nilai" santriId={santri.id} id={item.id} nama="nilai ini" />}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              );
+            })}
+          </ul>
+          <KetPredikat />
+        </div>
       )}
     </>
   );
@@ -96,41 +110,18 @@ export const NilaiSantri = ({ id }: { id: string }) => (
 
 /* Nilai semua santri seorang ustadz atau guru */
 
-type Ringkas = Record<string, { nilai?: Nilai[]; rapor?: Rapor[] }>;
-
-const useRingkas = (anggota: Santri[]) => {
-  const { store, peran } = useHub();
-  return usePantau<Ringkas>(
-    useCallback(
-      (ok, gagal) => {
-        const isi: Ringkas = Object.fromEntries(anggota.map(({ id }) => [id, peran === 'guru' ? { rapor: [] } : {}]));
-        const catat = (id: string, bagian: Ringkas[string]) => {
-          isi[id] = { ...isi[id], ...bagian };
-          if (Object.values(isi).every((item) => item.nilai && item.rapor)) ok({ ...isi });
-        };
-        const berhenti = anggota.flatMap((santri) => [
-          store.pantau('nilai', santri, null, (nilai) => catat(santri.id, { nilai }), gagal),
-          ...(peran === 'guru' ? [] : [store.pantau('rapor', santri, 2, (rapor) => catat(santri.id, { rapor }), gagal)])
-        ]);
-        return () => berhenti.forEach((henti) => henti());
-      },
-      [store, peran, anggota]
-    )
-  );
-};
-
-const NilaiPengajar = () => {
+const DaftarSantri = () => {
   const { santri: semua, peran, mapel } = useHub();
   const [pilihan, setPilihan] = useIngat('hub-kelas');
   // Santri seorang guru bisa banyak, jadi dibuka satu kelas saja
-  const kelas = peran === 'guru' ? kelasDari(semua) : [];
-  const dibuka = kelas.find((item) => item === pilihan) ?? kelas[0];
+  const kelas = kelasDari(semua);
+  const dibuka = kelas.find((item) => item === pilihan) ?? (peran === 'guru' ? kelas[0] : '');
   const santri = useMemo(() => (dibuka ? semua.filter((item) => item.kelas === dibuka) : semua), [semua, dibuka]);
   const { data, gagal, ulang } = useRingkas(santri);
   const periode = periodeDari(hariIni());
   return (
-    <Layar judul="Nilai" utama={santri.length > 0 && <Link href="/hub/nilai/baru" className={tombolClass()}>Isi nilai</Link>}>
-      {kelas.length > 1 && <div className="lg:max-w-xl"><Pilihan label="Pilih kelas" items={Object.fromEntries(kelas.map((item) => [item, `Kelas ${item}`]))} nilai={dibuka} onPilih={setPilihan} /></div>}
+    <>
+      {kelas.length > 1 && <div className="flex lg:max-w-xs"><PilihKelas kelas={kelas} nilai={dibuka} semua={peran !== 'guru'} onPilih={setPilihan} /></div>}
       {santri.length === 0 ? <Kosong>Belum ada santri</Kosong> : gagal ? <LoadError onRetry={ulang} /> : !data ? <Memuat /> : (
         <Daftar kotak judul={[peran === 'guru' && mapel.join(', '), tulisPeriode(periode)].filter(Boolean).join(' · ')}>
           {santri.map((item) => {
@@ -143,12 +134,24 @@ const NilaiPengajar = () => {
                 depan={<Foto nama={item.nama} foto={item.foto} />}
                 judul={item.nama}
                 ket={angka === null ? 'Belum ada nilai' : rapor.some((isi) => isi.periode === periode) ? 'Rapor sudah terbit' : tulisKelas(item.kelas)}
-                kanan={angka !== null && <strong className="text-subjudul tabular-nums">{angka}</strong>}
+                kanan={angka !== null && <span className="flex items-center gap-2"><strong className="text-subjudul tabular-nums">{angka}</strong><Grade angka={angka} /></span>}
               />
             );
           })}
         </Daftar>
       )}
+    </>
+  );
+};
+
+const NilaiPengajar = () => {
+  const { santri } = useHub();
+  const [tab, setTab] = useIngat('hub-tab-nilai');
+  const dibuka = tab === 'santri' ? 'santri' : 'dashboard';
+  return (
+    <Layar judul="Nilai" utama={santri.length > 0 && <Link href="/hub/nilai/baru" className={tombolClass()}>Isi nilai</Link>}>
+      <div className="lg:max-w-md"><Pilihan label="Tampilan" items={{ dashboard: 'Dashboard', santri: 'Santri' }} nilai={dibuka} onPilih={setTab} /></div>
+      {santri.length === 0 ? <Kosong>Belum ada santri</Kosong> : dibuka === 'santri' ? <DaftarSantri /> : <AnalitikNilai />}
     </Layar>
   );
 };
@@ -287,13 +290,13 @@ const LembarRapor = ({ santri, rapor }: { santri: Santri; rapor: Isian<'rapor'> 
         ))}
       </dl>
       <table className="w-full">
-        <thead><tr className="border-b-2 border-gray-900 text-left text-ket text-gray-600"><th scope="col" className="pb-2 font-semibold">Pelajaran</th><th scope="col" className="pb-2 text-right font-semibold">Nilai</th></tr></thead>
+        <thead><tr className="border-b-2 border-gray-900 text-left text-ket text-gray-600"><th scope="col" className="pb-2 font-semibold">Pelajaran</th><th scope="col" className="pb-2 text-right font-semibold">Nilai</th><th scope="col" className="w-24 pb-2 text-right font-semibold">Predikat</th></tr></thead>
         <tbody>
           {rapor.mapel.map(({ nama, angka }) => (
-            <tr key={nama} className="border-b border-gray-200"><th scope="row" className="py-3 text-left font-normal print:py-1">{nama}</th><td className="py-3 text-right font-semibold tabular-nums print:py-1">{angka}</td></tr>
+            <tr key={nama} className="border-b border-gray-200"><th scope="row" className="py-3 text-left font-normal print:py-1">{nama}</th><td className="py-3 text-right font-semibold tabular-nums print:py-1">{angka}</td><td className="py-3 text-right font-bold print:py-1">{predikat(angka)}</td></tr>
           ))}
         </tbody>
-        <tfoot><tr className="text-brand"><th scope="row" className="pt-4 text-left text-subjudul">Rata-rata</th><td className="pt-4 text-right text-judul tabular-nums">{rataSemua(rapor.mapel)}</td></tr></tfoot>
+        <tfoot><tr className="text-brand"><th scope="row" className="pt-4 text-left text-subjudul">Rata-rata</th><td className="pt-4 text-right text-judul tabular-nums">{rataSemua(rapor.mapel)}</td><td className="pt-4 text-right text-judul">{predikat(rataSemua(rapor.mapel) ?? 0)}</td></tr></tfoot>
       </table>
       <dl className="grid grid-cols-2 gap-6 border-t border-gray-200 pt-6 print:pt-4">
         <div><dt className="text-ket text-gray-600">Hafalan</dt><dd className="text-subjudul">{rapor.juz} juz</dd></div>
@@ -404,7 +407,7 @@ const FormRapor = ({ santri }: { santri: Santri }) => {
         <Tahap langkah={langkah} jumlah={4} tanya={pertanyaan[langkah - 1]}>
           {langkah === 1 && (
             <>
-              <PilihPeriode nilai={periode} onPilih={setPeriode} />
+              <div className="flex"><PilihPeriode nilai={periode} onPilih={setPeriode} /></div>
               <section className="rounded-md border border-gray-200 bg-white p-4 lg:p-6">{mapel.length > 0 ? <Batang mapel={mapel} /> : <Kosong>Belum ada nilai di semester ini</Kosong>}</section>
             </>
           )}
@@ -435,7 +438,7 @@ export const RaporBaru = ({ id }: { id: string }) => {
 
 const HubNilai = () => {
   const { peran } = useHub();
-  return peran === 'ustadz' || peran === 'guru' ? <NilaiPengajar /> : <TidakAda judul="Halaman ini untuk ustadz dan guru" />;
+  return bisaMenilai(peran) ? <NilaiPengajar /> : <TidakAda judul="Halaman ini untuk ustadz dan guru" />;
 };
 
 export default HubNilai;

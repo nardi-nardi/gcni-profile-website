@@ -192,6 +192,10 @@ export const tulisRupiah = (jumlah: number) => `Rp\u00a0${formatRupiah.format(ju
 export const perluDibayar = ({ status }: Tagihan) => status === 'belum' || status === 'gagal';
 export const lewatTempo = (tagihan: Tagihan) => perluDibayar(tagihan) && tagihan.tempo < hariIni();
 
+export type Predikat = 'A' | 'B' | 'C' | 'D';
+export const rentangPredikat: Record<Predikat, string> = { A: '90–100', B: '80–89', C: '70–79', D: 'di bawah 70' };
+export const predikat = (angka: number): Predikat => (angka >= 90 ? 'A' : angka >= 80 ? 'B' : angka >= 70 ? 'C' : 'D');
+
 export const bisaMencatat = (peran: Peran) => peran === 'admin' || peran === 'ustadz';
 /** Guru hanya mengisi nilai, tidak membuka catatan santri lainnya. */
 export const bisaMenilai = (peran: Peran) => bisaMencatat(peran) || peran === 'guru';

@@ -8,12 +8,13 @@ import { useAdminUI } from '../components/admin/useAdminUI';
 import { LogoGoogle } from '../components/LogoGoogle';
 import { LoadError, Loading } from '../components/admin/ui';
 import { signInGoogle } from '../services/authService';
-import { BISA_CONTOH, HubProvider, usePintu } from './HubContext';
+import { HubProvider, usePintu } from './HubContext';
+import SebagaiPeran from './SebagaiPeran';
 import { Tombol, catatPindah, tombolClass } from './bagian';
 import { Panel, Pola } from './gambar/Grafik';
 import { Ikon, type NamaIkon } from './gambar/Ikon';
 import { Jam } from './gambar/Jam';
-import { izinMenunggu, izinTerlambat, labelPeran, perluDibayar, type Izin, type Peran, type Tagihan } from './types';
+import { izinMenunggu, izinTerlambat, perluDibayar, type Izin, type Peran, type Tagihan } from './types';
 
 interface Menu {
   href: string;
@@ -31,7 +32,7 @@ const menuPeran: Record<Peran, Menu[]> = {
   ustadz: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, { href: '/hub/nilai', label: 'Nilai', ikon: 'nilai' }, izinMenu, saya],
   guru: [{ href: '/hub', label: 'Nilai', ikon: 'nilai' }, saya],
   security: [{ href: '/hub', label: 'Gerbang', ikon: 'gerbang' }, saya],
-  admin: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, bayar, izinMenu, { href: '/hub/akun', label: 'Pegawai', ikon: 'ustadz' }, saya]
+  admin: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, { href: '/hub/nilai', label: 'Nilai', ikon: 'nilai' }, bayar, izinMenu, { href: '/hub/akun', label: 'Pegawai', ikon: 'ustadz' }, saya]
 };
 
 const jumlahMenunggu = (izin: Izin[] | null, peran: Peran) =>
@@ -48,7 +49,6 @@ const Tengah = ({ gambar, children }: { gambar?: ReactNode; children: ReactNode 
 );
 
 const Masuk = () => {
-  const { bukaContoh } = usePintu();
   const [menunggu, setMenunggu] = useState(false);
   const [error, setError] = useState('');
 
@@ -71,16 +71,6 @@ const Masuk = () => {
         {error && <p role="alert" className="w-full rounded-sm bg-red-50 px-4 py-3 text-red-800">{error}</p>}
         <Tombol gaya="biasa" onClick={masuk} disabled={menunggu}><LogoGoogle />{menunggu ? 'Menunggu Google…' : 'Masuk dengan Google'}</Tombol>
         <Link href="/" className="flex min-h-12 items-center px-4 font-semibold text-brand">Kembali ke situs</Link>
-        {BISA_CONTOH && (
-          <details className="w-full">
-            <summary className="flex min-h-11 cursor-pointer items-center justify-center text-sm text-gray-600">Coba data contoh</summary>
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
-              {(Object.keys(menuPeran) as Peran[]).map((peran) => (
-                <button key={peran} type="button" onClick={() => bukaContoh(peran)} className="min-h-11 rounded-full border border-gray-300 bg-white px-4 text-sm font-semibold">{labelPeran[peran]}</button>
-              ))}
-            </div>
-          </details>
-        )}
       </Tengah>
     </div>
   );
@@ -132,9 +122,9 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
             key={item.href}
             href={item.href}
             aria-current={aktif(item.href) ? 'page' : undefined}
-            className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold focus:outline-hidden focus-visible:bg-brand-tint lg:min-h-13 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-sm lg:px-4 lg:text-base ${aktif(item.href) ? 'text-brand lg:bg-white lg:text-emerald-900' : 'text-gray-600 hover:text-gray-900 lg:text-emerald-50 lg:hover:bg-white/10 lg:hover:text-white'}`}
+            className={`relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-sm max-[359px]:text-xs font-semibold focus:outline-hidden focus-visible:bg-brand-tint lg:min-h-13 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-sm lg:px-4 lg:text-base ${aktif(item.href) ? 'text-brand lg:bg-white lg:text-emerald-900' : 'text-gray-600 hover:text-gray-900 lg:text-emerald-50 lg:hover:bg-white/10 lg:hover:text-white'}`}
           >
-            <span className={`hub-tab flex h-8 w-14 items-center justify-center rounded-full lg:size-6 lg:bg-transparent ${aktif(item.href) ? 'bg-sukses-lembut' : ''}`}><Ikon nama={item.ikon} /></span>
+            <span className={`hub-tab flex h-8 w-14 max-[359px]:w-11 items-center justify-center rounded-full lg:size-6 lg:bg-transparent ${aktif(item.href) ? 'bg-sukses-lembut' : ''}`}><Ikon nama={item.ikon} /></span>
             {item.label}
             {angka(item) > 0 && (
               <span className="absolute left-1/2 top-1.5 ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1 text-xs text-white lg:static lg:ml-auto lg:h-6 lg:min-w-6">
@@ -144,7 +134,7 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
           </Link>
         ))}
       </nav>
-      <div key={`${peran}${pathname}`} className={`hub-masuk flex min-w-0 flex-1 flex-col ${diMenu ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>{children}</div>
+      <div key={`${peran}${pathname}`} className={`hub-masuk flex min-w-0 flex-1 flex-col ${diMenu ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}><SebagaiPeran />{children}</div>
     </div>
   );
 };
