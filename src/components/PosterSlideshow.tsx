@@ -6,7 +6,7 @@ import { useData } from '../services/dataStore';
 import type { Poster } from '../types';
 import { Panah, Silang } from './Bagian';
 
-const tombolGeser = 'absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-emerald-800 shadow-lg transition-colors hover:bg-emerald-50';
+const tombolGeser = 'flex size-11 items-center justify-center rounded-full bg-[#e3f1ea] text-emerald-800 transition-colors hover:bg-emerald-100';
 
 const PosterSlideshow = ({ posters: initial }: { posters?: Poster[] }) => {
   const { status, data: posters = [] } = useData('posters', initial);
@@ -44,48 +44,55 @@ const PosterSlideshow = ({ posters: initial }: { posters?: Poster[] }) => {
 
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-emerald-900 shadow-lg md:aspect-21/9">
-        <AnimatePresence initial={false}>
-          <motion.button
-            key={poster.id}
-            type="button"
-            onClick={() => setFullscreen(poster)}
-            aria-label={`Lihat ukuran penuh: ${poster.title}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="absolute inset-0 block h-full w-full text-left"
-          >
-            <img src={poster.imageUrl} alt="" className="h-full w-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-6 pt-20 pb-5 text-white md:px-20">
-              <span className="line-clamp-2 text-xl font-bold md:text-3xl">{poster.title}</span>
-              {poster.description && <span className="mt-1 line-clamp-1 text-gray-100">{poster.description}</span>}
-            </span>
-          </motion.button>
-        </AnimatePresence>
-
-        {total > 1 && (
-          <>
-            <button type="button" onClick={() => setCurrentIndex((currentIndex + total - 1) % total)} aria-label="Poster sebelumnya" className={`${tombolGeser} left-3`}>
-              <Panah arah="kiri" />
-            </button>
-            <button type="button" onClick={() => setCurrentIndex((currentIndex + 1) % total)} aria-label="Poster berikutnya" className={`${tombolGeser} right-3`}>
-              <Panah arah="kanan" />
-            </button>
-          </>
-        )}
-      </div>
-
-      {total > 1 && (
-        <div className="mt-4 flex justify-center">
-          {posters.map((item, i) => (
-            <button key={item.id} type="button" onClick={() => setCurrentIndex(i)} aria-label={`Poster ${i + 1}`} aria-current={i === currentIndex} className="p-2">
-              <span className={`block h-3 rounded-full transition-all ${i === currentIndex ? 'w-8 bg-emerald-700' : 'w-3 bg-gray-300'}`} />
-            </button>
-          ))}
+      <div className="overflow-hidden rounded-xl bg-white shadow-lg">
+        <div className="relative aspect-video bg-emerald-900 md:aspect-21/9">
+          <AnimatePresence initial={false}>
+            <motion.button
+              key={poster.id}
+              type="button"
+              onClick={() => setFullscreen(poster)}
+              aria-label={`Lihat ukuran penuh: ${poster.title}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5 }}
+              className="absolute inset-0 block h-full w-full"
+            >
+              <img src={poster.imageUrl} alt="" className="h-full w-full object-cover" />
+            </motion.button>
+          </AnimatePresence>
         </div>
-      )}
+
+        <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:gap-10 md:px-8 md:py-6">
+          {/* Semua keterangan ditumpuk di satu tempat supaya tingginya tidak berubah saat poster berganti */}
+          <div className="grid flex-1">
+            {posters.map((item, i) => (
+              <div key={item.id} className={`col-start-1 row-start-1 md:self-center transition-opacity duration-500 ${i === currentIndex ? '' : 'invisible opacity-0'}`}>
+                <h3 className="text-xl font-bold text-gray-900 md:text-2xl">{item.title}</h3>
+                {item.description && <p className="mt-1 line-clamp-4 text-gray-600">{item.description}</p>}
+              </div>
+            ))}
+          </div>
+
+          {total > 1 && (
+            <div className="flex shrink-0 items-center justify-between gap-2">
+              <button type="button" onClick={() => setCurrentIndex((currentIndex + total - 1) % total)} aria-label="Poster sebelumnya" className={tombolGeser}>
+                <Panah arah="kiri" />
+              </button>
+              <div className="flex">
+                {posters.map((item, i) => (
+                  <button key={item.id} type="button" onClick={() => setCurrentIndex(i)} aria-label={`Poster ${i + 1}`} aria-current={i === currentIndex} className="px-1 py-3">
+                    <span className={`block h-2.5 rounded-full transition-all ${i === currentIndex ? 'w-7 bg-emerald-700' : 'w-2.5 bg-gray-300'}`} />
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={() => setCurrentIndex((currentIndex + 1) % total)} aria-label="Poster berikutnya" className={tombolGeser}>
+                <Panah arah="kanan" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
       <AnimatePresence>
         {fullscreen && (
