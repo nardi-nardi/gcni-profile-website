@@ -1,4 +1,4 @@
-import type { RegistrationStatus } from '../types';
+import type { RegistrationStatus, RegistrationValues } from '../types';
 
 export interface RegistrationDocument {
   key: string;
@@ -88,3 +88,33 @@ export const normalizePhone = (value = '') => {
 };
 
 export const registrationIdPattern = /^GCNI-\d{2}-[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/;
+
+export const emptyValues: RegistrationValues = {
+  jenjang: '', kelas: '', namaLengkap: '', jenisKelamin: '', tempatLahir: '', tanggalLahir: '', nisn: '',
+  asalSekolah: '', alamat: '', bacaanQuran: '', hafalan: '',
+  namaAyah: '', pekerjaanAyah: '', namaIbu: '', pekerjaanIbu: '', namaWali: '', whatsapp: '', email: '', catatan: ''
+};
+
+const joined = (...parts: string[]) => parts.filter(Boolean).join(', ');
+
+export const summary: [string, number, [string, (values: RegistrationValues) => string][]][] = [
+  ['Calon santri', 0, [
+    ['Jenjang', (v) => `${v.jenjang} kelas ${v.kelas}`],
+    ['Nama lengkap', (v) => v.namaLengkap],
+    ['Jenis kelamin', (v) => v.jenisKelamin],
+    ['Tempat, tanggal lahir', (v) => joined(v.tempatLahir, v.tanggalLahir && new Date(v.tanggalLahir).toLocaleDateString('id-ID', { dateStyle: 'long' }))],
+    ['NISN', (v) => v.nisn],
+    ['Asal sekolah', (v) => v.asalSekolah],
+    ['Alamat', (v) => v.alamat],
+    ['Bacaan Al-Qur’an', (v) => v.bacaanQuran],
+    ['Hafalan', (v) => v.hafalan]
+  ]],
+  ['Orang tua', 1, [
+    ['Ayah', (v) => joined(v.namaAyah, v.pekerjaanAyah)],
+    ['Ibu', (v) => joined(v.namaIbu, v.pekerjaanIbu)],
+    ['Wali', (v) => v.namaWali],
+    ['WhatsApp', (v) => v.whatsapp],
+    ['Email', (v) => v.email],
+    ['Catatan', (v) => v.catatan]
+  ]]
+];

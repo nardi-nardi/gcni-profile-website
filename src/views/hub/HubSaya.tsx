@@ -40,6 +40,7 @@ const HubSaya = () => {
         </section>
       )}
       <Daftar>
+        {(peran === 'wali' || peran === 'admin') && <Baris href="/hub/daftar" ikon="tambah" judul="Daftarkan santri baru" />}
         <Baris href="/kontak" ikon="surat" judul="Hubungi sekolah" />
         <Baris href="/" ikon="situs" judul="Situs GCNI" />
         <Baris onClick={tanyaKeluar} ikon="keluarAkun" judul="Keluar" bahaya />

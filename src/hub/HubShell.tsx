@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AdminUIProvider } from '../components/admin/AdminUI';
@@ -11,7 +11,9 @@ import PageLoader from '../components/PageLoader';
 import { signInGoogle } from '../services/authService';
 import { HubProvider, usePintu } from './HubContext';
 import SebagaiPeran from './SebagaiPeran';
-import { Tombol, catatPindah, tombolClass } from './bagian';
+import { gudangPendaftar } from './pendaftarStore';
+import Pendaftar from '../views/hub/Pendaftar';
+import { Tombol, catatPindah } from './bagian';
 import { Panel, Pola } from './gambar/Grafik';
 import { Ikon, type NamaIkon } from './gambar/Ikon';
 import { Jam } from './gambar/Jam';
@@ -67,7 +69,7 @@ const Masuk = () => {
       <Tengah gambar={<Panel className="aspect-square w-72 max-w-full lg:hidden"><Jam /></Panel>}>
         <div>
           <h1 className="text-judul">Masuk ke GCNI Hub</h1>
-          <p className="mt-2 text-subjudul font-normal! text-balance text-gray-600">Untuk orang tua, santri, dan pengajar</p>
+          <p className="mt-2 text-subjudul font-normal! text-balance text-gray-600">Orang tua, santri, pengajar, dan pendaftar baru</p>
         </div>
         {error && <p role="alert" className="w-full rounded-sm bg-red-50 px-4 py-3 text-red-800">{error}</p>}
         <Tombol gaya="biasa" onClick={masuk} disabled={menunggu}><LogoGoogle />{menunggu ? 'Menunggu Google…' : 'Masuk dengan Google'}</Tombol>
@@ -77,20 +79,12 @@ const Masuk = () => {
   );
 };
 
-const BelumTerdaftar = ({ email }: { email: string }) => {
+/** Akun tanpa peran adalah pendaftar. Peran lain membuka halaman yang sama lewat /hub/daftar. */
+const HalamanPendaftar = ({ email, kembali }: { email: string; kembali?: string }) => {
   const { keluar } = usePintu();
   const { notify } = useAdminUI();
-  return (
-    <Tengah>
-      <div>
-        <h1 className="text-judul">Akun belum terdaftar</h1>
-        <p className="mt-2 text-gray-700">Minta sekolah mendaftarkan email ini:</p>
-        <p className="mt-1 wrap-break-word font-semibold">{email}</p>
-      </div>
-      <Link href="/kontak" className={tombolClass()}>Hubungi sekolah</Link>
-      <Tombol gaya="biasa" onClick={async () => { if (!(await keluar())) notify('Belum bisa keluar. Coba lagi.', true); }}>Pakai akun lain</Tombol>
-    </Tengah>
-  );
+  const gudang = useMemo(() => gudangPendaftar(email), [email]);
+  return <Pendaftar email={email} gudang={gudang} kembali={kembali} onKeluar={async () => { if (!(await keluar())) notify('Belum bisa keluar. Coba lagi.', true); }} />;
 };
 
 const Kerangka = ({ children }: { children: ReactNode }) => {
@@ -109,7 +103,7 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
   }
   if (keadaan.tahap !== 'siap') return <PageLoader text="Memuat data…" />;
   const { peran, store } = keadaan;
-  if (!peran) return <BelumTerdaftar email={store.email} />;
+  if (!peran) return <div className="flex min-h-dvh flex-col"><HalamanPendaftar email={store.email} /></div>;
 
   const menu = menuPeran[peran];
   const angka = (item: Menu) =>
@@ -122,7 +116,7 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
       {/* Di HP menu hanya ada di halaman utama. Halaman lain memakai panah kembali. */}
       <nav
         aria-label="Menu hub"
-        className={`${diMenu ? 'flex' : 'hidden lg:flex'} print:hidden! fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:sticky lg:isolate lg:top-0 lg:h-dvh lg:w-52 lg:shrink-0 xl:w-64 lg:flex-col lg:gap-2 lg:border-t-0 lg:bg-emerald-950 lg:p-4 lg:text-white`}
+        className={`${diMenu ? 'flex' : 'hidden lg:flex'} print:hidden! fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:right-auto lg:bottom-auto lg:top-0 lg:h-dvh lg:w-52 lg:overflow-y-auto xl:w-64 lg:flex-col lg:gap-2 lg:border-t-0 lg:bg-emerald-950 lg:p-4 lg:text-white`}
       >
         <Pola className="hidden lg:block" />
         <p className="mb-6 hidden min-h-12 items-center gap-3 px-2 text-subjudul lg:flex"><img src="/gcni-logo.png" alt="" className="size-10 rounded-full" />GCNI Hub</p>
@@ -143,7 +137,7 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
           </Link>
         ))}
       </nav>
-      <div key={`${peran}${pathname}`} className={`hub-masuk flex min-w-0 flex-1 flex-col ${diMenu ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}><SebagaiPeran />{children}</div>
+      <div key={`${peran}${pathname}`} className={`hub-masuk flex min-w-0 flex-1 flex-col lg:pl-52 xl:pl-64 print:pl-0 ${diMenu ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}><SebagaiPeran />{pathname === '/hub/daftar' ? <HalamanPendaftar email={store.email} kembali="/hub/saya" /> : children}</div>
     </div>
   );
 };

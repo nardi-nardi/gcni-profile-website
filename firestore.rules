@@ -425,6 +425,18 @@ service cloud.firestore {
       allow read: if adminHub();
     }
     
+    // Draf pendaftar baru. Berisi data anak, jadi hanya pemilik akunnya yang bisa membuka.
+    match /pendaftar/{alamat} {
+      allow get, delete: if masuk() && email() == alamat;
+      allow create, update: if masuk() && email() == alamat
+        && request.resource.data.keys().hasOnly(['anak', 'langkah', 'isian', 'berkas', 'sesi', 'diperbarui'])
+        && request.resource.data.anak is list && request.resource.data.anak.size() <= 10
+        && request.resource.data.langkah is int
+        && request.resource.data.isian is map && request.resource.data.isian.size() <= 25
+        && request.resource.data.berkas is map && request.resource.data.berkas.size() <= 12
+        && request.resource.data.diperbarui == request.time;
+    }
+    
     // Rekening pembayaran sekolah, tampil di hub
     match /pengaturan/rekening {
       allow get: if masuk();

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getWhatsAppLink } from '../data/contactData';
 import {
-  classOptions, defaultAcademicYear, documentsFor, normalizePhone, quranOptions
+  classOptions, defaultAcademicYear, documentsFor, emptyValues, normalizePhone, quranOptions, summary
 } from '../data/registrationData';
 import {
   Alert, DocumentList, FormField, PageShell, Panel, fieldClass, primaryButton, secondaryButton
@@ -35,36 +35,6 @@ const steps = [
   { label: 'Orang tua', heading: 'Data orang tua' },
   { label: 'Berkas', heading: 'Upload berkas' },
   { label: 'Periksa', heading: 'Periksa lagi sebelum dikirim' }
-];
-
-const emptyValues: RegistrationValues = {
-  jenjang: '', kelas: '', namaLengkap: '', jenisKelamin: '', tempatLahir: '', tanggalLahir: '', nisn: '',
-  asalSekolah: '', alamat: '', bacaanQuran: '', hafalan: '',
-  namaAyah: '', pekerjaanAyah: '', namaIbu: '', pekerjaanIbu: '', namaWali: '', whatsapp: '', email: '', catatan: ''
-};
-
-const joined = (...parts: string[]) => parts.filter(Boolean).join(', ');
-
-const summary: [string, number, [string, (values: RegistrationValues) => string][]][] = [
-  ['Calon santri', 0, [
-    ['Jenjang', (v) => `${v.jenjang} kelas ${v.kelas}`],
-    ['Nama lengkap', (v) => v.namaLengkap],
-    ['Jenis kelamin', (v) => v.jenisKelamin],
-    ['Tempat, tanggal lahir', (v) => joined(v.tempatLahir, v.tanggalLahir && new Date(v.tanggalLahir).toLocaleDateString('id-ID', { dateStyle: 'long' }))],
-    ['NISN', (v) => v.nisn],
-    ['Asal sekolah', (v) => v.asalSekolah],
-    ['Alamat', (v) => v.alamat],
-    ['Bacaan Al-Qur’an', (v) => v.bacaanQuran],
-    ['Hafalan', (v) => v.hafalan]
-  ]],
-  ['Orang tua', 1, [
-    ['Ayah', (v) => joined(v.namaAyah, v.pekerjaanAyah)],
-    ['Ibu', (v) => joined(v.namaIbu, v.pekerjaanIbu)],
-    ['Wali', (v) => v.namaWali],
-    ['WhatsApp', (v) => v.whatsapp],
-    ['Email', (v) => v.email],
-    ['Catatan', (v) => v.catatan]
-  ]]
 ];
 
 // Isian disimpan di tab ini saja dan hilang saat tab ditutup, jadi aman di perangkat pinjaman

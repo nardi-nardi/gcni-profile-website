@@ -18,7 +18,7 @@ const anyDocument = documents.map((item) => ({ ...item, required: true }));
 const formatTime = (timestamp: Timestamp | null) =>
   timestamp?.toDate().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
 
-const FixDocuments = ({ id, onDone }: { id: string; onDone: () => Promise<void> }) => {
+export const FixDocuments = ({ id, onDone }: { id: string; onDone: () => Promise<void> }) => {
   const [files, setFiles] = useState<Record<string, UploadedFile>>({});
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);

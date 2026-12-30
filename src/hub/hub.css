@@ -131,6 +131,39 @@
   .hub-putar {
     animation: hub-putar 90s linear infinite;
   }
+
+  /* Perjalanan pendaftaran */
+  .pj-garis {
+    transition: width 1s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  .pj-penanda {
+    transition: left 1s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  .pj-denyut {
+    animation: pj-denyut 1.8s ease-out infinite;
+  }
+  .pj-goyang {
+    animation: pj-goyang 3s ease-in-out infinite;
+  }
+  .pj-telat {
+    animation-delay: -1.5s;
+  }
+  .pj-naik {
+    animation: hub-naik 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+  .pj-tulis {
+    animation: pj-tulis 1.6s ease-in-out infinite;
+  }
+  .pj-jatuh {
+    animation: pj-jatuh 1.8s ease-in infinite;
+  }
+  .pj-cari {
+    animation: pj-cari 3.2s ease-in-out infinite;
+  }
+  .pj-konfeti {
+    transform-origin: 100px 60px;
+    animation: pj-konfeti 1.6s ease-out infinite;
+  }
   .hub-isi {
     transition: stroke-dasharray 0.6s ease-out;
   }
@@ -165,6 +198,30 @@
 }
 @keyframes hub-putar {
   to { rotate: 360deg; }
+}
+@keyframes pj-denyut {
+  from { opacity: 0.7; scale: 1; }
+  to { opacity: 0; scale: 1.6; }
+}
+@keyframes pj-goyang {
+  50% { translate: 0 -5px; }
+}
+@keyframes pj-tulis {
+  50% { translate: -18px -4px; }
+}
+@keyframes pj-jatuh {
+  0% { opacity: 0; translate: 0 -18px; }
+  25% { opacity: 1; }
+  80%, 100% { opacity: 1; translate: 0 34px; }
+}
+@keyframes pj-cari {
+  25% { translate: -20px -8px; }
+  60% { translate: 10px 6px; }
+}
+@keyframes pj-konfeti {
+  from { opacity: 0; scale: 0.6; }
+  30% { opacity: 1; }
+  to { opacity: 0; scale: 1.15; }
 }
 @keyframes hub-kilau {
   from { background-position: 100% 0; }
