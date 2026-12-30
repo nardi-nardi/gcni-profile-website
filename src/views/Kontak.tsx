@@ -4,14 +4,14 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Ajakan, Hero } from '../components/Bagian';
 import { createMessage } from '../services/messageService';
-import { GambarKontak, GerbangPesantren, JadwalJam, type JenisGambarKontak } from '../components/KontakArt';
+import { GambarKontak, GerbangPesantren, IkonSosial, JadwalJam, type JenisGambarKontak } from '../components/KontakArt';
 import contactData, { getGoogleMapsLink, getWhatsAppLink, isValidEmail } from '../data/contactData';
 
 const sosial = [
   { nama: 'Instagram', ...contactData.social.instagram },
   { nama: 'YouTube', ...contactData.social.youtube },
   { nama: 'TikTok', ...contactData.social.tiktok },
-];
+] as const;
 
 const plusCode = contactData.coordinates.plusCode.split(',')[0];
 
@@ -305,7 +305,8 @@ const Kontak = () => {
             <div className="mt-8 flex flex-col gap-x-10 gap-y-3 border-t border-gray-200 pt-6 md:flex-row md:justify-center">
               <h3 className="font-bold text-gray-900">Ikuti Kami</h3>
               {sosial.map((akun) => (
-                <a key={akun.nama} href={akun.url} target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-emerald-700">
+                <a key={akun.nama} href={akun.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-600 hover:text-emerald-700">
+                  <IkonSosial nama={akun.nama} />
                   {akun.nama} <span className="font-semibold text-emerald-700">{akun.username}</span>
                 </a>
               ))}
