@@ -37,6 +37,13 @@ export const Alert = ({ children }: { children: ReactNode }) => (
   <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">{children}</p>
 );
 
+/** Tanda kolom wajib. Pembaca layar sudah mendapatnya dari atribut `required` pada isiannya. */
+export const Wajib = () => <span aria-hidden="true" title="Wajib diisi" className="text-red-600"> *</span>;
+
+export const KetWajib = () => (
+  <p className="text-sm text-gray-600"><span className="font-semibold text-red-600">*</span> wajib diisi</p>
+);
+
 interface FormFieldProps {
   label: string;
   name: string;
@@ -50,7 +57,7 @@ export const FormField = ({ label, name, optional, hint, wide, children }: FormF
   <div className={wide ? 'sm:col-span-2' : ''}>
     <label htmlFor={name} className="mb-1.5 block font-semibold text-gray-800">
       {label}
-      {optional && <span className="font-normal text-gray-500"> (opsional)</span>}
+      {optional ? <span className="font-normal text-gray-500"> (opsional)</span> : <Wajib />}
     </label>
     {children}
     {hint && <p className="mt-1.5 text-sm text-gray-600">{hint}</p>}
@@ -88,6 +95,7 @@ const DocumentRow = ({ item, file, onUpload }: DocumentRowProps) => {
       <div className="min-w-0">
         <p className="font-semibold text-gray-900">
           {item.label}
+          {item.required && <Wajib />}
           {item.required === false && <span className="font-normal text-gray-500"> (opsional)</span>}
         </p>
         {file ? (

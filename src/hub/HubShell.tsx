@@ -13,7 +13,7 @@ import { HubProvider, usePintu } from './HubContext';
 import SebagaiPeran from './SebagaiPeran';
 import { gudangPendaftar } from './pendaftarStore';
 import Pendaftar from '../views/hub/Pendaftar';
-import { Tombol, catatPindah } from './bagian';
+import { Tombol, catatPindah, tombolClass } from './bagian';
 import { Panel, Pola } from './gambar/Grafik';
 import { Ikon, type NamaIkon } from './gambar/Ikon';
 import { Jam } from './gambar/Jam';
@@ -51,7 +51,8 @@ const Tengah = ({ gambar, children }: { gambar?: ReactNode; children: ReactNode 
   </main>
 );
 
-const Masuk = () => {
+/** `baru` untuk calon santri: kata-katanya "daftar", bukan "masuk". Akunnya tetap akun Google yang sama. */
+const Masuk = ({ baru }: { baru: boolean }) => {
   const [menunggu, setMenunggu] = useState(false);
   const [error, setError] = useState('');
 
@@ -68,11 +69,20 @@ const Masuk = () => {
       <Panel className="hidden lg:block"><Jam /></Panel>
       <Tengah gambar={<Panel className="aspect-square w-72 max-w-full lg:hidden"><Jam /></Panel>}>
         <div>
-          <h1 className="text-judul">Masuk ke GCNI Hub</h1>
-          <p className="mt-2 text-subjudul font-normal! text-balance text-gray-600">Orang tua, santri, pengajar, dan pendaftar baru</p>
+          <h1 className="text-judul">{baru ? 'Daftar santri baru' : 'Masuk ke GCNI Hub'}</h1>
+          <p className="mt-2 text-subjudul font-normal! text-balance text-gray-600">
+            {baru ? 'Buat akun pakai Google, tanpa password baru. Isianmu tersimpan otomatis.' : 'Untuk orang tua, santri, dan pengajar'}
+          </p>
         </div>
         {error && <p role="alert" className="w-full rounded-sm bg-red-50 px-4 py-3 text-red-800">{error}</p>}
-        <Tombol gaya="biasa" onClick={masuk} disabled={menunggu}><LogoGoogle />{menunggu ? 'Menunggu Google…' : 'Masuk dengan Google'}</Tombol>
+        <Tombol gaya={baru ? 'utama' : 'biasa'} onClick={masuk} disabled={menunggu}>
+          <span className="flex size-8 items-center justify-center rounded-full bg-white"><LogoGoogle /></span>
+          {menunggu ? 'Menunggu Google…' : baru ? 'Daftar dengan Google' : 'Masuk dengan Google'}
+        </Tombol>
+        <div className="w-full border-t border-gray-200 pt-4">
+          <p className="mb-2 text-gray-600">{baru ? 'Sudah punya akun?' : 'Mau daftar jadi santri?'}</p>
+          <Link href={baru ? '/hub' : '/hub/daftar'} className={tombolClass(baru ? 'biasa' : 'utama')}>{baru ? 'Masuk di sini' : 'Daftar santri baru'}</Link>
+        </div>
         <Link href="/" className="flex min-h-12 items-center px-4 font-semibold text-brand">Kembali ke situs</Link>
       </Tengah>
     </div>
@@ -92,7 +102,7 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   useEffect(catatPindah, [pathname]);
 
-  if (keadaan.tahap === 'keluar') return <Masuk />;
+  if (keadaan.tahap === 'keluar') return <Masuk baru={pathname === '/hub/daftar'} />;
   if (keadaan.tahap === 'gagal') {
     return (
       <LayarPesan jenis="gagal" judul="Data gagal dimuat" teks="Periksa koneksi internet, lalu coba lagi.">

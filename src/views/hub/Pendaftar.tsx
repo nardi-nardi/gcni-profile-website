@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { inputClass } from '../../components/admin/ui';
-import { DocumentList, FormField } from '../../components/RegistrationForm';
+import { DocumentList, FormField, KetWajib, Wajib } from '../../components/RegistrationForm';
 import { getWhatsAppLink } from '../../data/contactData';
 import {
   classOptions, defaultAcademicYear, documentsFor, emptyValues, normalizePhone, quranOptions,
@@ -387,17 +387,17 @@ const Pendaftar = ({ email, gudang, kembali, onKeluar }: PendaftarProps) => {
 
   const kotak = (nama: Nama, label: string, props?: ComponentProps<'input'>, opsional?: boolean, lebar?: boolean) => (
     <FormField label={label} name={nama} optional={opsional} wide={lebar}>
-      <input id={nama} name={nama} value={isian[nama]} onChange={(e) => isi(nama, e.target.value)} maxLength={100} className={`${inputClass} min-h-13`} {...props} />
+      <input id={nama} name={nama} required={!opsional} value={isian[nama]} onChange={(e) => isi(nama, e.target.value)} maxLength={100} className={`${inputClass} min-h-13`} {...props} />
     </FormField>
   );
   const panjang = (nama: Nama, label: string, maks: number, opsional?: boolean) => (
     <FormField label={label} name={nama} optional={opsional} wide>
-      <textarea id={nama} name={nama} rows={3} value={isian[nama]} onChange={(e) => isi(nama, e.target.value)} maxLength={maks} className={inputClass} />
+      <textarea id={nama} name={nama} required={!opsional} rows={3} value={isian[nama]} onChange={(e) => isi(nama, e.target.value)} maxLength={maks} className={inputClass} />
     </FormField>
   );
   const chip = (nama: Nama, label: string, items: string[], lebar?: boolean) => (
     <div className={lebar ? 'sm:col-span-2' : ''}>
-      <p className="mb-1.5 font-semibold text-gray-800">{label}</p>
+      <p className="mb-1.5 font-semibold text-gray-800">{label}<Wajib /></p>
       <Pilihan label={label} items={Object.fromEntries(items.map((item) => [item, item]))} nilai={isian[nama]} onPilih={(nilai) => isi(nama, nilai)} />
     </div>
   );
@@ -450,7 +450,10 @@ const Pendaftar = ({ email, gudang, kembali, onKeluar }: PendaftarProps) => {
         </p>
 
         <div key={di} className="hub-geser space-y-4">
-          <h2 className="text-subjudul font-bold">{langkah[di].judul}</h2>
+          <div>
+            <h2 className="text-subjudul font-bold">{langkah[di].judul}</h2>
+            {di < 4 && <KetWajib />}
+          </div>
 
           {di === 0 && (
             <Kartu>
@@ -524,7 +527,7 @@ const Pendaftar = ({ email, gudang, kembali, onKeluar }: PendaftarProps) => {
               ))}
               <label className="flex cursor-pointer items-start gap-3 rounded-md bg-brand-tint p-4">
                 <input type="checkbox" checked={setuju} onChange={(e) => { setSetuju(e.target.checked); setError(''); }} className="accent-emerald-700" />
-                <span>Saya orang tua atau wali calon santri. Data di atas benar, dan saya mengizinkan GCNI menyimpan data serta berkas ini untuk pendaftaran.</span>
+                <span>Saya orang tua atau wali calon santri. Data di atas benar, dan saya mengizinkan GCNI menyimpan data serta berkas ini untuk pendaftaran.<Wajib /></span>
               </label>
             </>
           )}

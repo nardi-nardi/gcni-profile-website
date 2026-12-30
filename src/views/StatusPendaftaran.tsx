@@ -13,7 +13,7 @@ import { uploadDocument } from '../services/fileService';
 import { getRegistrationStatus, reportFixed, resumeRegistration } from '../services/registrationService';
 import type { RegistrationProgress, UploadedFile } from '../types';
 
-const anyDocument = documents.map((item) => ({ ...item, required: true }));
+const anyDocument = documents.map((item) => ({ ...item, required: undefined }));
 
 const formatTime = (timestamp: Timestamp | null) =>
   timestamp?.toDate().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });

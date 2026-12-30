@@ -8,7 +8,7 @@ import {
   classOptions, defaultAcademicYear, documentsFor, emptyValues, normalizePhone, quranOptions, summary
 } from '../data/registrationData';
 import {
-  Alert, DocumentList, FormField, PageShell, Panel, fieldClass, primaryButton, secondaryButton
+  Alert, DocumentList, FormField, KetWajib, PageShell, Panel, fieldClass, primaryButton, secondaryButton
 } from '../components/RegistrationForm';
 import { useData } from '../services/dataStore';
 import { uploadDocument } from '../services/fileService';
@@ -233,9 +233,10 @@ const FormulirPendaftaran = () => {
 
       <Panel>
         <form onSubmit={step === 3 ? handleSubmit : handleNext}>
-          <h2 ref={headingRef} tabIndex={-1} className="mb-6 text-2xl font-bold text-gray-900 focus:outline-hidden">
+          <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-hidden">
             {steps[step].heading}
           </h2>
+          <div className="mb-6 mt-1">{step < 3 && <KetWajib />}</div>
 
           {step === 0 && (
             <div className="grid gap-5 sm:grid-cols-2">
