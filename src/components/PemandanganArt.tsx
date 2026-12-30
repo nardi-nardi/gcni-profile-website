@@ -80,26 +80,37 @@ interface LatarProps {
   gunung: number;
   awan: [number, number, number?][];
   className?: string;
+  /** Hijau yang lebih terang, dan bagian bawahnya melebur ke latar halaman (#e4f3ea). */
+  lembut?: boolean;
   children: ReactNode;
 }
 
-const Latar = ({ tinggi = 340, matahari, gunung, awan, className = 'mt-4 block h-52 w-full md:h-80 lg:h-auto', children }: LatarProps) => (
-  <svg viewBox={`0 0 1440 ${tinggi}`} preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
+const Latar = ({ tinggi = 340, matahari, gunung, awan, lembut = false, className = lembut ? 'mt-4 -mb-px block h-60 w-full md:h-92 lg:h-auto' : 'mt-4 block h-52 w-full md:h-80 lg:h-auto', children }: LatarProps) => (
+  <svg viewBox={`0 0 1440 ${tinggi + (lembut ? 52 : 0)}`} preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
     <circle cx={matahari[0]} cy={matahari[1]} r="36" fill={C.gold} />
     <g transform={`translate(${gunung} ${tinggi - 340})`}>
-      <path d="M-470 340 C-290 250 -150 120 -40 52 C-18 38 12 38 36 54 C150 132 310 250 510 340 Z" fill="#0b5f58" />
-      <path d="M0 42 C12 42 26 47 36 54 C150 132 310 250 510 340 H140 C80 230 48 130 0 42 Z" fill="#094f4c" />
+      <path d="M-470 340 C-290 250 -150 120 -40 52 C-18 38 12 38 36 54 C150 132 310 250 510 340 Z" fill={lembut ? '#3a9a7b' : '#0b5f58'} />
+      <path d="M0 42 C12 42 26 47 36 54 C150 132 310 250 510 340 H140 C80 230 48 130 0 42 Z" fill={lembut ? '#2f8b6e' : '#094f4c'} />
     </g>
     {awan.map(([x, y, s]) => <Awan key={x} x={x} y={y} s={s} />)}
     <g transform={`translate(0 ${tinggi - 340})`}>
-      <path d="M0 232 C180 190 330 222 520 212 C760 200 980 224 1160 202 C1280 188 1380 196 1440 206 V340 H0 Z" fill="#0c6b4f" />
-      <path d="M0 268 C260 240 480 262 720 256 C980 250 1200 266 1440 248 V340 H0 Z" fill="#178a5e" />
+      <path d="M0 232 C180 190 330 222 520 212 C760 200 980 224 1160 202 C1280 188 1380 196 1440 206 V340 H0 Z" fill={lembut ? '#23805f' : '#0c6b4f'} />
+      <path d="M0 268 C260 240 480 262 720 256 C980 250 1200 266 1440 248 V340 H0 Z" fill={lembut ? '#1f9067' : '#178a5e'} />
     </g>
     {children}
+    {lembut && (
+      <g transform={`translate(0 ${tinggi - 340})`}>
+        <path d="M0 350 C220 336 460 340 700 352 C960 365 1220 362 1440 344 V392 H0 Z" fill="#7cc9a1" />
+        <path d="M0 362 C260 352 480 346 740 360 C1000 374 1220 374 1440 358 V392 H0 Z" fill="#b3e0c8" />
+        <path d="M0 376 C240 364 500 360 760 372 C1020 384 1240 384 1440 371 V393 H0 Z" fill="#e4f3ea" />
+      </g>
+    )}
   </svg>
 );
 
-const Tanah = ({ y = 340, warna = '#2ba06c' }: { y?: number; warna?: string }) => (
+const Tanah = ({ y = 340, warna = '#2ba06c', lembut = false }: { y?: number; warna?: string; lembut?: boolean }) => lembut ? (
+  <path d={`M0 ${y - 54} C300 ${y - 68} 520 ${y - 58} 720 ${y - 60} C980 ${y - 62} 1200 ${y - 52} 1440 ${y - 62} V${y + 52} H0 Z`} fill="#35a876" />
+) : (
   <>
     <path d={`M0 ${y - 54} C300 ${y - 68} 520 ${y - 58} 720 ${y - 60} C980 ${y - 62} 1200 ${y - 52} 1440 ${y - 62} V${y} H0 Z`} fill={warna} />
     <path d={`M0 ${y - 12} C300 ${y - 24} 700 ${y - 8} 1440 ${y - 18} V${y} H0 Z`} fill={C.forest} />
@@ -113,16 +124,16 @@ const Lengkung = ({ x, y, w = 11, h = 52 }: { x: number; y: number; w?: number; 
 
 /** Tentang: mengaji di bawah pohon besar. */
 export const NgajiDiBawahPohon = () => (
-  <Latar matahari={[470, 84]} gunung={930} awan={[[240, 110, 0.9], [1050, 90, 0.8]]}>
+  <Latar lembut matahari={[400, 84]} gunung={930} awan={[[200, 110, 0.9], [1050, 90, 0.8]]}>
     <path d="M878 194 H1010 V274 H878 Z" fill={C.sand} />
     <path d="M864 198 L890 168 H998 L1024 198 Z" fill={C.clay} />
     {[894, 920, 946, 972, 996].map((x) => <rect key={x} x={x - 7} y="214" width="13" height="18" fill={C.forest} />)}
     <path d="M448 204 H532 V274 H448 Z" fill={C.paper} />
     <path d="M440 196 H540 V207 H440 Z" fill={C.gold} />
-    <path d="M464 196 C458 172 474 162 490 146 C506 162 522 172 516 196 Z" fill={C.leaf} />
+    <path d="M464 196 C458 172 474 162 490 146 C506 162 522 172 516 196 Z" fill={C.mint} />
     <path d="M490 146 V132" stroke={C.gold} strokeWidth="3" /><circle cx="490" cy="129" r="4" fill={C.gold} />
     <Lengkung x={470} y={274} w={8} h={42} /><Lengkung x={490} y={274} w={9} h={48} /><Lengkung x={510} y={274} w={8} h={42} />
-    <Tanah />
+    <Tanah lembut />
 
     <path d="M690 300 C704 262 700 226 688 190 L714 204 L720 168 L730 204 L756 184 C740 226 738 262 754 300 C734 292 712 292 690 300 Z" fill={KAYU_TUA} />
     <path d="M590 178 C556 158 574 112 614 116 C612 70 668 48 700 70 C728 34 790 46 800 82 C848 72 886 112 864 146 C878 182 834 202 806 190 C780 210 742 206 722 192 C690 210 650 206 638 188 C620 192 602 190 590 178 Z" fill="#0b5a43" />

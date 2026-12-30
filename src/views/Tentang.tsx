@@ -1,12 +1,7 @@
 import { Ajakan, Hero, JudulBagian, Muncul } from '../components/Bagian';
-import { GambarBenda, PohonTumbuh, type JenisBenda } from '../components/BendaArt';
+import { GambarBenda, type JenisBenda } from '../components/BendaArt';
 import { NgajiDiBawahPohon } from '../components/PemandanganArt';
-
-const karakter = [
-  { nama: 'Morality', isi: ['Aqidah Salimah', 'Ibadah Shalihah'] },
-  { nama: 'Intellectuality', isi: ['Syumuliyyatul Fahm (Pemahaman yang Menyeluruh)', 'Wasatiyyatul Fikr (Pemikiran yang Moderat)'] },
-  { nama: 'Responsibility', isi: ['Mandiri Ekonomi', "Nafi'un Lighoirihi (Bermanfaat bagi Sesama)"] }
-];
+import { PetaPerjalanan } from '../components/PetaPerjalanan';
 
 const perjalanan = [
   { nama: 'Pendirian', isi: "Yayasan Global Cahaya Nubuwwah Insani (GCNI) didirikan untuk mencetak generasi Qur'ani yang berakhlak mulia, cerdas, dan berjiwa entrepreneur." },
@@ -58,59 +53,42 @@ const Kartu = ({ items, kolom }: { items: typeof nilai; kolom: string }) => (
 
 const Tentang = () => (
   <div className="min-h-screen">
-    <Hero title="Tentang GCNI">
+    <Hero title="Tentang GCNI" latar="from-[#075343] via-[#1b8063] to-[#7fcaa8]">
       <NgajiDiBawahPohon />
     </Hero>
 
-    <section className="bg-white py-16">
-      <Muncul className="container mx-auto max-w-5xl px-4">
-        <JudulBagian title="Visi" text="Terbentuknya santripreneur berjiwa leader dengan 3 karakter" />
-        <div className="grid divide-y divide-gray-200 border-y border-gray-200 md:grid-cols-3 md:divide-x md:divide-y-0">
-          {karakter.map((item) => (
-            <div key={item.nama} className="py-6 md:px-6">
-              <h3 className="mb-2 text-xl font-bold text-teal-700">{item.nama}</h3>
-              <ul className="space-y-1 text-gray-700">
-                {item.isi.map((isi) => <li key={isi}>{isi}</li>)}
-              </ul>
-            </div>
-          ))}
+    <section className="bg-linear-to-b from-[#e4f3ea] to-white pt-12 pb-16 md:pt-16">
+      <div className="container mx-auto max-w-5xl space-y-12 px-4 md:space-y-14">
+        <div className="grid gap-3 md:grid-cols-[10rem_1fr] md:gap-10">
+          <h2 className="text-3xl font-bold text-emerald-800 md:text-4xl">Visi</h2>
+          <p className="text-lg leading-relaxed text-gray-700 md:text-xl md:leading-relaxed">
+            Terbentuknya santripreneur berjiwa leader dengan tiga karakter. Pertama <strong className="text-gray-900">Morality</strong>, yang tumbuh dari Aqidah Salimah dan Ibadah Shalihah. Kedua <strong className="text-gray-900">Intellectuality</strong>, dengan pemahaman yang menyeluruh (Syumuliyyatul Fahm) dan pemikiran yang moderat (Wasatiyyatul Fikr). Ketiga <strong className="text-gray-900">Responsibility</strong>, yaitu mandiri secara ekonomi dan bermanfaat bagi sesama (Nafi&apos;un Lighoirihi).
+          </p>
         </div>
-      </Muncul>
-      <Muncul className="container mx-auto mt-14 max-w-3xl px-4 text-center">
-        <h2 className="text-3xl font-bold text-gray-900 md:text-4xl">Misi</h2>
-        <p className="mt-4 text-lg leading-relaxed text-gray-700">
-          Menyelenggarakan proses pendidikan Islami yang komprehensif, universal, informatif, dan kontributif berbasis <strong>Islamic Entrepreneurship</strong> untuk kemajuan bangsa Indonesia dan umat Islam dunia.
-        </p>
-      </Muncul>
-    </section>
-
-    <section className="bg-gray-50 py-16">
-      <div className="container mx-auto max-w-3xl px-4">
-        <JudulBagian title="Perjalanan GCNI" text="Seperti pohon, pondok ini tumbuh pelan-pelan" />
-        <ol className="space-y-8">
-          {perjalanan.map((item, i) => (
-            <li key={item.nama}>
-              <Muncul className="flex items-center gap-5 md:gap-8">
-                <div className="w-24 shrink-0 md:w-32"><PohonTumbuh tahap={i + 1} /></div>
-                <div>
-                  <h3 className="mb-1 text-xl font-bold text-gray-900">{item.nama}</h3>
-                  <p className="text-gray-600">{item.isi}</p>
-                </div>
-              </Muncul>
-            </li>
-          ))}
-        </ol>
+        <div className="grid gap-3 border-t border-emerald-900/10 pt-12 md:grid-cols-[10rem_1fr] md:gap-10 md:pt-14">
+          <h2 className="text-3xl font-bold text-emerald-800 md:text-4xl">Misi</h2>
+          <p className="text-lg leading-relaxed text-gray-700 md:text-xl md:leading-relaxed">
+            Menyelenggarakan proses pendidikan Islami yang komprehensif, universal, informatif, dan kontributif berbasis <strong className="text-gray-900">Islamic Entrepreneurship</strong> untuk kemajuan bangsa Indonesia dan umat Islam dunia.
+          </p>
+        </div>
       </div>
     </section>
 
-    <section className="bg-white py-16">
+    <section className="overflow-hidden bg-linear-to-b from-white via-[#d5ecdc] via-8% to-[#d5ecdc] pt-10">
+      <div className="px-4">
+        <JudulBagian title="Perjalanan GCNI" text="Ikuti jalannya, dari titik pertama sampai hari ini" />
+        <PetaPerjalanan titik={perjalanan} />
+      </div>
+    </section>
+
+    <section className="bg-linear-to-b from-[#d5ecdc] to-white to-35% pt-20 pb-16">
       <Muncul className="container mx-auto max-w-6xl px-4">
         <JudulBagian title="Nilai yang Kami Pegang" />
         <Kartu items={nilai} kolom="lg:grid-cols-4" />
       </Muncul>
     </section>
 
-    <section className="bg-gray-50 py-16">
+    <section className="bg-[#f1f8f4] py-16">
       <Muncul className="container mx-auto max-w-6xl px-4">
         <JudulBagian title="Blended Curriculum" text="Tiga kurikulum yang dipelajari bersama" />
         <Kartu items={kurikulum} kolom="lg:grid-cols-3" />
@@ -128,7 +106,7 @@ const Tentang = () => (
           {penjelasan.map((item) => (
             <div key={item.judul}>
               <h3 className="mb-3 text-lg font-bold text-gray-900">{item.judul}</h3>
-              <ul className="list-disc space-y-1.5 pl-5 text-gray-700 marker:text-teal-600">
+              <ul className="list-disc space-y-1.5 pl-5 text-gray-700 marker:text-emerald-600">
                 {item.isi.map((isi) => <li key={isi}>{isi}</li>)}
               </ul>
             </div>
@@ -138,6 +116,7 @@ const Tentang = () => (
     </section>
 
     <Ajakan
+      latar="bg-[#0b6b50]"
       title="Tumbuh Bersama GCNI"
       links={[{ label: 'Lihat Program', href: '/program' }, { label: 'Bantu dengan Donasi', href: '/donasi' }]}
     />

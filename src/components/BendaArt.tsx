@@ -212,36 +212,3 @@ export type JenisBenda = keyof typeof GAMBAR;
 export const GambarBenda = ({ jenis, className = 'w-full' }: { jenis: JenisBenda; className?: string }) => (
   <svg viewBox="0 0 200 130" className={`block bg-[#e3f1ea] ${className}`} aria-hidden="true">{GAMBAR[jenis]}</svg>
 );
-
-/** Pohon yang makin besar, untuk lima masa perjalanan pondok. */
-export const PohonTumbuh = ({ tahap }: { tahap: number }) => (
-  <svg viewBox="0 0 120 120" className="block w-full rounded-lg bg-[#e3f1ea]" aria-hidden="true">
-    <path d="M0 98 C30 92 80 92 120 97 V120 H0 Z" fill={C.leaf} /><path d="M34 100 C44 93 76 93 86 100 C78 107 42 107 34 100 Z" fill={KAYU_TUA} />
-    {tahap === 1 && <path d="M60 99 V84 C50 84 46 78 46 72 C56 72 60 77 60 84 C60 74 66 68 76 68 C76 78 70 83 60 86" fill={C.leaf} stroke={C.forest} strokeWidth="2.4" strokeLinejoin="round" />}
-    {tahap === 2 && (
-      <>
-        <path d="M60 100 V56" stroke={KAYU} strokeWidth="4" strokeLinecap="round" />
-        <path d="M60 86 C46 86 40 78 40 70 C52 70 60 76 60 86 Z M60 76 C60 64 70 58 82 58 C82 70 74 76 60 76 Z M60 62 C46 60 44 48 48 40 C58 44 62 52 60 62 Z M60 58 C60 46 68 40 76 40 C78 50 72 58 60 58 Z" fill={C.leaf} />
-      </>
-    )}
-    {tahap === 3 && (
-      <>
-        <path d="M56 101 L58 58 H63 L65 101 Z" fill={KAYU} />
-        <path d="M36 62 C28 50 38 38 48 40 C50 26 72 26 76 38 C90 38 94 54 84 62 C74 70 46 70 36 62 Z" fill="#0b5a43" /><path d="M46 56 C46 48 54 46 58 50 M68 48 C76 46 80 52 78 58" fill="none" stroke={C.leaf} strokeWidth="3.4" strokeLinecap="round" />
-      </>
-    )}
-    {tahap >= 4 && (
-      <>
-        <path d="M52 102 L56 58 H66 L70 102 Z" fill={KAYU} />
-        <path d="M20 60 C10 44 22 28 36 30 C38 12 60 8 68 20 C84 12 100 24 98 38 C112 46 106 66 92 66 C80 76 34 76 20 60 Z" fill="#0b5a43" />
-        <path d="M32 52 C30 42 42 38 50 44 M58 32 C62 24 74 26 76 34 M78 54 C80 46 92 46 94 54" fill="none" stroke={C.leaf} strokeWidth="4" strokeLinecap="round" />
-      </>
-    )}
-    {tahap === 5 && (
-      <>
-        {[[34, 60], [48, 34], [60, 56], [74, 44], [88, 60], [90, 36]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.6" fill={C.gold} />)}
-        <Santri x={32} y={111} s={0.66} sarung={C.clay} /><Santri x={92} y={111} s={0.66} putri sarung={C.clay} />
-      </>
-    )}
-  </svg>
-);
