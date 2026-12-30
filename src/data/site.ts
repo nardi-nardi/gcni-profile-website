@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 // Ganti nilai ini kalau situs sudah memakai domain sendiri
-export const SITE_URL = 'https://gcni-profile-website.vercel.app';
+export const SITE_URL = 'https://gcni.online';
 
 export const SITE_NAME = 'GCNI School';
 

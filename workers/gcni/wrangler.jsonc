@@ -11,7 +11,7 @@
   },
   "vars": {
     "FIREBASE_PROJECT": "gcni-backend",
-    "ALLOWED_ORIGINS": "https://gcni-profile-website.vercel.app,http://localhost:5173"
+    "ALLOWED_ORIGINS": "https://gcni.online,https://gcni-profile-website.vercel.app,http://localhost:5173"
   },
   // Rahasia UPLOAD_SECRET dipasang lewat: wrangler secret put UPLOAD_SECRET
   "secrets": { "required": ["UPLOAD_SECRET"] },

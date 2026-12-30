@@ -1,0 +1,20 @@
+/* Gerakan empat gambar "Mengapa Memilih GCNI". Jeda dan mode tanpa gerak diatur oleh Adegan. */
+.halaman { transform-origin: 120px 100px; animation: halaman 6s ease-in-out infinite; }
+@keyframes halaman { 0%, 30% { transform: scaleX(1); fill: #f3ecda; } 45% { transform: scaleX(.03) skewY(-6deg); } 60%, 100% { transform: scaleX(-1); fill: #fffdf7; } }
+.pita { transform-origin: 153px 95px; animation: pita 2.4s ease-in-out infinite alternate; }
+@keyframes pita { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
+.bumi { animation: bumi 9s linear infinite; }
+@keyframes bumi { to { transform: translateX(-60px); } }
+
+.kepala { transform-origin: 120px 104px; animation: kepala 3.4s ease-in-out infinite alternate; }
+@keyframes kepala { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.tangan { animation: tangan 1.7s ease-in-out infinite alternate; }
+@keyframes tangan { to { transform: translateY(-2.5px); } }
+
+.tenda { transform-origin: 120px 74px; animation: tenda 1.5s ease-in-out infinite alternate; }
+@keyframes tenda { from { transform: scaleY(1.12); } to { transform: scaleY(.72); } }
+.buah { animation: buah 4s ease-in-out infinite; }
+@keyframes buah { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-9px); } 80% { transform: none; } 86% { transform: translateY(-3px); } 92% { transform: none; } }
+.koin { animation: koin 4s ease-out infinite both; }
+@keyframes koin { 0% { transform: translateY(16px); opacity: 0; } 12% { opacity: 1; } 35%, 50% { transform: translateY(0); opacity: 1; } 62%, 100% { transform: translateY(-5px); opacity: 0; } }
