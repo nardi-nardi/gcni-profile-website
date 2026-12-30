@@ -3,36 +3,38 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LoadError, Loading, inputClass } from '../../components/admin/ui';
+import { LoadError, inputClass } from '../../components/admin/ui';
 import { useAdminUI } from '../../components/admin/useAdminUI';
 import FormSetoran from '../../hub/FormSetoran';
 import { useHub } from '../../hub/HubContext';
-import { Bulat, Daftar, Kosong, Layar, PilihBaris, Tanda, TandaNilai, Tanya, TidakAda, Tombol, nadaAbsen, tombolClass, useLangkah } from '../../hub/bagian';
+import { Bulat, Daftar, Foto, Kolom, Kosong, Layar, Memuat, PilihBaris, Tahap, TandaNilai, TidakAda, Tombol, tombolClass, useLangkah } from '../../hub/bagian';
 import { Ikon, type NamaIkon } from '../../hub/gambar/Ikon';
 import { CincinJuz, Panel } from '../../hub/gambar/Grafik';
 import { KotakJuz } from '../../hub/gambar/KotakJuz';
 import { useAksi, useRekaman } from '../../hub/hooks';
 import { jumlahJuz, juzSantri, tulisBacaan } from '../../hub/quran';
 import {
-  bisaMencatat, hariIni, labelAbsensi, labelCatatan, labelSetoran, tulisLengkap, tulisTanggal, type Absensi, type Catatan, type Jenis, type Santri
+  bisaMencatat, geserHari, hariIni, labelAbsensi, labelCatatan, labelSetoran, tulisLengkap, tulisTanggal, type Absensi, type Catatan, type Jenis, type Santri
 } from '../../hub/types';
 
 const SEKALI_TAMPIL = 10;
+const warnaHari = { hadir: 'bg-sukses text-sukses-teks', izin: 'bg-info text-info-teks', sakit: 'bg-tunggu text-tunggu-teks', alpa: 'bg-bahaya text-white' };
 const nadaCatatan = { prestasi: 'hijau', pelanggaran: 'merah', kesehatan: 'kuning' } as const;
 
 /** Layar satu santri. `khususPencatat` untuk layar yang hanya dipakai ustadz dan admin. */
-const LayarSantri = ({ id, judul, induk, khususPencatat, children }: {
+const LayarSantri = ({ id, judul, induk, khususPencatat, utama, children }: {
   id: string;
   judul: string;
   induk?: string;
   khususPencatat?: boolean;
+  utama?: ReactNode;
   children: (santri: Santri, mencatat: boolean) => ReactNode;
 }) => {
   const { santri: semua, peran } = useHub();
   const santri = semua.find((item) => item.id === id);
   const mencatat = bisaMencatat(peran);
   if (!santri || (khususPencatat && !mencatat)) return <TidakAda judul="Santri tidak ditemukan" />;
-  return <Layar judul={judul} kembali={induk ?? (mencatat ? `/hub/santri/${id}` : '/hub')}>{children(santri, mencatat)}</Layar>;
+  return <Layar judul={judul} kembali={induk ?? (mencatat ? `/hub/santri/${id}` : '/hub')} utama={utama}>{children(santri, mencatat)}</Layar>;
 };
 
 const TombolHapus = ({ jenis, santriId, id, nama }: { jenis: Jenis; santriId: string; id: string; nama: string }) => {
@@ -55,7 +57,7 @@ const Catat = ({ ikon, nada, judul, ket, tanda, hapus }: { ikon: NamaIkon; nada:
     <Bulat ikon={ikon} nada={nada} />
     <div className="min-w-0 flex-1">
       <p className="whitespace-pre-line wrap-break-word font-semibold">{judul}</p>
-      <p className="wrap-break-word text-[15px] text-gray-600">{ket}</p>
+      <p className="wrap-break-word text-ket text-gray-600">{ket}</p>
     </div>
     {tanda}
     {hapus}
@@ -68,18 +70,21 @@ const IsiHafalan = ({ santri, mencatat }: { santri: Santri; mencatat: boolean })
   const [tampil, setTampil] = useState(SEKALI_TAMPIL);
   const { data, gagal, ulang } = useRekaman('setoran', santri, null);
   if (gagal) return <LoadError onRetry={ulang} />;
-  if (!data) return <Loading />;
+  if (!data) return <Memuat />;
   return (
-    <>
-      <Panel className="p-6">
+    <Kolom
+      utama={<>
+      <Panel className="p-6 lg:p-10">
         <CincinJuz juz={juzSantri(santri, data)}>
-          <strong className="text-6xl">{jumlahJuz(santri, data)}</strong>
-          <span className="mt-1 text-lg text-emerald-100">dari 30 juz</span>
+          <strong className="text-angka">{jumlahJuz(santri, data)}</strong>
+          <span className="mt-1 text-emerald-100">dari 30 juz</span>
         </CincinJuz>
       </Panel>
-      <section className="rounded-md border border-gray-200 bg-white p-4">
+      <section className="rounded-md border border-gray-200 bg-white p-4 lg:p-6">
         <KotakJuz juz={juzSantri(santri, data)} />
       </section>
+      </>}
+      samping={<>
       {data.length > 0 && (
         <Daftar judul="Setoran">
           {data.slice(0, tampil).map((item) => (
@@ -96,7 +101,8 @@ const IsiHafalan = ({ santri, mencatat }: { santri: Santri; mencatat: boolean })
         </Daftar>
       )}
       {data.length > tampil && <Tombol gaya="biasa" onClick={() => setTampil(tampil + SEKALI_TAMPIL)}>Lihat lagi</Tombol>}
-    </>
+      </>}
+    />
   );
 };
 
@@ -109,32 +115,48 @@ export const Hafalan = ({ id }: { id: string }) => (
 const IsiKehadiran = ({ santri }: { santri: Santri }) => {
   const { data, gagal, ulang } = useRekaman('absensi', santri, 40);
   if (gagal) return <LoadError onRetry={ulang} />;
-  if (!data) return <Loading />;
+  if (!data) return <Memuat />;
   const bulan = data.filter((item) => item.tanggal.startsWith(hariIni().slice(0, 7)));
+  const hari = hariIni();
+  const awal = `${hari.slice(0, 7)}-01`;
+  // Kalender dimulai hari Senin
+  const kosong = (new Date(awal).getUTCDay() + 6) % 7;
+  const jumlahHari = new Date(Date.UTC(Number(hari.slice(0, 4)), Number(hari.slice(5, 7)), 0)).getUTCDate();
+
   return (
-    <>
-      <section>
-        <h2 className="mb-2 px-1 font-semibold text-gray-600">Bulan ini</h2>
-        <dl className="grid grid-cols-4 divide-x divide-gray-200 rounded-md border border-gray-200 bg-white py-4 text-center">
+    <Kolom
+      utama={
+        <section className="rounded-md border border-gray-200 bg-white p-4 lg:p-6">
+          <h2 className="mb-4 text-center text-subjudul">{new Date(`${hari}T00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2>
+          <ol className="grid grid-cols-7 gap-1.5 text-center lg:gap-2">
+            {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((nama) => <li key={nama} aria-hidden="true" className="pb-1 text-ket text-gray-600">{nama}</li>)}
+            {Array.from({ length: jumlahHari }, (_, i) => geserHari(awal, i)).map((tanggal, i) => {
+              const status = bulan.find((item) => item.tanggal === tanggal)?.status;
+              return (
+                <li
+                  key={tanggal}
+                  aria-label={`${tulisLengkap(tanggal)}: ${status ? labelAbsensi[status] : 'belum dicatat'}`}
+                  style={i === 0 ? { gridColumnStart: kosong + 1 } : undefined}
+                  className={`flex aspect-square items-center justify-center rounded-xl font-semibold lg:aspect-[4/3] lg:text-subjudul ${status ? warnaHari[status] : 'text-gray-500'} ${tanggal === hari ? 'ring-2 ring-gray-900 ring-offset-2' : ''}`}
+                >
+                  {i + 1}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      }
+      samping={
+        <dl className="grid grid-cols-2 gap-4">
           {(Object.keys(labelAbsensi) as Absensi['status'][]).map((status) => (
-            <div key={status} className="flex flex-col">
-              <dt className="order-last text-gray-600">{labelAbsensi[status]}</dt>
-              <dd className="text-2xl font-bold">{bulan.filter((item) => item.status === status).length}</dd>
+            <div key={status} className="flex flex-col rounded-md border border-gray-200 bg-white p-4 lg:p-6">
+              <dt className="flex items-center gap-2 text-gray-700"><span aria-hidden="true" className={`size-3 rounded-full ${warnaHari[status]}`} />{labelAbsensi[status]}</dt>
+              <dd className="mt-2 text-angka">{bulan.filter((item) => item.status === status).length}</dd>
             </div>
           ))}
         </dl>
-      </section>
-      {data.length === 0 ? <Kosong>Belum ada catatan kehadiran</Kosong> : (
-        <Daftar>
-          {data.map((item) => (
-            <li key={item.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
-              <span>{tulisLengkap(item.tanggal)}</span>
-              <Tanda nada={nadaAbsen[item.status]}>{labelAbsensi[item.status]}</Tanda>
-            </li>
-          ))}
-        </Daftar>
-      )}
-    </>
+      }
+    />
   );
 };
 
@@ -149,7 +171,7 @@ const IsiSetoranBaru = ({ santri }: { santri: Santri }) => {
   const [tersimpan, setTersimpan] = useState(false);
   const { data, gagal, ulang } = useRekaman('setoran', santri, 10);
   if (gagal) return <LoadError onRetry={ulang} />;
-  if (!data) return <Loading />;
+  if (!data) return <Memuat />;
   return (
     <FormSetoran
       riwayat={data}
@@ -168,7 +190,7 @@ export const SetoranBaru = ({ id }: { id: string }) => (
   <LayarSantri id={id} judul="Catat setoran" khususPencatat>
     {(santri) => (
       <>
-        <p className="text-lg font-semibold">{santri.nama}</p>
+        <div className="flex items-center gap-3"><Foto nama={santri.nama} foto={santri.foto} /><p className="text-subjudul">{santri.nama}</p></div>
         <IsiSetoranBaru santri={santri} />
       </>
     )}
@@ -180,10 +202,9 @@ export const SetoranBaru = ({ id }: { id: string }) => (
 const IsiCatatan = ({ santri }: { santri: Santri }) => {
   const { data, gagal, ulang } = useRekaman('catatan', santri, 30);
   if (gagal) return <LoadError onRetry={ulang} />;
-  if (!data) return <Loading />;
+  if (!data) return <Memuat />;
   return (
     <>
-      <Link href={`/hub/santri/${santri.id}/catatan/baru`} className={tombolClass()}>Tambah catatan</Link>
       {data.length === 0 ? <Kosong>Belum ada catatan</Kosong> : (
         <Daftar>
           {data.map((item) => (
@@ -202,7 +223,7 @@ const IsiCatatan = ({ santri }: { santri: Santri }) => {
   );
 };
 
-export const DaftarCatatan = ({ id }: { id: string }) => <LayarSantri id={id} judul="Catatan" khususPencatat>{(santri) => <IsiCatatan santri={santri} />}</LayarSantri>;
+export const DaftarCatatan = ({ id }: { id: string }) => <LayarSantri id={id} judul="Catatan" khususPencatat utama={<Link href={`/hub/santri/${id}/catatan/baru`} className={tombolClass()}>Tambah catatan</Link>}>{(santri) => <IsiCatatan santri={santri} />}</LayarSantri>;
 
 const pertanyaan = ['Catatan apa?', 'Tulis catatannya', 'Siapa yang boleh lihat?'];
 
@@ -227,7 +248,7 @@ export const CatatanBaru = ({ id }: { id: string }) => {
 
   return (
     <Layar judul="Tambah catatan" kembali={induk} onKembali={mundur}>
-      <Tanya langkah={langkah} jumlah={3}>{pertanyaan[langkah - 1]}</Tanya>
+      <Tahap langkah={langkah} jumlah={3} tanya={pertanyaan[langkah - 1]}>
       {langkah === 1 && (
         <PilihBaris
           items={(Object.keys(labelCatatan) as Catatan['jenis'][]).map((nilai) => ({ nilai, judul: labelCatatan[nilai], depan: <Bulat ikon={nilai} nada={nadaCatatan[nilai]} /> }))}
@@ -247,6 +268,7 @@ export const CatatanBaru = ({ id }: { id: string }) => {
           <Tombol gaya="biasa" disabled={sibuk || tersimpan} onClick={() => simpan(false)}>Hanya pondok</Tombol>
         </div>
       )}
+      </Tahap>
     </Layar>
   );
 };

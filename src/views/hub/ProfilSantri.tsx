@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LoadError, Loading } from '../../components/admin/ui';
+import { LoadError } from '../../components/admin/ui';
 import { useAdminUI } from '../../components/admin/useAdminUI';
 import { useHub } from '../../hub/HubContext';
-import { Baris, Daftar, Foto, Layar, Pilihan, TandaIzin, TidakAda, tombolClass } from '../../hub/bagian';
+import { Baris, Daftar, Foto, Kolom, Layar, Memuat, Pilihan, TandaIzin, TidakAda, tombolClass } from '../../hub/bagian';
+import { Panel } from '../../hub/gambar/Grafik';
 import { useAksi, useRekaman } from '../../hub/hooks';
 import { jumlahJuz } from '../../hub/quran';
 import { bisaMencatat, hariIni, izinAktif, labelAbsensi, labelJenisIzin, namaPendek, tulisKelas, type Santri } from '../../hub/types';
@@ -18,7 +19,7 @@ const Profil = ({ santri }: { santri: Santri }) => {
   const setoran = useRekaman('setoran', santri, null);
   const absensi = useRekaman('absensi', santri, 40);
   if (setoran.gagal || absensi.gagal) return <LoadError onRetry={() => { setoran.ulang(); absensi.ulang(); }} />;
-  if (!setoran.data || !absensi.data) return <Loading />;
+  if (!setoran.data || !absensi.data) return <Memuat />;
 
   const alamat = `/hub/santri/${santri.id}`;
   const berjalan = (izin ?? []).find((item) => item.santriId === santri.id && izinAktif(item));
@@ -37,17 +38,18 @@ const Profil = ({ santri }: { santri: Santri }) => {
   };
 
   return (
-    <>
-      <div className="flex items-center gap-4">
-        <Foto nama={santri.nama} foto={santri.foto} besar="besar" />
+    <Kolom
+      utama={<>
+      <Panel className="flex items-center gap-4 p-5 lg:p-8">
+        <Foto nama={santri.nama} foto={santri.foto} besar="besar" className="ring-4 ring-white/40 lg:size-28!" />
         <div className="min-w-0">
-          <h2 className="wrap-break-word text-xl font-bold leading-snug">{santri.nama}</h2>
-          <p className="text-gray-600">{tulisKelas(santri.kelas)}, {santri.halaqah}</p>
+          <h2 className="wrap-break-word text-judul">{santri.nama}</h2>
+          <p className="text-emerald-100">{tulisKelas(santri.kelas)}, {santri.halaqah}</p>
         </div>
-      </div>
+      </Panel>
 
       <section>
-        <h3 className="mb-2 px-1 font-semibold text-gray-600">Hari ini</h3>
+        <h3 className="mb-2 px-1 text-ket font-semibold text-gray-600">Hari ini</h3>
         <Pilihan
           label="Kehadiran hari ini"
           items={labelAbsensi}
@@ -56,8 +58,8 @@ const Profil = ({ santri }: { santri: Santri }) => {
           onPilih={(status) => jalankan(`${namaPendek(santri.nama)}: ${labelAbsensi[status]}`, () => store.tambah('absensi', santri.id, { tanggal: hariIni(), status }))}
         />
       </section>
-      <Link href={`${alamat}/setoran`} className={tombolClass()}>Catat setoran</Link>
-
+      </>}
+      samping={<>
       <Daftar>
         {berjalan && <Baris href={`/hub/izin/${berjalan.id}`} ikon="surat" judul={`Izin ${labelJenisIzin[berjalan.jenis].toLowerCase()}`} kanan={<TandaIzin izin={berjalan} />} />}
         <Baris href={`${alamat}/hafalan`} ikon="baru" judul="Hafalan" kanan={<span className="text-gray-700">{jumlahJuz(santri, setoran.data)} juz</span>} />
@@ -71,7 +73,8 @@ const Profil = ({ santri }: { santri: Santri }) => {
           <Baris onClick={hapus} disabled={sibuk} ikon="hapus" judul="Hapus santri" bahaya />
         </Daftar>
       )}
-    </>
+      </>}
+    />
   );
 };
 
@@ -79,7 +82,7 @@ const ProfilSantri = ({ id }: { id: string }) => {
   const { santri: semua, peran } = useHub();
   const santri = semua.find((item) => item.id === id);
   if (!santri || !bisaMencatat(peran)) return <TidakAda judul="Santri tidak ditemukan" />;
-  return <Layar judul="Santri" kembali="/hub"><Profil key={santri.id} santri={santri} /></Layar>;
+  return <Layar judul="Santri" kembali="/hub" utama={<Link href={`/hub/santri/${id}/setoran`} className={tombolClass()}>Catat setoran</Link>}><Profil key={santri.id} santri={santri} /></Layar>;
 };
 
 export default ProfilSantri;

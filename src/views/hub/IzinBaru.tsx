@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Field, LoadError, Loading, inputClass } from '../../components/admin/ui';
+import { Field, LoadError, inputClass } from '../../components/admin/ui';
 import { useHub } from '../../hub/HubContext';
-import { Baris, Daftar, Foto, Layar, PilihAtauTulis, PilihBaris, Pilihan, Tanya, TidakAda, Tombol, tombolClass, useLangkah } from '../../hub/bagian';
+import { Baris, Daftar, Foto, Layar, Memuat, PilihAtauTulis, PilihBaris, Pilihan, Tahap, TidakAda, Tombol, tombolClass, useLangkah } from '../../hub/bagian';
 import { BintangSelesai } from '../../hub/gambar/Grafik';
 import { useAksi } from '../../hub/hooks';
 import { geserHari, hariIni, izinAktif, labelJenisIzin, tulisKelas, tulisLengkap, type DataIzin, type Izin } from '../../hub/types';
@@ -17,22 +17,20 @@ const TANPA_PENJEMPUT = 'Tidak dijemput';
 const pertanyaan = { anak: 'Untuk siapa?', jenis: 'Izin apa?', berangkat: 'Kapan berangkat?', kembali: 'Kapan kembali?', alasan: 'Alasannya apa?', penjemput: 'Siapa yang menjemput?', cek: 'Sudah benar?' };
 type Langkah = keyof typeof pertanyaan;
 
-const PilihTanggal = ({ id, label, pilihan, minimal, nilai, onUbah, onLanjut }: {
+const PilihTanggal = ({ id, label, pilihan, minimal, nilai, onUbah }: {
   id: string;
   label: string;
   pilihan: Record<string, string>;
   minimal: string;
   nilai: string;
   onUbah: (tanggal: string) => void;
-  onLanjut: () => void;
 }) => (
-  <div className="space-y-5">
+  <div className="space-y-6">
     <Pilihan label={label} items={pilihan} nilai={nilai} onPilih={onUbah} />
     <Field label="Atau pilih tanggal" htmlFor={id}>
       <input id={id} type="date" min={minimal} value={nilai} onChange={(e) => onUbah(e.target.value)} className={`${inputClass} min-h-13`} />
     </Field>
-    <p aria-live="polite" className="text-center text-lg font-semibold">{nilai >= minimal ? tulisLengkap(nilai) : 'Pilih tanggal yang benar'}</p>
-    <Tombol disabled={nilai < minimal} onClick={onLanjut}>Lanjut</Tombol>
+    <p aria-live="polite" className="rounded-md bg-brand-tint px-4 py-6 text-center text-judul text-brand">{nilai >= minimal ? tulisLengkap(nilai) : 'Pilih tanggal yang benar'}</p>
   </div>
 );
 
@@ -66,10 +64,10 @@ const Form = ({ izin }: { izin: Izin[] }) => {
   if (terkirim) {
     return (
       <Layar judul="Izin" kembali="/hub/izin">
-        <div className="flex flex-col items-center gap-4 pt-12 text-center">
+        <div className="mx-auto flex max-w-sm flex-col items-center gap-4 pt-12 text-center lg:pt-20">
           <BintangSelesai />
-          <h2 className="text-2xl font-bold">Izin terkirim</h2>
-          <p className="mb-4 text-lg text-gray-600">Tunggu jawaban ustadz.</p>
+          <h2 className="text-judul">Izin terkirim</h2>
+          <p className="mb-4 text-subjudul font-normal! text-gray-600">Tunggu jawaban ustadz.</p>
           <Link href="/hub/izin" replace className={tombolClass()}>Selesai</Link>
         </div>
       </Layar>
@@ -79,15 +77,22 @@ const Form = ({ izin }: { izin: Izin[] }) => {
 
   const kirim = async () => {
     if (!santri || !jenis || penjemput === null) return;
-    if (await jalankan('Izin terkirim.', () => store.ajukanIzin(santri, { jenis, tanggal, kembali, alasan, penjemput }))) setTerkirim(true);
+    if (await jalankan('', () => store.ajukanIzin(santri, { jenis, tanggal, kembali, alasan, penjemput }))) setTerkirim(true);
   };
 
   const besok = geserHari(hariIni(), 1);
 
   return (
-    <Layar judul="Ajukan izin" kembali="/hub/izin" onKembali={mundur}>
-      <Tanya langkah={langkah} jumlah={urutan.length}>{pertanyaan[kini]}</Tanya>
-      <div key={kini} className="hub-masuk">
+    <Layar
+      judul="Ajukan izin"
+      kembali="/hub/izin"
+      onKembali={mundur}
+      bawah={
+        kini === 'cek' ? <Tombol disabled={sibuk} onClick={kirim}>{sibuk ? 'Mengirim…' : 'Kirim'}</Tombol>
+        : (kini === 'berangkat' || kini === 'kembali') && <Tombol disabled={!urutan[langkah - 1].siap} onClick={lanjut}>Lanjut</Tombol>
+      }
+    >
+      <Tahap langkah={langkah} jumlah={urutan.length} tanya={pertanyaan[kini]}>
         {kini === 'anak' && (
           <PilihBaris
             items={bebas.map((item) => ({ nilai: item.id, judul: item.nama, ket: tulisKelas(item.kelas), depan: <Foto nama={item.nama} foto={item.foto} /> }))}
@@ -111,7 +116,6 @@ const Form = ({ izin }: { izin: Izin[] }) => {
             id="izin-berangkat" label="Berangkat" minimal={hariIni()} nilai={tanggal}
             pilihan={{ [hariIni()]: 'Hari ini', [besok]: 'Besok' }}
             onUbah={(baru) => { setTanggal(baru); if (kembali < baru) setKembali(baru); }}
-            onLanjut={lanjut}
           />
         )}
         {kini === 'kembali' && (
@@ -119,7 +123,6 @@ const Form = ({ izin }: { izin: Izin[] }) => {
             id="izin-kembali" label="Kembali" minimal={tanggal} nilai={kembali}
             pilihan={{ [tanggal]: 'Hari itu juga', [geserHari(tanggal, 1)]: '1 hari', [geserHari(tanggal, 2)]: '2 hari' }}
             onUbah={setKembali}
-            onLanjut={lanjut}
           />
         )}
         {kini === 'alasan' && <PilihAtauTulis items={ALASAN} nilai={alasan} label="Tulis alasan" maks={200} onPilih={(teks) => { setAlasan(teks); lanjut(); }} />}
@@ -133,18 +136,15 @@ const Form = ({ izin }: { izin: Izin[] }) => {
           />
         )}
         {kini === 'cek' && santri && jenis && (
-          <div className="space-y-5">
-            <Daftar>
-              <Baris depan={<Foto nama={santri.nama} foto={santri.foto} />} judul={santri.nama} ket={`Izin ${labelJenisIzin[jenis].toLowerCase()}`} />
-              <Baris ikon="kalender" judul={tulisLengkap(tanggal)} ket="Berangkat" />
-              <Baris ikon="pondok" judul={tulisLengkap(kembali)} ket="Kembali" />
-              <Baris ikon="surat" judul={alasan} ket="Alasan" />
-              <Baris ikon="jemput" judul={penjemput || TANPA_PENJEMPUT} ket="Penjemput" />
-            </Daftar>
-            <Tombol disabled={sibuk} onClick={kirim}>{sibuk ? 'Mengirim…' : 'Kirim'}</Tombol>
-          </div>
+          <Daftar>
+            <Baris depan={<Foto nama={santri.nama} foto={santri.foto} />} judul={santri.nama} ket={`Izin ${labelJenisIzin[jenis].toLowerCase()}`} />
+            <Baris ikon="kalender" judul={tulisLengkap(tanggal)} ket="Berangkat" />
+            <Baris ikon="pondok" judul={tulisLengkap(kembali)} ket="Kembali" />
+            <Baris ikon="surat" judul={alasan} ket="Alasan" />
+            <Baris ikon="jemput" judul={penjemput || TANPA_PENJEMPUT} ket="Penjemput" />
+          </Daftar>
         )}
-      </div>
+      </Tahap>
     </Layar>
   );
 };
@@ -153,7 +153,7 @@ const IzinBaru = () => {
   const { izin, izinGagal, peran, muatUlang } = useHub();
   if (peran !== 'wali') return <TidakAda judul="Izin diajukan oleh orang tua" />;
   if (izinGagal) return <Layar judul="Ajukan izin" kembali="/hub/izin"><LoadError onRetry={muatUlang} /></Layar>;
-  if (!izin) return <Layar judul="Ajukan izin" kembali="/hub/izin"><Loading /></Layar>;
+  if (!izin) return <Layar judul="Ajukan izin" kembali="/hub/izin"><Memuat /></Layar>;
   return <Form izin={izin} />;
 };
 

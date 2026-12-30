@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LoadError, Loading } from '../../components/admin/ui';
+import { LoadError } from '../../components/admin/ui';
 import { useAdminUI } from '../../components/admin/useAdminUI';
 import { useHub } from '../../hub/HubContext';
 import LangkahIzin from '../../hub/LangkahIzin';
-import { Baris, Daftar, FotoSantri, Layar, PilihAtauTulis, TandaIzin, TidakAda, Tombol, tombolClass } from '../../hub/bagian';
+import { Baris, Daftar, FotoSantri, Kolom, Layar, Memuat, PilihAtauTulis, Tahap, TandaIzin, TidakAda, Tombol, tombolClass } from '../../hub/bagian';
 import { Panel } from '../../hub/gambar/Grafik';
 import { Ikon, type NamaIkon } from '../../hub/gambar/Ikon';
 import { useAksi } from '../../hub/hooks';
@@ -35,7 +35,7 @@ const useIzin = (id: string) => {
   };
 
   const lain = izinGagal ? <Layar judul="Izin" kembali={induk}><LoadError onRetry={muatUlang} /></Layar>
-    : !izin ? <Layar judul="Izin" kembali={induk}><Loading /></Layar>
+    : !izin ? <Layar judul="Izin" kembali={induk}><Memuat /></Layar>
     : <TidakAda judul="Izin tidak ditemukan" />;
 
   return { ini, induk, peran, sibuk: sibuk || Boolean(terakhir), majukan, lain };
@@ -47,7 +47,7 @@ const Perjalanan = ({ izin }: { izin: Izin }) => {
   // Titik di lengkungan garis putus-putus
   const [x, y] = [16 + 68 * maju, 62 - 4 * 34 * maju * (1 - maju)];
   return (
-    <Panel className="px-4 pb-5 pt-2 text-center">
+    <Panel className="px-4 pb-6 pt-4 text-center lg:py-8">
       <div className="relative mx-auto aspect-[100/57] max-w-sm" aria-hidden="true">
         <svg viewBox="0 18 100 57" className="absolute inset-0 size-full" fill="none">
           <path d="M16 62Q50 -6 84 62" stroke="rgb(255 255 255 / 0.5)" strokeWidth="1" strokeDasharray="2.5 2.5" />
@@ -60,7 +60,7 @@ const Perjalanan = ({ izin }: { izin: Izin }) => {
           <FotoSantri id={izin.santriId} nama={izin.nama} besar="besar" className="ring-4 ring-yellow-400" />
         </span>
       </div>
-      <h2 className="mt-5 wrap-break-word text-xl font-bold">{izin.nama}</h2>
+      <h2 className="mt-6 wrap-break-word text-judul">{izin.nama}</h2>
       <p className="mb-3 text-emerald-100">{tulisKelas(izin.kelas)}</p>
       <TandaIzin izin={izin} />
     </Panel>
@@ -75,10 +75,10 @@ export const TolakIzin = ({ id }: { id: string }) => {
   const kirim = (teks: string) => majukan('Izin ditolak.', 'ditolak', teks);
 
   return (
-    <Layar judul="Tolak izin" kembali={induk}>
-      <h2 className="text-2xl font-bold">Kenapa ditolak?</h2>
-      <PilihAtauTulis items={ALASAN_TOLAK} nilai={alasan} label="Tulis alasan" maks={200} tombol="Pakai alasan ini" sibuk={sibuk} onPilih={setAlasan} />
-      {alasan && <Tombol gaya="bahaya" disabled={sibuk} onClick={() => kirim(alasan)}>Tolak: {alasan}</Tombol>}
+    <Layar judul="Tolak izin" kembali={induk} bawah={alasan && <Tombol gaya="bahaya" disabled={sibuk} onClick={() => kirim(alasan)}>Tolak: {alasan}</Tombol>}>
+      <Tahap langkah={1} jumlah={1} tanya="Kenapa ditolak?">
+        <PilihAtauTulis items={ALASAN_TOLAK} nilai={alasan} label="Tulis alasan" maks={200} tombol="Pakai alasan ini" sibuk={sibuk} onPilih={setAlasan} />
+      </Tahap>
     </Layar>
   );
 };
@@ -102,16 +102,17 @@ const DetailIzin = ({ id }: { id: string }) => {
     : undefined;
 
   return (
-    <Layar judul={`Izin ${labelJenisIzin[ini.jenis].toLowerCase()}`} kembali={induk} bawah={bawah}>
-      <Perjalanan izin={ini} />
-      {ini.alasanTolak && <p className="rounded-md bg-red-100 px-4 py-3 font-semibold text-red-900">{ini.alasanTolak}</p>}
-      <Daftar>
+    <Layar judul={`Izin ${labelJenisIzin[ini.jenis].toLowerCase()}`} kembali={induk} utama={bawah}>
+      <Kolom
+        utama={<><Perjalanan izin={ini} />{ini.alasanTolak && <p className="rounded-md bg-red-100 px-4 py-3 font-semibold text-red-900">{ini.alasanTolak}</p>}</>}
+        samping={<Daftar>
         {ini.penjemput && <Baris ikon="jemput" judul={ini.penjemput} ket="Penjemput" />}
         <Baris ikon="kalender" judul={tulisLengkap(ini.tanggal)} ket="Berangkat" />
         <Baris ikon="pondok" judul={tulisLengkap(ini.kembali)} ket="Kembali" />
         <Baris ikon="surat" judul={ini.alasan} ket="Alasan" />
-      </Daftar>
-      {tahap !== 'batal' && <LangkahIzin izin={ini} />}
+        </Daftar>}
+        lanjutan={tahap !== 'batal' && <LangkahIzin izin={ini} />}
+      />
     </Layar>
   );
 };

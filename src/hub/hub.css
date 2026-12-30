@@ -1,4 +1,11 @@
-/* Hijau yang sama dengan situs, hanya untuk GCNI Hub. Komponen admin yang dipakai di sini ikut menyesuaikan. */
+/*
+ * GCNI Hub
+ *
+ * Huruf   : angka > judul > subjudul > isi (text-base) > ket. Tidak ada ukuran lain di halaman.
+ * Jarak   : 8px di dalam baris, 16px di dalam kartu, 24px antarbagian (32px di layar lebar).
+ * Warna   : brand = tindakan, sukses, tunggu, info, bahaya. Lihat index.css.
+ * Jempol  : di HP tombol utama selalu menempel di bawah, minimal 52px.
+ */
 .hub {
   --color-brand: #047857;
   --color-brand-dark: #065f46;
@@ -8,14 +15,18 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+@media (min-width: 64rem) {
+  .hub {
+    --text-angka: 4.5rem;
+    --text-judul: 1.875rem;
+    --text-subjudul: 1.25rem;
+  }
+}
+
 .hub a,
 .hub button,
 .hub label {
   touch-action: manipulation;
-}
-
-.hub [aria-live] > div {
-  align-items: center;
 }
 
 .hub input[type='checkbox'] {
@@ -25,13 +36,97 @@
 }
 
 .hub dialog button,
-.hub [aria-live] button {
+.hub [aria-live].fixed button {
   min-height: 3rem;
 }
 
+.hub [aria-live].fixed > div {
+  align-items: center;
+}
+
+/* Pemberitahuan muncul di baris judul: tidak menutup isi, panah kembali, atau tombol dekat jempol */
+.hub [aria-live].fixed {
+  top: 0.375rem;
+  right: 0.5rem;
+  bottom: auto;
+  left: 3.5rem;
+  width: auto;
+}
+.hub [aria-live].fixed > div {
+  align-items: center;
+  padding-block: 0.125rem;
+}
+
+@media (min-width: 64rem) {
+  .hub [aria-live].fixed {
+    top: 0.875rem;
+    right: auto;
+    left: 17.5rem;
+    width: 20rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .hub [aria-live].fixed {
+    left: calc(50% + 8rem);
+    transform: translateX(-50%);
+  }
+}
+
+/* Kerangka abu-abu selama data dimuat */
+.hub-rangka {
+  border-radius: var(--radius-md);
+  background: linear-gradient(100deg, #e5e7eb 40%, #f3f4f6 50%, #e5e7eb 60%) 0 0 / 300% 100%;
+}
+
+@media (hover: hover) {
+  .hub-angkat:hover {
+    box-shadow: 0 8px 20px rgb(6 78 59 / 0.1);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Ditekan terasa masuk, dilepas kembali */
+  .hub a,
+  .hub button {
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, scale 0.15s, translate 0.2s;
+  }
+  .hub button:active:not(:disabled),
+  .hub a:active {
+    scale: 0.97;
+  }
+  .hub li > button:active:not(:disabled),
+  .hub li > a:active {
+    scale: 0.985;
+  }
+  @media (hover: hover) {
+    .hub-angkat:hover {
+      translate: 0 -2px;
+    }
+  }
+
   .hub-masuk {
     animation: hub-masuk 0.2s ease-out;
+  }
+  .hub-geser {
+    animation: hub-geser 0.28s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .hub-urut > * {
+    animation: hub-naik 0.32s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  .hub-urut > :nth-child(2) { animation-delay: 0.04s; }
+  .hub-urut > :nth-child(3) { animation-delay: 0.08s; }
+  .hub-urut > :nth-child(4) { animation-delay: 0.12s; }
+  .hub-urut > :nth-child(5) { animation-delay: 0.16s; }
+  .hub-urut > :nth-child(n + 6) { animation-delay: 0.2s; }
+
+  .hub-lenting,
+  .hub [aria-current='page'] > .hub-tab,
+  .hub [aria-pressed='true'] .hub-centang {
+    animation: hub-lenting 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .hub-ruas {
+    animation: hub-masuk 0.4s ease-out backwards;
   }
   .hub-putar {
     animation: hub-putar 90s linear infinite;
@@ -45,23 +140,36 @@
   .hub-mekar {
     animation: hub-mekar 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.2);
   }
+  .hub-rangka {
+    animation: hub-kilau 1.4s linear infinite;
+  }
+  .hub [aria-live].fixed > div {
+    animation: hub-turun 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
 }
 
 @keyframes hub-masuk {
-  from {
-    opacity: 0;
-  }
+  from { opacity: 0; }
 }
-
+@keyframes hub-geser {
+  from { opacity: 0; translate: 24px 0; }
+}
+@keyframes hub-naik {
+  from { opacity: 0; translate: 0 10px; }
+}
+@keyframes hub-turun {
+  from { opacity: 0; translate: 0 -12px; }
+}
+@keyframes hub-lenting {
+  from { scale: 0.7; }
+}
 @keyframes hub-putar {
-  to {
-    rotate: 360deg;
-  }
+  to { rotate: 360deg; }
 }
-
+@keyframes hub-kilau {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
 @keyframes hub-mekar {
-  from {
-    opacity: 0;
-    transform: scale(0.4) rotate(-90deg);
-  }
+  from { opacity: 0; transform: scale(0.4) rotate(-90deg); }
 }

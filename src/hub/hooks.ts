@@ -31,7 +31,19 @@ export const useRekaman = <K extends Jenis>(jenis: K, santri: Santri, batas: num
   return usePantau<Rekaman[K][]>(useCallback((ok, gagal) => store.pantau(jenis, santri, batas, ok, gagal), [store, jenis, santri, batas]));
 };
 
-/** Jalankan aksi simpan dan beri tahu hasilnya. */
+/** Seperti useState, tapi pilihan tetap ada setelah membuka halaman lain lalu kembali. */
+export const useIngat = (kunci: string) => {
+  const [nilai, setNilai] = useState(() => {
+    try { return sessionStorage.getItem(kunci); } catch { return null; }
+  });
+  const ubah = (baru: string) => {
+    setNilai(baru);
+    try { sessionStorage.setItem(kunci, baru); } catch { /* penyimpanan diblokir: pilihan cukup di layar ini */ }
+  };
+  return [nilai, ubah] as const;
+};
+
+/** Jalankan aksi simpan dan beri tahu hasilnya. `berhasil` kosong: layarnya sendiri yang memberi tahu. */
 export const useAksi = () => {
   const { notify } = useAdminUI();
   const [sibuk, setSibuk] = useState(false);
@@ -40,7 +52,9 @@ export const useAksi = () => {
     setSibuk(true);
     const hasil = await attempt(berhasil, 'Belum tersimpan. Coba lagi.', aksi);
     setSibuk(false);
-    notify(hasil.message, !hasil.success);
+    // Getar singkat di HP yang mendukung
+    if (hasil.success) navigator.vibrate?.(12);
+    if (hasil.message) notify(hasil.message, !hasil.success);
     return hasil.success;
   };
 

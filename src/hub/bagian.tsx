@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Empty, inputClass } from '../components/admin/ui';
 import { useHub } from './HubContext';
+import { Panel } from './gambar/Grafik';
 import { Ikon, type NamaIkon } from './gambar/Ikon';
 import { izinTerlambat, labelNilai, type Izin, type Setoran } from './types';
 
@@ -37,51 +38,71 @@ interface LayarProps {
   kembali?: string;
   /** Dipakai layar bertahap untuk mundur satu langkah. */
   onKembali?: () => void;
-  /** Tombol kecil di kanan judul. */
-  aksi?: ReactNode;
-  /** Tombol utama yang selalu terlihat di bawah. */
+  /** Tindakan utama: di HP menempel di bawah dekat jempol, di layar lebar di kanan judul. */
+  utama?: ReactNode;
+  /** Tombol formulir, selalu menempel di bawah. */
   bawah?: ReactNode;
   children: ReactNode;
 }
 
-export const Layar = ({ judul, kembali, onKembali, aksi, bawah, children }: LayarProps) => {
+const bilah = 'sticky z-20 border-t border-gray-200 bg-white/95 backdrop-blur-sm';
+const dasar = 'bottom-0 pb-[env(safe-area-inset-bottom)]';
+
+export const Layar = ({ judul, kembali, onKembali, utama, bawah, children }: LayarProps) => {
   const router = useRouter();
   const mundur = onKembali ?? (() => (pindah > 1 ? router.back() : router.replace(kembali ?? '/hub')));
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
-        <div className={`mx-auto flex min-h-16 max-w-2xl items-center gap-2 pr-4 ${kembali ? 'pl-1' : 'pl-4'}`}>
+        <div className={`mx-auto flex min-h-16 max-w-6xl items-center gap-2 pr-4 lg:min-h-20 lg:px-10 ${kembali ? 'pl-1' : 'pl-4'}`}>
           {kembali ? (
-            <button type="button" onClick={mundur} aria-label="Kembali" className={`flex size-12 shrink-0 items-center justify-center rounded-full text-gray-800 hover:bg-gray-100 active:bg-gray-100 ${fokus}`}>
+            <button type="button" onClick={mundur} aria-label="Kembali" className={`flex size-12 shrink-0 items-center justify-center rounded-full text-gray-800 hover:bg-gray-100 active:bg-gray-100 lg:-ml-3 ${fokus}`}>
               <Ikon nama="panah" className="size-6 rotate-180" />
             </button>
           ) : (
             <img src="/gcni-logo.png" alt="" className="mr-1 size-9 rounded-full lg:hidden" />
           )}
-          <h1 className="min-w-0 flex-1 truncate text-xl font-bold text-gray-900">{judul}</h1>
-          {aksi}
+          <h1 className="min-w-0 flex-1 truncate text-xl font-bold text-gray-900 lg:text-judul">{judul}</h1>
+          {utama && <div className="hidden shrink-0 gap-3 *:w-auto! *:px-6! lg:flex">{utama}</div>}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 py-5">{children}</main>
-      {bawah && (
-        <div className="sticky bottom-0 z-20 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto flex max-w-2xl gap-3 px-4 py-3">{bawah}</div>
-        </div>
-      )}
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 lg:space-y-8 lg:px-10 lg:py-8">{children}</main>
+      {utama && <div className={`${bilah} lg:hidden ${kembali ? dasar : 'bottom-[calc(4rem+env(safe-area-inset-bottom))]'}`}><div className="flex gap-2 px-4 py-3">{utama}</div></div>}
+      {bawah && <div className={`${bilah} ${dasar}`}><div className="mx-auto flex max-w-6xl gap-2 px-4 py-3 lg:justify-end lg:px-10 lg:py-4 lg:*:w-56!">{bawah}</div></div>}
     </div>
   );
 };
+
+/** Dua kolom di layar lebar. Di HP urutannya: utama, samping, lalu lanjutan. */
+export const Kolom = ({ utama, samping, lanjutan }: { utama: ReactNode; samping: ReactNode; lanjutan?: ReactNode }) => (
+  <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-8">
+    <div className="min-w-0 space-y-6 lg:space-y-8">{utama}</div>
+    <div className="min-w-0 space-y-6 lg:row-span-2 lg:space-y-8">{samping}</div>
+    {lanjutan && <div className="min-w-0 space-y-6 lg:space-y-8">{lanjutan}</div>}
+  </div>
+);
+
+/** Kerangka abu-abu dengan bentuk mirip halamannya. */
+export const Memuat = () => (
+  <div role="status">
+    <span className="sr-only">Memuat data…</span>
+    <Kolom utama={<div className="hub-rangka h-56 lg:h-80" />} samping={<><div className="hub-rangka h-16" /><div className="hub-rangka h-16" /><div className="hub-rangka h-16" /></>} />
+  </div>
+);
 
 /** Halaman yang datanya tidak ada atau bukan untuk peran ini. */
 export const TidakAda = ({ judul }: { judul: string }) => <Layar judul="GCNI Hub" kembali="/hub"><Empty title={judul} /></Layar>;
 
 /* Daftar: seluruh barisnya bisa diketuk */
 
-export const Daftar = ({ judul, children }: { judul?: string; children: ReactNode }) => (
+const kotakan = 'gap-4 md:grid md:grid-cols-2 xl:grid-cols-3 max-md:divide-y max-md:divide-gray-200 max-md:rounded-md max-md:border max-md:border-gray-200 max-md:bg-white md:*:overflow-hidden md:*:rounded-md md:*:border md:*:border-gray-200 md:*:bg-white';
+
+/** `kotak` membuat tiap baris jadi kartu sendiri di layar lebar, untuk daftar yang panjang. */
+export const Daftar = ({ judul, kotak, children }: { judul?: string; kotak?: boolean; children: ReactNode }) => (
   <section>
-    {judul && <h2 className="mb-2 px-1 font-semibold text-gray-600">{judul}</h2>}
-    <ul className="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 bg-white">{children}</ul>
+    {judul && <h2 className="mb-2 px-1 text-ket font-semibold text-gray-600">{judul}</h2>}
+    <ul className={`hub-urut ${kotak ? `${kotakan} max-md:overflow-hidden` : 'divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 bg-white'}`}>{children}</ul>
   </section>
 );
 
@@ -103,13 +124,13 @@ export const Baris = ({ judul, ket, depan, ikon, kanan, href, onClick, bahaya, d
       {depan ?? (ikon && <Ikon nama={ikon} className={`size-6 ${bahaya ? 'text-red-700' : 'text-brand'}`} />)}
       <span className="min-w-0 flex-1">
         <span className={`block wrap-break-word font-semibold ${bahaya ? 'text-red-700' : 'text-gray-900'}`}>{judul}</span>
-        {ket && <span className="block wrap-break-word text-[15px] text-gray-600">{ket}</span>}
+        {ket && <span className="block wrap-break-word text-ket text-gray-600">{ket}</span>}
       </span>
       {kanan}
       {(href || onClick) && !bahaya && <Ikon nama="lanjut" className="size-5 text-gray-400" />}
     </>
   );
-  const gaya = 'flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left';
+  const gaya = 'flex min-h-16 h-full w-full items-center gap-3 px-4 py-3 text-left';
   const ketuk = 'hover:bg-gray-50 active:bg-gray-100 focus:outline-hidden focus-visible:bg-brand-tint';
 
   return (
@@ -125,11 +146,15 @@ export const Kosong = ({ children }: { children: ReactNode }) => <p className="p
 
 /* Tanda kecil */
 
-const warna = { hijau: 'bg-emerald-100 text-emerald-900', kuning: 'bg-amber-100 text-amber-900', merah: 'bg-red-100 text-red-900', abu: 'bg-gray-100 text-gray-700' };
+/* Arti warna: hijau beres, kuning ditunggu, biru sekadar info, merah perlu perhatian, abu selesai. */
+const warna = {
+  hijau: 'bg-sukses-lembut text-sukses-teks', kuning: 'bg-tunggu-lembut text-tunggu-teks', biru: 'bg-info-lembut text-info-teks',
+  merah: 'bg-bahaya-lembut text-bahaya-teks', abu: 'bg-gray-100 text-gray-700'
+};
 export type Nada = keyof typeof warna;
 
 export const Tanda = ({ nada, children }: { nada: Nada; children: ReactNode }) => (
-  <span className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-sm font-semibold ${warna[nada]}`}>{children}</span>
+  <span className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap ${warna[nada]}`}>{children}</span>
 );
 
 export const Bulat = ({ ikon, nada }: { ikon: NamaIkon; nada: Nada }) => (
@@ -137,14 +162,14 @@ export const Bulat = ({ ikon, nada }: { ikon: NamaIkon; nada: Nada }) => (
 );
 
 export const nadaNilai = { lancar: 'hijau', cukup: 'kuning', ulang: 'merah' } as const;
-export const nadaAbsen = { hadir: 'hijau', izin: 'kuning', sakit: 'kuning', alpa: 'merah' } as const;
+export const nadaAbsen = { hadir: 'hijau', izin: 'biru', sakit: 'kuning', alpa: 'merah' } as const;
 export const TandaNilai = ({ nilai }: { nilai: Setoran['nilai'] }) => <Tanda nada={nadaNilai[nilai]}>{labelNilai[nilai]}</Tanda>;
 
 export const TandaIzin = ({ izin }: { izin: Izin }) => {
   const [nada, teks]: [Nada, string] =
     izin.tahap === 'ustadz' ? ['kuning', 'Menunggu']
     : izin.tahap === 'security' ? ['hijau', 'Disetujui']
-    : izin.tahap === 'keluar' ? (izinTerlambat(izin) ? ['merah', 'Terlambat'] : ['kuning', 'Di luar'])
+    : izin.tahap === 'keluar' ? (izinTerlambat(izin) ? ['merah', 'Terlambat'] : ['biru', 'Di luar'])
     : izin.tahap === 'kembali' ? ['abu', 'Selesai']
     : izin.tahap === 'ditolak' ? ['merah', 'Ditolak']
     : ['abu', 'Dibatalkan'];
@@ -211,9 +236,9 @@ export const PilihBaris = <T extends string>({ items, dipilih, onPilih, children
           {depan}
           <span className="min-w-0 flex-1">
             <span className="block wrap-break-word font-semibold">{judul}</span>
-            {ket && <span className="block text-[15px] text-gray-600">{ket}</span>}
+            {ket && <span className="block text-ket text-gray-600">{ket}</span>}
           </span>
-          <span className={`flex size-6 shrink-0 items-center justify-center rounded-full ${dipilih === nilai ? 'bg-brand text-white' : 'border-2 border-gray-300'}`}>
+          <span className={`hub-centang flex size-6 shrink-0 items-center justify-center rounded-full ${dipilih === nilai ? 'bg-brand text-white' : 'border-2 border-gray-300'}`}>
             {dipilih === nilai && <Ikon nama="centang" className="size-4" />}
           </span>
         </button>
@@ -283,11 +308,25 @@ export const useLangkah = (batas: number) => {
   };
 };
 
-export const Tanya = ({ langkah, jumlah, children }: { langkah: number; jumlah: number; children: ReactNode }) => (
-  <div>
+/** Satu pertanyaan per layar. Di layar lebar pertanyaannya di kiri, jawabannya di kanan. */
+export const Tahap = ({ langkah, jumlah, tanya, children }: { langkah: number; jumlah: number; tanya: string; children: ReactNode }) => {
+  const garis = (isi: string, kosong: string) => (
     <div role="img" aria-label={`Langkah ${langkah} dari ${jumlah}`} className="flex gap-1.5">
-      {Array.from({ length: jumlah }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < langkah ? 'bg-brand' : 'bg-gray-200'}`} />)}
+      {Array.from({ length: jumlah }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i < langkah ? isi : kosong}`} />)}
     </div>
-    <h2 className="mt-5 text-2xl font-bold text-gray-900">{children}</h2>
-  </div>
-);
+  );
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:items-start lg:gap-8">
+      <div className="lg:hidden">
+        {garis('bg-brand', 'bg-gray-200')}
+        <h2 className="mt-6 text-judul text-gray-900">{tanya}</h2>
+      </div>
+      <Panel className="hidden min-h-80 flex-col p-8 lg:flex">
+        {garis('bg-tunggu', 'bg-white/25')}
+        {jumlah > 1 && <p className="mt-auto text-angka text-tunggu">{langkah}</p>}
+        <h2 className={`text-judul ${jumlah > 1 ? 'mt-4' : 'mt-auto'}`}>{tanya}</h2>
+      </Panel>
+      <div key={langkah} className="hub-geser min-w-0 space-y-4">{children}</div>
+    </div>
+  );
+};

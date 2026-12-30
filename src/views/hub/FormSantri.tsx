@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CheckField, Field, LoadError, inputClass } from '../../components/admin/ui';
 import { classOptions } from '../../data/registrationData';
 import { useHub } from '../../hub/HubContext';
-import { Baris, Daftar, Layar, Pilihan, Tanya, TidakAda, Tombol, useLangkah } from '../../hub/bagian';
+import { Baris, Daftar, Layar, Pilihan, Tahap, TidakAda, Tombol, useLangkah } from '../../hub/bagian';
 import { Ikon } from '../../hub/gambar/Ikon';
 import { useAksi } from '../../hub/hooks';
 import { emailSah, tulisKelas, type DataSantri, type Pegawai, type Santri } from '../../hub/types';
@@ -88,7 +88,7 @@ const Form = ({ awal }: { awal: Santri | null }) => {
         onKembali={mundur}
         bawah={<Tombol type="submit" disabled={sibuk || (langkah === 3 && !pengajar)}>{sibuk ? 'Menyimpan…' : terakhir ? 'Simpan' : 'Lanjut'}</Tombol>}
       >
-        <Tanya langkah={langkah} jumlah={pertanyaan.length}>{pertanyaan[langkah - 1]}</Tanya>
+        <Tahap langkah={langkah} jumlah={pertanyaan.length} tanya={pertanyaan[langkah - 1]}>
         {error && error === masalah[langkah - 1] && <p role="alert" className="rounded-sm bg-red-100 px-4 py-3 text-red-900">{error}</p>}
 
         {langkah === 1 && (
@@ -117,7 +117,7 @@ const Form = ({ awal }: { awal: Santri | null }) => {
               return (
                 <li key={email}>
                   <button type="button" aria-pressed={dipilih} onClick={() => setUstadz(dipilih ? ustadz.filter((item) => item !== email) : [...ustadz, email])} className={`flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left ${dipilih ? 'bg-brand-tint' : 'hover:bg-gray-50'}`}>
-                    <span className="min-w-0 flex-1"><span className="block font-semibold">{panggilan}</span><span className="block truncate text-[15px] text-gray-600">{email}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block font-semibold">{panggilan}</span><span className="block truncate text-ket text-gray-600">{email}</span></span>
                     <span className={`flex size-6 shrink-0 items-center justify-center rounded-md ${dipilih ? 'bg-brand text-white' : 'border-2 border-gray-300'}`}>{dipilih && <Ikon nama="centang" className="size-4" />}</span>
                   </button>
                 </li>
@@ -133,7 +133,7 @@ const Form = ({ awal }: { awal: Santri | null }) => {
           </>
         )}
         {langkah === 5 && (
-          <div role="group" aria-label="Juz yang sudah hafal" className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+          <div role="group" aria-label="Juz yang sudah hafal" className="grid grid-cols-5 gap-2 sm:max-xl:grid-cols-6 xl:grid-cols-10">
             {Array.from({ length: 30 }, (_, i) => i + 1).map((juz) => {
               const dipilih = juzAwal.includes(juz);
               return (
@@ -147,6 +147,7 @@ const Form = ({ awal }: { awal: Santri | null }) => {
             <CheckField label="Orang tua mengizinkan datanya disimpan" hint="Simpan buktinya di sekolah." checked={izinOrtu} onChange={(e) => setIzinOrtu(e.target.checked)} />
           </div>
         )}
+        </Tahap>
       </Layar>
     </form>
   );

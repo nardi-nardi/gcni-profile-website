@@ -11,6 +11,33 @@
   --color-brand: #0f766e;
   --color-brand-dark: #115e59;
   --color-brand-tint: #e6f4f1;
+
+  /* GCNI Hub: warna menurut arti. "lembut" untuk latar, "teks" untuk tulisan di atasnya. */
+  --color-sukses: #6ee7b7;
+  --color-sukses-lembut: #d1fae5;
+  --color-sukses-teks: #064e3b;
+  --color-tunggu: #facc15;
+  --color-tunggu-lembut: #fef3c7;
+  --color-tunggu-teks: #78350f;
+  --color-info: #7dd3fc;
+  --color-info-lembut: #e0f2fe;
+  --color-info-teks: #0c4a6e;
+  --color-bahaya: #dc2626;
+  --color-bahaya-lembut: #fee2e2;
+  --color-bahaya-teks: #7f1d1d;
+
+  /* GCNI Hub: ukuran huruf. Nilainya membesar sedikit di layar lebar, lihat hub.css. */
+  --text-angka: 3.5rem;
+  --text-angka--line-height: 1;
+  --text-angka--font-weight: 700;
+  --text-judul: 1.5rem;
+  --text-judul--line-height: 1.25;
+  --text-judul--font-weight: 700;
+  --text-subjudul: 1.125rem;
+  --text-subjudul--line-height: 1.35;
+  --text-subjudul--font-weight: 600;
+  --text-ket: 0.9375rem;
+  --text-ket--line-height: 1.45;
 }
 
 /*

@@ -39,7 +39,7 @@ const LangkahIzin = ({ izin }: { izin: Izin }) => {
             {(keadaan === 'lewat' || keadaan === 'merah') && <Ikon nama={keadaan === 'lewat' ? 'centang' : 'silang'} className="size-4" />}
           </span>
           <span className={`flex-1 pt-0.5 ${keadaan === 'nanti' ? 'text-gray-500' : 'font-semibold'}`}>{label}</span>
-          {waktu && <span className="pt-0.5 text-[15px] text-gray-600">{tulisWaktu(waktu)}</span>}
+          {waktu && <span className="pt-0.5 text-ket text-gray-600">{tulisWaktu(waktu)}</span>}
         </li>
       ))}
     </ol>

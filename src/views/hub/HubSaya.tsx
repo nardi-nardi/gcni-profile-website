@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useAdminUI } from '../../components/admin/useAdminUI';
 import { usePintu } from '../../hub/HubContext';
-import { Baris, Daftar, Foto, Layar, PilihBaris } from '../../hub/bagian';
+import { Baris, Daftar, Foto, Kolom, Layar, PilihBaris } from '../../hub/bagian';
 import { Panel } from '../../hub/gambar/Grafik';
 import { labelPeran, type Peran } from '../../hub/types';
 
@@ -22,14 +22,16 @@ const HubSaya = () => {
 
   return (
     <Layar judul="Akun">
-      <Panel className="flex flex-col items-center gap-1 p-6 text-center">
+      <Kolom
+        utama={<Panel className="flex flex-col items-center gap-1 p-6 text-center lg:py-16">
         <Foto nama={store.email} foto={store.foto} besar="besar" className="mb-2 ring-4 ring-white/40" />
-        <p className="max-w-full wrap-break-word text-lg font-bold">{store.email}</p>
+        <p className="max-w-full wrap-break-word text-subjudul">{store.email}</p>
         <p className="text-emerald-100">{labelPeran[peran]}</p>
-      </Panel>
+      </Panel>}
+        samping={<>
       {daftarPeran.length > 1 && (
         <section>
-          <h2 className="mb-2 px-1 font-semibold text-gray-600">Masuk sebagai</h2>
+          <h2 className="mb-2 px-1 text-ket font-semibold text-gray-600">Masuk sebagai</h2>
           <PilihBaris<Peran>
             items={daftarPeran.map((item) => ({ nilai: item, judul: labelPeran[item] }))}
             dipilih={peran}
@@ -42,6 +44,8 @@ const HubSaya = () => {
         <Baris href="/" ikon="situs" judul="Situs GCNI" />
         <Baris onClick={tanyaKeluar} ikon="keluarAkun" judul="Keluar" bahaya />
       </Daftar>
+        </>}
+      />
     </Layar>
   );
 };

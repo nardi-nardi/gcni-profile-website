@@ -9,6 +9,7 @@ import { LoadError, Loading } from '../components/admin/ui';
 import { signInGoogle } from '../services/authService';
 import { BISA_CONTOH, HubProvider, usePintu } from './HubContext';
 import { Tombol, catatPindah, tombolClass } from './bagian';
+import { Panel, Pola } from './gambar/Grafik';
 import { Ikon, type NamaIkon } from './gambar/Ikon';
 import { izinMenunggu, izinTerlambat, labelPeran, type Izin, type Peran } from './types';
 
@@ -41,10 +42,10 @@ const Tengah = ({ gambar, children }: { gambar?: ReactNode; children: ReactNode 
 
 /** Foto pondok dalam bingkai lengkung seperti mihrab. */
 const Lengkung = () => (
-  <div className="relative w-56">
+  <div className="relative w-52 lg:w-80">
     <div className="overflow-hidden rounded-t-full rounded-b-3xl border-4 border-yellow-400 p-1.5"><img src="/foto/tentang.jpg" alt="Pondok GCNI" className="aspect-[4/5] w-full rounded-t-full rounded-b-2xl object-cover" /></div>
-    <img src="/gcni-logo.png" alt="" className="absolute -bottom-7 left-1/2 size-16 -translate-x-1/2 rounded-full ring-4 ring-gray-50" />
-    <div className="h-4" />
+    <img src="/gcni-logo.png" alt="" className="absolute -bottom-7 left-1/2 size-16 lg:hidden -translate-x-1/2 rounded-full ring-4 ring-gray-50" />
+    <div className="h-4 lg:hidden" />
   </div>
 );
 
@@ -62,25 +63,28 @@ const Masuk = () => {
   };
 
   return (
-    <Tengah gambar={<Lengkung />}>
-      <div>
-        <h1 className="text-3xl font-bold">GCNI Hub</h1>
-        <p className="mt-2 text-lg text-gray-600">Kabar santri dan izin pulang</p>
-      </div>
-      {error && <p role="alert" className="w-full rounded-sm bg-red-50 px-4 py-3 text-red-800">{error}</p>}
-      <Tombol onClick={masuk} disabled={menunggu}>{menunggu ? 'Menunggu Google…' : 'Masuk dengan Google'}</Tombol>
-      <Link href="/" className="flex min-h-12 items-center px-4 font-semibold text-brand">Kembali ke situs</Link>
-      {BISA_CONTOH && (
-        <div className="w-full border-t border-gray-200 pt-5">
-          <p className="text-sm text-gray-600">Data contoh, hanya di komputer pengembang</p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            {(Object.keys(menuPeran) as Peran[]).map((peran) => (
-              <button key={peran} type="button" onClick={() => bukaContoh(peran)} className="min-h-11 rounded-full border border-gray-300 bg-white px-4 text-sm font-semibold">{labelPeran[peran]}</button>
-            ))}
-          </div>
+    <div className="lg:grid lg:grid-cols-2 lg:p-6 lg:*:min-h-[calc(100dvh-3rem)]!">
+      <Panel className="hidden place-items-center p-10 lg:grid"><Lengkung /></Panel>
+      <Tengah gambar={<><div className="lg:hidden"><Lengkung /></div><img src="/gcni-logo.png" alt="" className="hidden size-24 rounded-full lg:block" /></>}>
+        <div>
+          <h1 className="text-judul">GCNI Hub</h1>
+          <p className="mt-2 text-subjudul font-normal! text-gray-600">Kabar santri dan izin pulang</p>
         </div>
-      )}
-    </Tengah>
+        {error && <p role="alert" className="w-full rounded-sm bg-red-50 px-4 py-3 text-red-800">{error}</p>}
+        <Tombol onClick={masuk} disabled={menunggu}>{menunggu ? 'Menunggu Google…' : 'Masuk dengan Google'}</Tombol>
+        <Link href="/" className="flex min-h-12 items-center px-4 font-semibold text-brand">Kembali ke situs</Link>
+        {BISA_CONTOH && (
+          <div className="w-full border-t border-gray-200 pt-5">
+            <p className="text-sm text-gray-600">Data contoh, hanya di komputer pengembang</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {(Object.keys(menuPeran) as Peran[]).map((peran) => (
+                <button key={peran} type="button" onClick={() => bukaContoh(peran)} className="min-h-11 rounded-full border border-gray-300 bg-white px-4 text-sm font-semibold">{labelPeran[peran]}</button>
+              ))}
+            </div>
+          </div>
+        )}
+      </Tengah>
+    </div>
   );
 };
 
@@ -90,7 +94,7 @@ const BelumTerdaftar = ({ email }: { email: string }) => {
   return (
     <Tengah>
       <div>
-        <h1 className="text-2xl font-bold">Akun belum terdaftar</h1>
+        <h1 className="text-judul">Akun belum terdaftar</h1>
         <p className="mt-2 text-gray-700">Minta sekolah mendaftarkan email ini:</p>
         <p className="mt-1 wrap-break-word font-semibold">{email}</p>
       </div>
@@ -120,17 +124,18 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
       {/* Di HP menu hanya ada di halaman utama. Halaman lain memakai panah kembali. */}
       <nav
         aria-label="Menu hub"
-        className={`${diMenu ? 'flex' : 'hidden lg:flex'} fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-1 lg:border-r lg:border-t-0 lg:p-4`}
+        className={`${diMenu ? 'flex' : 'hidden lg:flex'} fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:sticky lg:isolate lg:top-0 lg:h-dvh lg:w-52 lg:shrink-0 xl:w-64 lg:flex-col lg:gap-2 lg:border-t-0 lg:bg-emerald-950 lg:p-4 lg:text-white`}
       >
-        <p className="mb-6 hidden items-center gap-3 px-2 text-lg font-bold lg:flex"><img src="/gcni-logo.png" alt="" className="size-10 rounded-full" />GCNI Hub</p>
+        <Pola className="hidden lg:block" />
+        <p className="mb-6 hidden min-h-12 items-center gap-3 px-2 text-subjudul lg:flex"><img src="/gcni-logo.png" alt="" className="size-10 rounded-full" />GCNI Hub</p>
         {menu.map((item) => (
           <Link
             key={item.href}
             href={item.href}
             aria-current={aktif(item.href) ? 'page' : undefined}
-            className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm font-semibold focus:outline-hidden focus-visible:bg-brand-tint lg:min-h-13 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-sm lg:px-4 lg:text-base ${aktif(item.href) ? 'text-brand lg:bg-brand-tint' : 'text-gray-600 hover:text-gray-900'}`}
+            className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold focus:outline-hidden focus-visible:bg-brand-tint lg:min-h-13 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-sm lg:px-4 lg:text-base ${aktif(item.href) ? 'text-brand lg:bg-white lg:text-emerald-900' : 'text-gray-600 hover:text-gray-900 lg:text-emerald-50 lg:hover:bg-white/10 lg:hover:text-white'}`}
           >
-            <Ikon nama={item.ikon} />
+            <span className={`hub-tab flex h-8 w-14 items-center justify-center rounded-full lg:size-6 lg:bg-transparent ${aktif(item.href) ? 'bg-sukses-lembut' : ''}`}><Ikon nama={item.ikon} /></span>
             {item.label}
             {menunggu > 0 && (item === izinMenu || (peran === 'security' && item !== saya)) && (
               <span className="absolute left-1/2 top-1.5 ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1 text-xs text-white lg:static lg:ml-auto lg:h-6 lg:min-w-6">
@@ -140,7 +145,7 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
           </Link>
         ))}
       </nav>
-      <div key={`${peran}${pathname}`} className={`hub-masuk flex min-w-0 flex-1 flex-col ${diMenu ? 'pb-20 lg:pb-0' : ''}`}>{children}</div>
+      <div key={`${peran}${pathname}`} className={`hub-masuk flex min-w-0 flex-1 flex-col ${diMenu ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>{children}</div>
     </div>
   );
 };

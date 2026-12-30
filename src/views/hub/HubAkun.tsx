@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Field, LoadError, Loading, inputClass } from '../../components/admin/ui';
+import { Field, LoadError, inputClass } from '../../components/admin/ui';
 import { useAdminUI } from '../../components/admin/useAdminUI';
 import { useHub } from '../../hub/HubContext';
-import { Baris, Daftar, Foto, Kosong, Layar, TidakAda, Tombol, tombolClass } from '../../hub/bagian';
+import { Baris, Daftar, Foto, Kolom, Kosong, Layar, Memuat, TidakAda, Tombol, tombolClass } from '../../hub/bagian';
 import { Ikon } from '../../hub/gambar/Ikon';
 import { useAksi } from '../../hub/hooks';
 import { emailSah, labelPeran, type Pegawai, type PeranPegawai } from '../../hub/types';
@@ -30,16 +30,15 @@ const usePegawai = () => {
     }
   }, [store]);
   useEffect(() => { muat(); }, [muat]);
-  return { pegawai, tunggu: gagal ? <LoadError onRetry={muat} /> : <Loading /> };
+  return { pegawai, tunggu: gagal ? <LoadError onRetry={muat} /> : <Memuat /> };
 };
 
 const DaftarPegawai = () => {
   const { pegawai, tunggu } = usePegawai();
   return (
-    <Layar judul="Pegawai">
-      <Link href="/hub/akun/baru" className={tombolClass()}>Tambah pegawai</Link>
+    <Layar judul="Pegawai" utama={<Link href="/hub/akun/baru" className={tombolClass()}>Tambah pegawai</Link>}>
       {!pegawai ? tunggu : pegawai.length === 0 ? <Kosong>Belum ada pegawai</Kosong> : (
-        <Daftar>
+        <Daftar kotak>
           {pegawai.map((item) => (
             <Baris key={item.email} href={`/hub/akun/${kunciDari(item.email)}`} depan={<Foto nama={item.nama} />} judul={item.nama} ket={item.peran.map((peran) => labelPeran[peran]).join(', ')} />
           ))}
@@ -80,17 +79,21 @@ const Form = ({ awal, pegawai }: { awal?: Pegawai; pegawai: Pegawai[] }) => {
     <form onSubmit={simpan} noValidate className="flex min-h-full flex-1 flex-col">
       <Layar judul={awal ? 'Ubah pegawai' : 'Pegawai baru'} kembali="/hub/akun" bawah={<Tombol type="submit" disabled={sibuk}>{sibuk ? 'Menyimpan…' : 'Simpan'}</Tombol>}>
         {error && <p role="alert" className="rounded-sm bg-red-100 px-4 py-3 text-red-900">{error}</p>}
+        <Kolom
+          utama={<>
         <Field label="Nama" htmlFor="pegawai-nama"><input id="pegawai-nama" maxLength={100} value={nama} onChange={(e) => setNama(e.target.value)} className={`${inputClass} min-h-13`} /></Field>
         {awal ? <p className="wrap-break-word text-gray-600">{awal.email}</p> : (
           <Field label="Email Google" htmlFor="pegawai-email"><input id="pegawai-email" type="email" maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} min-h-13`} /></Field>
         )}
+          </>}
+          samping={<>
         <Daftar judul="Tugas">
           {(Object.keys(semuaPeran) as PeranPegawai[]).map((item) => {
             const dipilih = peran.includes(item);
             return (
               <li key={item}>
                 <button type="button" aria-pressed={dipilih} onClick={() => setPeran(dipilih ? peran.filter((lain) => lain !== item) : [...peran, item])} className={`flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left ${dipilih ? 'bg-brand-tint' : 'hover:bg-gray-50'}`}>
-                  <span className="flex-1"><span className="block font-semibold">{labelPeran[item]}</span><span className="block text-[15px] text-gray-600">{semuaPeran[item]}</span></span>
+                  <span className="flex-1"><span className="block font-semibold">{labelPeran[item]}</span><span className="block text-ket text-gray-600">{semuaPeran[item]}</span></span>
                   <span className={`flex size-6 shrink-0 items-center justify-center rounded-md ${dipilih ? 'bg-brand text-white' : 'border-2 border-gray-300'}`}>{dipilih && <Ikon nama="centang" className="size-4" />}</span>
                 </button>
               </li>
@@ -98,6 +101,8 @@ const Form = ({ awal, pegawai }: { awal?: Pegawai; pegawai: Pegawai[] }) => {
           })}
         </Daftar>
         {awal && <Daftar><Baris onClick={hapus} disabled={sibuk} ikon="hapus" judul="Hapus pegawai" bahaya /></Daftar>}
+          </>}
+        />
       </Layar>
     </form>
   );

@@ -11,13 +11,13 @@ export interface Kabar {
   ikon: NamaIkon;
   judul: string;
   isi?: string;
-  nada: 'hijau' | 'kuning' | 'merah';
+  nada: 'hijau' | 'kuning' | 'biru' | 'merah';
 }
 
 const nadaNilai = { lancar: 'hijau', cukup: 'kuning', ulang: 'merah' } as const;
 const kabarIzin: Record<Exclude<KunciJejak, 'batal'>, Pick<Kabar, 'ikon' | 'judul' | 'nada'>> = {
   ustadz: { ikon: 'ustadz', judul: 'Izin disetujui', nada: 'hijau' },
-  keluar: { ikon: 'gerbang', judul: 'Keluar gerbang', nada: 'kuning' },
+  keluar: { ikon: 'gerbang', judul: 'Keluar gerbang', nada: 'biru' },
   kembali: { ikon: 'pondok', judul: 'Kembali ke pondok', nada: 'hijau' },
   ditolak: { ikon: 'silang', judul: 'Izin ditolak', nada: 'merah' }
 };
@@ -31,7 +31,7 @@ export const susunKabar = (setoran: Setoran[], absensi: Absensi[], catatan: Cata
     })),
     ...absensi.map((item): Kabar => ({
       id: `absen-${item.id}`, tanggal: item.tanggal, waktu: item.dibuat, ikon: item.status, judul: labelAbsensi[item.status],
-      nada: item.status === 'hadir' ? 'hijau' : item.status === 'alpa' ? 'merah' : 'kuning'
+      nada: item.status === 'hadir' ? 'hijau' : item.status === 'alpa' ? 'merah' : item.status === 'izin' ? 'biru' : 'kuning'
     })),
     ...catatan.map((item): Kabar => ({
       id: `catatan-${item.id}`, tanggal: item.tanggal, waktu: item.dibuat, ikon: item.jenis, judul: labelCatatan[item.jenis], isi: item.isi,

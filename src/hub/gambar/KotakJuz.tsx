@@ -13,7 +13,7 @@ export const KotakJuz = ({ juz }: { juz: number[] }) => {
 
   return (
     <div>
-      <div role="group" aria-label="Juz" className="grid grid-cols-6 gap-2 sm:grid-cols-10">
+      <div role="group" aria-label="Juz" className="grid grid-cols-6 gap-2 sm:max-lg:grid-cols-10 xl:grid-cols-10">
         {juz.map((bagian, i) => {
           const isi = persen(bagian);
           return (
@@ -33,7 +33,7 @@ export const KotakJuz = ({ juz }: { juz: number[] }) => {
       </div>
       <p aria-live="polite" className="mt-4 text-center">
         <strong>Juz {aktif + 1}</strong>, {persen(juz[aktif])}%
-        <span className="block text-[15px] text-gray-600">{isiJuz(aktif + 1)}</span>
+        <span className="block text-ket text-gray-600">{isiJuz(aktif + 1)}</span>
       </p>
     </div>
   );

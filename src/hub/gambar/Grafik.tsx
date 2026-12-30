@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Ikon } from './Ikon';
 
-/** Bidang hijau dengan pola bintang segi delapan. */
-export const Panel = ({ className = '', children }: { className?: string; children: ReactNode }) => (
-  <section className={`relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-emerald-700 to-emerald-950 text-white ${className}`}>
-    <svg aria-hidden="true" className="absolute inset-0 -z-10 size-full text-white/10">
+/** Pola bintang segi delapan, memenuhi bidang di belakang isinya. */
+export const Pola = ({ className = '' }: { className?: string }) => {
+  const id = useId();
+  return (
+    <svg aria-hidden="true" className={`absolute inset-0 -z-10 size-full text-white/10 ${className}`}>
       <defs>
-        <pattern id="hub-bintang" width="56" height="56" patternUnits="userSpaceOnUse">
+        <pattern id={id} width="56" height="56" patternUnits="userSpaceOnUse">
           <g fill="none" stroke="currentColor" strokeWidth="1.2">
             <path d="M16 16h24v24H16z" />
             <path d="M16 16h24v24H16z" transform="rotate(45 28 28)" />
@@ -14,8 +15,15 @@ export const Panel = ({ className = '', children }: { className?: string; childr
           </g>
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#hub-bintang)" />
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>
+  );
+};
+
+/** Bidang hijau untuk hal terpenting di satu layar. */
+export const Panel = ({ className = '', children }: { className?: string; children: ReactNode }) => (
+  <section className={`relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-emerald-700 to-emerald-950 text-white ${className}`}>
+    <Pola />
     {children}
   </section>
 );
@@ -24,7 +32,7 @@ const titik = (sudut: number, jari: number) => `${50 + jari * Math.sin(sudut)} $
 
 /** Lingkaran 30 juz. Tiap ruas terisi sesuai hafalan. */
 export const CincinJuz = ({ juz, children }: { juz: number[]; children: ReactNode }) => (
-  <div className="relative mx-auto aspect-square w-full max-w-64">
+  <div className="relative mx-auto aspect-square w-full max-w-64 lg:max-w-80">
     <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full">
       {juz.map((bagian, i) => {
         const [awal, akhir] = [((i + 0.12) / 30) * 2 * Math.PI, ((i + 0.88) / 30) * 2 * Math.PI];
@@ -32,7 +40,7 @@ export const CincinJuz = ({ juz, children }: { juz: number[]; children: ReactNod
         return (
           <g key={i} fill="none" strokeWidth="8">
             <path d={busur(akhir)} stroke="rgb(255 255 255 / 0.18)" />
-            {bagian > 0 && <path d={busur(awal + (akhir - awal) * Math.max(bagian, 0.12))} stroke="#facc15" />}
+            {bagian > 0 && <path d={busur(awal + (akhir - awal) * Math.max(bagian, 0.12))} stroke="#facc15" className="hub-ruas" style={{ animationDelay: `${i * 25}ms` }} />}
           </g>
         );
       })}
