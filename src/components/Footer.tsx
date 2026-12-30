@@ -6,6 +6,7 @@ const { address, social, operatingHours } = contactData;
 const halaman = [
   { label: 'Tentang Kami', href: '/tentang' },
   { label: 'Program', href: '/program' },
+  { label: 'Usaha', href: '/usaha' },
   { label: 'Pendaftaran', href: '/pendaftaran' },
   { label: 'Berita', href: '/berita' },
   { label: 'Galeri', href: '/gallery' },

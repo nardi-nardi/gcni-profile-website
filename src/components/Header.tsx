@@ -9,6 +9,7 @@ const menu = [
   { label: 'Beranda', href: '/' },
   { label: 'Tentang', href: '/tentang' },
   { label: 'Program', href: '/program' },
+  { label: 'Usaha', href: '/usaha' },
   { label: 'Berita', href: '/berita' },
   { label: 'Galeri', href: '/gallery' },
   { label: 'Tanya Jawab', href: '/faq' },
@@ -67,7 +68,7 @@ const Header = () => {
             </span>
           </Link>
 
-          <nav aria-label="Menu utama" className="hidden items-center gap-7 xl:flex">
+          <nav aria-label="Menu utama" className="hidden items-center gap-5 xl:flex 2xl:gap-7">
             {menuUtama.map(({ label, href }) => (
               <Link
                 key={href}
