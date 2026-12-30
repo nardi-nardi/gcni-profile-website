@@ -3,10 +3,8 @@ import { Duduk } from './PemandanganArt';
 import { C, Muka, Santri } from './PendaftaranArt';
 
 const BIRU = '#3b6ea5';
-const LANGIT = '#8fb7d3';
 const KAYU = '#8a6a44';
 const KAYU_TUA = '#5b4a35';
-const BATA = '#8f3826';
 
 const Lantai = ({ fill = C.mint }: { fill?: string }) => <path d="M0 108 H200 V130 H0 Z" fill={fill} />;
 
@@ -54,71 +52,6 @@ const GAMBAR = {
       <path d="M76 50 L98 64" stroke={C.leaf} strokeWidth="10" strokeLinecap="round" /><path d="M124 50 L102 64" stroke={C.gold} strokeWidth="10" strokeLinecap="round" />
       <path d="M93 60 L107 68 M107 60 L94 69" stroke={C.skin} strokeWidth="7" strokeLinecap="round" />
       <path d="M150 62 H168 V84 H150 Z" fill={C.paper} stroke={C.line} /><path d="M154 68 h10 M154 73 h10 M154 78 h6" stroke={C.line} strokeWidth="2" />
-    </g>
-  ),
-  nasional: (
-    <g>
-      <Lantai />
-      <path d="M150 18 V108" stroke={KAYU_TUA} strokeWidth="4" /><path d="M152 20 H188 V32 H152 Z" fill={C.clay} /><path d="M152 32 H188 V44 H152 Z" fill={C.paper} />
-      <path d="M28 88 H124 V108 H28 Z" fill={C.leaf} /><path d="M34 92 H124 V104 H34 Z" fill={C.paper} />
-      <path d="M38 24 H112 V88 H38 Z" fill={C.clay} /><path d="M38 24 H46 V88 H38 Z" fill={BATA} />
-      <path d="M56 36 H102 V54 H56 Z" fill={C.paper} /><text x="79" y="48.5" textAnchor="middle" fontSize="10" fontWeight="700" fill={C.ink}>KELAS 7</text>
-      <path d="M58 64 h42 M58 72 h30" stroke={C.paper} strokeWidth="3" strokeLinecap="round" />
-    </g>
-  ),
-  cambridge: (
-    <g>
-      <Lantai />
-      <circle cx="98" cy="56" r="37" fill={LANGIT} />
-      <path d="M72 32 C84 20 100 28 96 40 C92 50 80 46 78 58 C76 70 64 64 62 54 C62 46 66 38 72 32 Z M106 46 C116 38 130 44 133 54 C130 72 120 84 110 82 C102 76 112 66 104 60 C98 56 100 50 106 46 Z" fill={C.leaf} />
-      <path d="M124 20 C148 40 146 82 112 98 C92 106 72 100 62 90" fill="none" stroke={C.gold} strokeWidth="5" strokeLinecap="round" />
-      <path d="M98 100 V108" stroke={C.gold} strokeWidth="6" /><path d="M70 108 H126 V115 H70 Z" fill={KAYU} />
-      <path d="M144 96 H188 V108 H144 Z" fill={BIRU} /><path d="M150 84 H184 V96 H150 Z" fill={C.clay} />
-    </g>
-  ),
-  kitab: (
-    <g>
-      <Lantai fill={KAYU} />
-      <path d="M100 38 C78 22 50 22 24 30 V108 C50 100 78 100 100 114 C122 100 150 100 176 108 V30 C150 22 122 22 100 38 Z" fill={C.forest} />
-      <path d="M100 36 C80 21 54 21 31 27 V101 C54 95 80 95 100 109 C120 95 146 95 169 101 V27 C146 21 120 21 100 36 Z" fill="#f6dfa0" />
-      <path d="M40 36 C58 32 76 34 91 43 V90 C76 82 58 80 40 84 Z M160 36 C142 32 124 34 109 43 V90 C124 82 142 80 160 84 Z" fill="none" stroke={C.clay} strokeWidth="1.6" />
-      <path d="M48 46 C60 44 74 46 84 51 M48 55 C60 53 74 55 84 60 M48 64 C60 62 74 64 84 69 M48 73 C58 71 68 72 76 75 M152 46 C140 44 126 46 116 51 M152 55 C140 53 126 55 116 60 M152 64 C140 62 126 64 116 69 M152 73 C142 71 132 72 124 75" fill="none" stroke={C.ink} strokeWidth="2.4" strokeDasharray="9 3 4 3" />
-      <path d="M100 36 V109" stroke="#d9b965" strokeWidth="2" />
-    </g>
-  ),
-  selidik: (
-    <g>
-      <path d="M30 104 C30 60 60 26 118 24 C122 74 92 108 44 104 Z" fill={C.leaf} /><path d="M26 112 C48 84 74 60 108 34 M58 82 L54 58 M58 82 L84 86 M78 62 L76 42 M78 62 L102 64" fill="none" stroke={C.forest} strokeWidth="3" strokeLinecap="round" />
-      <circle cx="122" cy="62" r="30" fill="#cfe6ee" fillOpacity=".55" stroke={C.ink} strokeWidth="6" /><path d="M106 52 C110 44 118 42 124 43" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-      <path d="M143 84 L170 112" stroke={KAYU_TUA} strokeWidth="11" strokeLinecap="round" />
-    </g>
-  ),
-  proyek: (
-    <g>
-      <Lantai fill={KAYU} />
-      <path d="M22 96 H150 V108 H22 Z" fill={C.leaf} />
-      <path d="M50 58 H120 V96 H50 Z" fill={C.paper} /><path d="M40 60 L62 32 H108 L130 60 Z" fill={C.clay} />
-      <path d="M78 74 H92 V96 H78 Z" fill={KAYU} /><path d="M58 68 H70 V80 H58 Z M100 68 H112 V80 H100 Z" fill={C.forest} />
-      <path d="M136 96 V84" stroke={KAYU_TUA} strokeWidth="3" /><circle cx="136" cy="78" r="9" fill="#0b5a43" />
-      <path d="M160 24 L176 28 L164 104 L156 102 Z" fill={C.gold} /><path d="M163 38 l6 1 M161 50 l6 1 M159 62 l6 1 M158 74 l5 1" stroke={C.ink} strokeWidth="1.8" />
-      <path d="M168 112 L186 96" stroke={C.clay} strokeWidth="5" strokeLinecap="round" />
-    </g>
-  ),
-  bersama: (
-    <g>
-      <Lantai fill={C.sand} />
-      <Duduk x={52} y={98} s={1.6} sarung={BIRU} atasan={C.mint} /><Duduk x={100} y={94} s={1.6} /><Duduk x={148} y={98} s={1.6} sarung={C.leaf} atasan={C.gold} />
-      <path d="M26 92 H174 L186 106 H14 Z" fill={KAYU} /><path d="M30 106 V122 M170 106 V122" stroke={KAYU_TUA} strokeWidth="6" />
-      <path d="M58 95 H84 L82 102 H53 Z M116 95 H142 L147 102 H118 Z" fill={C.paper} /><path d="M92 95 H108 L109 102 H91 Z" fill={C.clay} />
-    </g>
-  ),
-  renung: (
-    <g>
-      <Lantai fill={KAYU} />
-      <path d="M36 32 H122 V112 H36 Z" fill={C.forest} transform="rotate(-4 79 72)" /><path d="M46 34 H124 V108 H46 Z" fill={C.paper} transform="rotate(-4 79 72)" />
-      <path d="M56 48 h56 M56 59 h48 M56 70 h54 M56 81 h36" stroke={C.line} strokeWidth="3" strokeLinecap="round" transform="rotate(-4 79 72)" />
-      <path d="M112 86 L148 36 L156 42 L120 92 L110 96 Z" fill={C.gold} /><path d="M112 86 L120 92 L110 96 Z" fill={C.ink} /><path d="M148 36 L153 29 L161 35 L156 42 Z" fill={C.clay} />
-      <path d="M150 84 H178 V102 C178 110 150 110 150 102 Z" fill={C.paper} /><path d="M178 88 C188 86 188 100 178 99" fill="none" stroke={C.paper} strokeWidth="4" /><ellipse cx="164" cy="85" rx="12" ry="3" fill={KAYU_TUA} />
     </g>
   ),
   gedung: (

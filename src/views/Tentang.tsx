@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { Ajakan, Hero, JudulBagian, Muncul } from '../components/Bagian';
+import { GambarBelajar, type JenisBelajar } from '../components/BelajarArt';
 import { GambarBenda, type JenisBenda } from '../components/BendaArt';
 import { NgajiDiBawahPohon } from '../components/PemandanganArt';
 import { PetaPerjalanan } from '../components/PetaPerjalanan';
@@ -11,20 +13,26 @@ const perjalanan = [
   { nama: 'Masa Kini', isi: 'Fasilitas, program, dan mutu belajar terus dikembangkan supaya santri membawa manfaat bagi umat dan bangsa.' }
 ];
 
-const nilai: { jenis: JenisBenda; title: string; text: string }[] = [
+interface Item<J> {
+  jenis: J;
+  title: string;
+  text: string;
+}
+
+const nilai: Item<JenisBenda>[] = [
   { jenis: 'quran', title: "Qur'ani", text: "Al-Qur'an menjadi pedoman utama dalam kehidupan dan pendidikan." },
   { jenis: 'salim', title: 'Akhlak Mulia', text: 'Karakter dibentuk sesuai ajaran Rasulullah SAW.' },
   { jenis: 'inovatif', title: 'Inovatif', text: 'Cara belajar dikembangkan mengikuti perkembangan zaman.' },
   { jenis: 'mitra', title: 'Kemitraan', text: 'Bekerja sama dengan berbagai pihak untuk kemajuan bersama.' }
 ];
 
-const kurikulum: typeof nilai = [
+const kurikulum: Item<JenisBelajar>[] = [
   { jenis: 'nasional', title: 'Kurikulum Nasional', text: 'Standar pendidikan Indonesia yang komprehensif.' },
   { jenis: 'cambridge', title: 'Standar Cambridge', text: 'Kurikulum internasional untuk daya saing global.' },
   { jenis: 'kitab', title: 'Pendidikan Islam', text: 'Nilai-nilai luhur Islam sebagai fondasi.' }
 ];
 
-const caraBelajar: typeof nilai = [
+const caraBelajar: Item<JenisBelajar>[] = [
   { jenis: 'selidik', title: 'Inquiry', text: 'Santri mencari tahu sendiri lewat pengamatan.' },
   { jenis: 'proyek', title: 'Project', text: 'Santri belajar sambil membuat karya.' },
   { jenis: 'bersama', title: 'Collaborative', text: 'Santri belajar dan berdiskusi berkelompok.' },
@@ -37,11 +45,11 @@ const penjelasan = [
   { judul: 'Dibantu teknologi', isi: ['LMS (Learning Management System)', 'Media interaktif', 'Kolaborasi digital'] }
 ];
 
-const Kartu = ({ items, kolom }: { items: typeof nilai; kolom: string }) => (
+const Kartu = <J extends string>({ items, kolom, gambar }: { items: Item<J>[]; kolom: string; gambar: (jenis: J) => ReactNode }) => (
   <div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${kolom}`}>
     {items.map((item) => (
       <div key={item.jenis} className="overflow-hidden rounded-xl bg-white shadow-lg">
-        <GambarBenda jenis={item.jenis} />
+        {gambar(item.jenis)}
         <div className="p-5">
           <h3 className="mb-2 text-lg font-bold text-gray-900">{item.title}</h3>
           <p className="text-gray-600">{item.text}</p>
@@ -84,14 +92,14 @@ const Tentang = () => (
     <section className="bg-linear-to-b from-[#d5ecdc] to-white to-35% pt-20 pb-16">
       <Muncul className="container mx-auto max-w-6xl px-4">
         <JudulBagian title="Nilai yang Kami Pegang" />
-        <Kartu items={nilai} kolom="lg:grid-cols-4" />
+        <Kartu items={nilai} kolom="lg:grid-cols-4" gambar={(jenis) => <GambarBenda jenis={jenis} />} />
       </Muncul>
     </section>
 
     <section className="bg-[#f1f8f4] py-16">
       <Muncul className="container mx-auto max-w-6xl px-4">
         <JudulBagian title="Blended Curriculum" text="Tiga kurikulum yang dipelajari bersama" />
-        <Kartu items={kurikulum} kolom="lg:grid-cols-3" />
+        <Kartu items={kurikulum} kolom="lg:grid-cols-3" gambar={(jenis) => <GambarBelajar jenis={jenis} />} />
         <p className="mx-auto mt-8 max-w-3xl text-center text-gray-700">
           Hasilnya, lulusan yang berdaya saing global, berkarakter mulia, dan siap menghadapi masa depan.
         </p>
@@ -101,7 +109,7 @@ const Tentang = () => (
     <section className="bg-white py-16">
       <Muncul className="container mx-auto max-w-6xl px-4">
         <JudulBagian title="Cara Santri Belajar" />
-        <Kartu items={caraBelajar} kolom="lg:grid-cols-4" />
+        <Kartu items={caraBelajar} kolom="lg:grid-cols-4" gambar={(jenis) => <GambarBelajar jenis={jenis} />} />
         <div className="mt-12 grid gap-8 border-t border-gray-200 pt-10 md:grid-cols-3">
           {penjelasan.map((item) => (
             <div key={item.judul}>

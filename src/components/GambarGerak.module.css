@@ -1,0 +1,77 @@
+/* Gerakan untuk BelajarArt. Tanpa animasi pun setiap gambar sudah lengkap, jadi aman saat gerakan dimatikan. */
+.adegan[data-henti] * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adegan * { animation: none !important; }
+}
+
+.awan { animation: awan 9s ease-in-out infinite alternate; }
+@keyframes awan { from { transform: translateX(-10px); } to { transform: translateX(16px); } }
+
+.kerlip { animation: kerlip 2.6s ease-in-out infinite; }
+@keyframes kerlip { 50% { opacity: .2; } }
+
+/* Nasional: bendera naik lalu berkibar */
+.naik { animation: naik 9s ease-in-out infinite; }
+@keyframes naik { 0% { transform: translateY(84px); opacity: 0; } 5% { transform: translateY(84px); opacity: 1; } 50%, 94% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+.kibar { animation: kibar 1.3s ease-in-out infinite; }
+@keyframes kibar { 0%, 100% { transform: translateY(calc(var(--a) * -1px)); } 50% { transform: translateY(calc(var(--a) * 1px)); } }
+
+/* Cambridge: bola dunia dan pesawat */
+.putar { animation: putar 11s linear infinite; }
+@keyframes putar { to { transform: translateX(-208px); } }
+.orbit { transform-origin: 160px 88px; animation: orbit 11s linear infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+
+/* Islam: halaman kitab, lentera, cahaya */
+.balik { transform-origin: 160px 118px; animation: balik 5s ease-in-out infinite; }
+@keyframes balik { 0%, 22% { transform: scaleX(1); } 41% { transform: scaleX(.04) skewY(-5deg); } 60%, 100% { transform: scaleX(-1); } }
+.ayun { transform-origin: 62px 0; animation: ayun 3.6s ease-in-out infinite alternate; }
+@keyframes ayun { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.cahaya { animation: cahaya 5s ease-in-out infinite; }
+@keyframes cahaya { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+/* Inquiry: isi lensa bergerak berlawanan dua kali lipat, sehingga pembesarannya tepat */
+.lensa { transform: translate(176px, 84px); animation: lensa 9s ease-in-out infinite; }
+.isi { transform: translate(-352px, -168px); animation: isi 9s ease-in-out infinite; }
+@keyframes lensa { 0%, 100% { transform: translate(104px, 130px); } 28%, 34% { transform: translate(152px, 96px); } 55%, 66% { transform: translate(198px, 70px); } 84% { transform: translate(170px, 124px); } }
+@keyframes isi { 0%, 100% { transform: translate(-208px, -260px); } 28%, 34% { transform: translate(-304px, -192px); } 55%, 66% { transform: translate(-396px, -140px); } 84% { transform: translate(-340px, -248px); } }
+.kepik { animation: kepik 9s ease-in-out infinite; }
+@keyframes kepik { 0%, 100% { transform: translate(-46px, 30px); } 50%, 66% { transform: translate(0, 0); } }
+
+/* Project: rumah dirakit satu per satu */
+.rakit1 { animation: rakit1 8s ease-out infinite; }
+.rakit2 { animation: rakit2 8s ease-out infinite; }
+.rakit3 { animation: rakit3 8s ease-out infinite; }
+.rakit4 { transform-origin: 236px 158px; animation: rakit4 8s ease-out infinite; }
+@keyframes rakit1 { 0%, 4% { transform: translateY(-90px); opacity: 0; } 11% { transform: translateY(0); opacity: 1; } 13% { transform: translateY(-5px); } 15%, 94% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes rakit2 { 0%, 34% { transform: translateY(-80px); opacity: 0; } 41% { transform: translateY(0); opacity: 1; } 43% { transform: translateY(-5px); } 45%, 94% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes rakit3 { 0%, 19% { transform: translateX(70px); opacity: 0; } 27%, 94% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
+@keyframes rakit4 { 0%, 49% { transform: scale(0); opacity: 1; } 57% { transform: scale(1.12); } 60%, 94% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.kilau { animation: kilau 8s ease-in-out infinite; }
+@keyframes kilau { 0%, 60% { opacity: 0; } 66% { opacity: 1; } 72% { opacity: .3; } 78%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+.palu { transform-origin: 62px 130px; animation: palu 8s ease-in-out infinite; }
+@keyframes palu { 0%, 8%, 16%, 38%, 47%, 100% { transform: rotate(0); } 12%, 42% { transform: rotate(38deg); } 60%, 90% { transform: rotate(-22deg); } }
+
+/* Collaborative: ide muncul bergantian */
+.ide { transform-box: fill-box; transform-origin: 50% 100%; animation: ide 7.5s ease-out infinite both; }
+@keyframes ide { 0% { transform: scale(0); } 5% { transform: scale(1.12); } 8%, 50% { transform: scale(1); opacity: 1; } 55%, 100% { transform: scale(1); opacity: 0; } }
+.bicara { animation: bicara 7.5s ease-in-out infinite; }
+@keyframes bicara { 0%, 24%, 100% { transform: translateY(0); } 4%, 12%, 20% { transform: translateY(-4px); } 8%, 16% { transform: translateY(0); } }
+
+/* Reflective: pensil menulis */
+.tulis1, .tulis2, .tulis3, .tulis4 { stroke-dasharray: 1; }
+.tulis1 { animation: tulis1 10s linear infinite; }
+.tulis2 { animation: tulis2 10s linear infinite; }
+.tulis3 { animation: tulis3 10s linear infinite; }
+.tulis4 { animation: tulis4 10s linear infinite; }
+@keyframes tulis1 { 0% { stroke-dashoffset: 1; opacity: 1; } 15%, 92% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes tulis2 { 0%, 19% { stroke-dashoffset: 1; opacity: 1; } 34%, 92% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes tulis3 { 0%, 38% { stroke-dashoffset: 1; opacity: 1; } 53%, 92% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes tulis4 { 0%, 57% { stroke-dashoffset: 1; opacity: 1; } 67%, 92% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.pensil { transform: translate(148px, 152px); animation: pensil 10s linear infinite; }
+@keyframes pensil { 0% { transform: translate(82px, 68px); } 15% { transform: translate(172px, 68px); } 19% { transform: translate(82px, 88px); } 34% { transform: translate(172px, 88px); } 38% { transform: translate(82px, 108px); } 53% { transform: translate(172px, 108px); } 57% { transform: translate(82px, 128px); } 67% { transform: translate(138px, 128px); } 74%, 93% { transform: translate(148px, 152px); } 100% { transform: translate(82px, 68px); } }
+.uap { animation: uap 3.2s ease-in-out infinite; }
+@keyframes uap { 0% { transform: translateY(8px); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateY(-14px); opacity: 0; } }
+.renung { transform-origin: 236px 82px; animation: renung 10s ease-out infinite; }
+@keyframes renung { 0%, 69% { transform: scale(0); opacity: 1; } 75% { transform: scale(1.1); } 78%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
