@@ -261,7 +261,7 @@ const angkaHadir = (hadir: Rapor['hadir']) => (Object.keys(labelAbsensi) as Abse
 const LembarRapor = ({ santri, rapor }: { santri: Santri; rapor: Isian<'rapor'> }) => (
   <article className="mx-auto max-w-3xl overflow-hidden rounded-md border border-gray-200 bg-white print:max-w-none print:rounded-none print:border-0">
     <header className="flex items-center gap-4 border-b-4 border-brand p-5 lg:p-8 print:px-0 print:pb-4 print:pt-0">
-      <img src="/gcni-logo.png" alt="" className="size-16 rounded-full lg:size-20" />
+      <img src="/gcni-logo.png" alt="" className="size-16 rounded-full lg:size-20 print:size-14" />
       <div className="min-w-0">
         <h2 className="text-judul">Rapor Santri</h2>
         <p className="text-gray-700">GCNI Purwakarta</p>
@@ -277,7 +277,7 @@ const LembarRapor = ({ santri, rapor }: { santri: Santri; rapor: Isian<'rapor'> 
         <thead><tr className="border-b-2 border-gray-900 text-left text-ket text-gray-600"><th scope="col" className="pb-2 font-semibold">Pelajaran</th><th scope="col" className="pb-2 text-right font-semibold">Nilai</th></tr></thead>
         <tbody>
           {rapor.mapel.map(({ nama, angka }) => (
-            <tr key={nama} className="border-b border-gray-200"><th scope="row" className="py-3 text-left font-normal print:py-1.5">{nama}</th><td className="py-3 text-right font-semibold tabular-nums print:py-1.5">{angka}</td></tr>
+            <tr key={nama} className="border-b border-gray-200"><th scope="row" className="py-3 text-left font-normal print:py-1">{nama}</th><td className="py-3 text-right font-semibold tabular-nums print:py-1">{angka}</td></tr>
           ))}
         </tbody>
         <tfoot><tr className="text-brand"><th scope="row" className="pt-4 text-left text-subjudul">Rata-rata</th><td className="pt-4 text-right text-judul tabular-nums">{rataSemua(rapor.mapel)}</td></tr></tfoot>
@@ -290,8 +290,8 @@ const LembarRapor = ({ santri, rapor }: { santri: Santri; rapor: Isian<'rapor'> 
         {angkaHadir(rapor.hadir).map(([label, jumlah]) => <div key={label} className="flex flex-col-reverse"><dt className="text-ket text-gray-600">{label}</dt><dd className="text-judul tabular-nums">{jumlah}</dd></div>)}
       </dl>
       {rapor.pesan && <div className="border-t border-gray-200 pt-6 print:pt-4"><h3 className="text-ket text-gray-600">Pesan ustadz</h3><p className="mt-1 whitespace-pre-line wrap-break-word">{rapor.pesan}</p></div>}
-      <div className="hidden break-inside-avoid grid-cols-2 gap-16 pt-4 text-center print:grid">
-        {['Orang tua', 'Ustadz'].map((nama) => <div key={nama}><p>{nama}</p><div className="mt-16 border-b border-gray-900" /></div>)}
+      <div className="hidden break-inside-avoid grid-cols-2 gap-16 pt-2 text-center print:grid">
+        {['Orang tua', 'Ustadz'].map((nama) => <div key={nama}><p>{nama}</p><div className="mt-14 border-b border-gray-900" /></div>)}
       </div>
     </div>
   </article>
