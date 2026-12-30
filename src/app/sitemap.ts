@@ -6,7 +6,11 @@ const paths = ['', '/tentang', '/program', '/usaha', '/berita', '/gallery', '/fa
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => [
   ...paths.map((path) => ({ url: SITE_URL + path })),
-  ...((await getNews()) ?? []).map(({ id }) => ({ url: `${SITE_URL}/artikel/${id}` }))
+  ...((await getNews()) ?? []).map(({ id, date, image }) => ({
+    url: `${SITE_URL}/artikel/${id}`,
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(date) && { lastModified: date }),
+    ...(image && { images: [new URL(image, SITE_URL).href.replace(/&/g, '&amp;')] })
+  }))
 ];
 
 export default sitemap;

@@ -9,14 +9,16 @@ const poppins = Poppins({ subsets: ['latin'], weight: ['300', '400', '500', '600
 export const metadata: Metadata = {
   ...pageMetadata(
     '/',
-    'GCNI School - Islamic Entrepreneur Boarding School Purwakarta',
-    'Islamic Entrepreneurship Boarding School (IEBS) GCNI Purwakarta - Pondok pesantren modern dengan program Tahfidz Al-Quran 30 Juz, Tahsin, dan Kewirausahaan Islam berbasis entrepreneurship.'
+    'Pondok Pesantren GCNI Purwakarta | Tahfidz & Entrepreneur Boarding School',
+    'Pondok pesantren di Purwakarta, Jawa Barat: Tahfidz Al-Qur’an 30 Juz, kurikulum Nasional dan Cambridge, serta kewirausahaan Islam. Pendaftaran santri baru online.'
   ),
   // Halaman yang tidak menyebut alamatnya sendiri jangan mewarisi alamat beranda
   alternates: null,
   metadataBase: new URL(SITE_URL),
   keywords: 'pondok pesantren purwakarta, pesantren tahfidz purwakarta, islamic entrepreneurship boarding school, pesantren modern, tahfidz quran, kewirausahaan islam',
   authors: [{ name: 'GCNI' }],
+  // Izinkan Google menampilkan gambar besar dan cuplikan penuh
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
   manifest: '/site.webmanifest',
   icons: {
     icon: [

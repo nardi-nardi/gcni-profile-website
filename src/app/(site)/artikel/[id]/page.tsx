@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import JsonLd from '@/components/JsonLd';
 import { SITE_NAME, pageMetadata } from '@/data/site';
+import { beritaLd, remahLd } from '@/data/organization';
 import { getNews, getNewsById } from '@/services/serverData';
 import Artikel from '@/views/Artikel';
 
@@ -26,8 +28,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   const metadata = pageMetadata(`/artikel/${id}`, `${article.title} - GCNI`, article.excerpt, article.image);
   return {
     ...metadata,
-    openGraph: { ...metadata.openGraph, type: 'article', publishedTime: article.date },
-    twitter: { ...metadata.twitter, card: 'summary_large_image' }
+    openGraph: { ...metadata.openGraph, type: 'article', publishedTime: article.date, section: article.category, tags: article.tags }
   };
 };
 
@@ -35,7 +36,12 @@ const Page = async ({ params }: Props) => {
   const { id } = await params;
   const { article, news } = await load(id);
   if (article === null) notFound();
-  return <Artikel id={id} news={news} />;
+  return (
+    <>
+      {article && <JsonLd data={[beritaLd(article), remahLd([['Berita', '/berita'], [article.title, `/artikel/${id}`]])]} />}
+      <Artikel id={id} news={news} />
+    </>
+  );
 };
 
 export default Page;

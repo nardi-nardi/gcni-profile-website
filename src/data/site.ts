@@ -6,10 +6,10 @@ export const SITE_URL = 'https://gcni.online';
 export const SITE_NAME = 'GCNI School';
 
 /** Judul, deskripsi, dan pratinjau saat link halaman dibagikan. */
-export const pageMetadata = (path: string, title: string, description: string, image = '/gcni-logo.png'): Metadata => ({
+export const pageMetadata = (path: string, title: string, description: string, image = '/og.jpg'): Metadata => ({
   title,
   description,
   alternates: { canonical: path },
-  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'id_ID', url: path, title, description, images: [image] },
-  twitter: { card: 'summary', title, description, images: [image] }
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'id_ID', url: path, title, description, images: [{ url: image, alt: title }] },
+  twitter: { card: 'summary_large_image', title, description, images: [image] }
 });
