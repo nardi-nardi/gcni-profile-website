@@ -1,7 +1,8 @@
 import type { NamaIkon } from './gambar/Ikon';
-import type { Keadaan } from './gambar/Suasana';
 import { tulisBacaan } from './quran';
 import { hariIni, labelAbsensi, labelCatatan, labelNilai, tanggalDari, type Absensi, type Catatan, type Izin, type KunciJejak, type Setoran } from './types';
+
+export type Keadaan = 'belum' | 'keluar' | Absensi['status'];
 
 export interface Kabar {
   id: string;

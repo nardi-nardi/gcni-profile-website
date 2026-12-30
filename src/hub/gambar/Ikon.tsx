@@ -39,6 +39,7 @@ const GAMBAR = {
   silang: <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" strokeWidth="2.6" />,
   tambah: <path d="M12 5v14M5 12h14" strokeWidth="2.4" />,
   panah: <path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5" />,
+  lanjut: <path d="m9 5 7 7-7 7" strokeWidth="2.2" />,
   cari: <><circle {...isian} cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></>,
   pensil: <><path {...isian} d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19z" /><path d="M13.5 7 17 10.5" /></>,
   hapus: <><path {...isian} d="M6 7h12l-1 14H7z" /><path d="M4 7h16M9.5 7V4h5v3M10 11v6M14 11v6" /></>,

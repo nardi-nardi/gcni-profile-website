@@ -1,58 +1,46 @@
 'use client';
 
-import { useState } from 'react';
-import { LoadError, Loading, Page, PageHeader } from '../../components/admin/ui';
+import { LoadError, Loading } from '../../components/admin/ui';
 import { useHub } from '../../hub/HubContext';
-import KartuIzin from '../../hub/KartuIzin';
-import { Ikon, type NamaIkon } from '../../hub/gambar/Ikon';
-import { GambarGerbang } from '../../hub/gambar/Suasana';
-import { hariIni, izinTerlambat, tulisLengkap, type Izin } from '../../hub/types';
+import { Baris, Daftar, FotoSantri, Kosong, Layar, TandaIzin } from '../../hub/bagian';
+import { Panel } from '../../hub/gambar/Grafik';
+import { izinTerlambat, tulisKelas, type Izin } from '../../hub/types';
 
-const tamu = (daftar: Izin[]) => daftar.map(({ santriId, putri }) => ({ id: santriId, putri }));
+const Orang = ({ izin }: { izin: Izin }) => (
+  <Baris
+    href={`/hub/izin/${izin.id}`}
+    depan={<FotoSantri id={izin.santriId} nama={izin.nama} />}
+    judul={izin.nama}
+    ket={[tulisKelas(izin.kelas), izin.penjemput && `dijemput ${izin.penjemput}`].filter(Boolean).join(', ')}
+    kanan={izinTerlambat(izin) && <TandaIzin izin={izin} />}
+  />
+);
 
 const Gerbang = () => {
   const { izin, izinGagal, muatUlang } = useHub();
-  const [saring, setSaring] = useState<'keluar' | 'luar' | 'telat' | null>(null);
-
-  if (izinGagal) return <Page><LoadError onRetry={muatUlang} /></Page>;
-  if (!izin) return <Page><Loading /></Page>;
+  if (izinGagal) return <Layar judul="Gerbang"><LoadError onRetry={muatUlang} /></Layar>;
+  if (!izin) return <Layar judul="Gerbang"><Loading /></Layar>;
 
   const keluar = izin.filter((item) => item.tahap === 'security');
-  const luar = izin.filter((item) => item.tahap === 'keluar');
-  const telat = luar.filter(izinTerlambat);
-  const kelompok: { kunci: 'keluar' | 'luar' | 'telat'; label: string; ikon: NamaIkon; isi: Izin[] }[] = [
-    { kunci: 'keluar', label: 'Mau keluar', ikon: 'gerbang', isi: keluar },
-    { kunci: 'luar', label: 'Di luar', ikon: 'keluar', isi: luar },
-    { kunci: 'telat', label: 'Terlambat', ikon: 'jam', isi: telat }
-  ];
-  const tampil = kelompok.find((item) => item.kunci === saring)?.isi ?? [...keluar, ...telat, ...luar.filter((item) => !izinTerlambat(item))];
+  // Yang terlambat di atas
+  const luar = izin.filter((item) => item.tahap === 'keluar').sort((a, b) => a.kembali.localeCompare(b.kembali));
 
   return (
-    <Page>
-      <PageHeader title="Gerbang" note={tulisLengkap(hariIni())} />
-      <section className="hub-kartu mb-5 overflow-hidden">
-        <GambarGerbang dalam={tamu(keluar)} luar={tamu(luar)} keterangan={`${keluar.length} santri mau keluar, ${luar.length} di luar`} />
-        <div role="group" aria-label="Saring" className="grid grid-cols-3 gap-1 p-2">
-          {kelompok.map(({ kunci, label, ikon, isi }) => (
-            <button
-              key={kunci}
-              type="button"
-              aria-pressed={saring === kunci}
-              onClick={() => setSaring(saring === kunci ? null : kunci)}
-              className={`flex flex-col items-center rounded-sm py-3 ${saring === kunci ? 'bg-brand-tint' : 'hover:bg-gray-100'} ${kunci === 'telat' && isi.length > 0 ? 'text-red-700' : 'text-gray-900'}`}
-            >
-              <span className="flex items-center gap-2 text-3xl font-bold tabular-nums"><Ikon nama={ikon} />{isi.length}</span>
-              <span className="text-sm font-semibold">{label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-      {tampil.length === 0 ? (
-        <p className="py-10 text-center text-gray-600">Gerbang sepi</p>
-      ) : (
-        <ul className="grid gap-5 xl:grid-cols-2">{tampil.map((item) => <KartuIzin key={item.id} izin={item} />)}</ul>
-      )}
-    </Page>
+    <Layar judul="Gerbang">
+      <Panel className="px-4 pt-6">
+        <dl className="mx-auto grid max-w-sm grid-cols-[1fr_auto_1fr] items-end text-center">
+          <div className="flex flex-col pb-6"><dt className="order-last text-emerald-100">Mau keluar</dt><dd className="text-5xl font-bold">{keluar.length}</dd></div>
+          <svg viewBox="0 0 90 110" aria-hidden="true" className="h-32" fill="none" stroke="currentColor" strokeWidth="3">
+            <path d="M4 110V52Q6 26 45 4 84 26 86 52V110" fill="rgb(255 255 255 / 0.12)" />
+            <path d="M18 110V56Q20 36 45 20 70 36 72 56V110" stroke="#facc15" />
+          </svg>
+          <div className="flex flex-col pb-6"><dt className="order-last text-emerald-100">Di luar</dt><dd className="text-5xl font-bold">{luar.length}</dd></div>
+        </dl>
+      </Panel>
+      {keluar.length > 0 && <Daftar judul="Mau keluar">{keluar.map((item) => <Orang key={item.id} izin={item} />)}</Daftar>}
+      {luar.length > 0 && <Daftar judul="Sedang di luar">{luar.map((item) => <Orang key={item.id} izin={item} />)}</Daftar>}
+      {keluar.length + luar.length === 0 && <Kosong>Tidak ada santri yang keluar</Kosong>}
+    </Layar>
   );
 };
 

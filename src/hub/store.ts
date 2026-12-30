@@ -14,6 +14,8 @@ export type Berhenti = () => void;
 
 export interface HubStore {
   email: string;
+  /** Foto akun Google yang sedang masuk. */
+  foto: string;
   /** Peran yang dimiliki akun ini, beserta santri yang boleh dibuka lewat tiap peran. */
   masuk: () => Promise<{ daftarPeran: Peran[]; santri: Santri[] }>;
   /** Terbaru di atas, dan dipanggil lagi setiap kali datanya berubah. */
@@ -50,7 +52,7 @@ const bacaIzin = (item: QueryDocumentSnapshot<DocumentData>) => {
 };
 
 /** Data asli di Firestore. Hak aksesnya dijaga firestore.rules. */
-export const bukaFirestore = (alamat: string): HubStore => {
+export const bukaFirestore = (alamat: string, foto: string): HubStore => {
   const email = alamat.toLowerCase();
   const santriRef = collection(db, 'santri');
   const rekaman = (jenis: Jenis | 'izin', santriId: string) => collection(db, 'santri', santriId, jenis);
@@ -58,8 +60,19 @@ export const bukaFirestore = (alamat: string): HubStore => {
   const cari = async (peran: Peran, ...syarat: QueryConstraint[]) =>
     (await getDocs(query(santriRef, ...syarat))).docs.map((item) => ({ ...(item.data() as DataSantri), id: item.id, peran }));
 
+  // Santri menyimpan fotonya sendiri, supaya tampil di halaqah dan di hub orang tuanya
+  const simpanFoto = async (sendiri: Santri[]) => {
+    if (!foto.startsWith('https://lh3.googleusercontent.com/')) return;
+    try {
+      await Promise.all(sendiri.filter((item) => item.foto !== foto).map(({ id }) => updateDoc(doc(santriRef, id), { foto })));
+    } catch (error) {
+      console.warn('Foto belum tersimpan:', error);
+    }
+  };
+
   return {
     email,
+    foto,
 
     masuk: async () => {
       const [utama, pegawai] = await Promise.all([isAdmin(email), getDoc(doc(db, 'pegawai', email))]);
@@ -71,6 +84,7 @@ export const bukaFirestore = (alamat: string): HubStore => {
         cari('wali', where('wali', 'array-contains', email)),
         cari('santri', where('akun', '==', email))
       ]);
+      void simpanFoto(sendiri);
       const punya: Record<Peran, boolean> = {
         admin, ustadz: jabatan.includes('ustadz'), security: jabatan.includes('security'), wali: anak.length > 0, santri: sendiri.length > 0
       };

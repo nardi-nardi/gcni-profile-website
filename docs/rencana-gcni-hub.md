@@ -4,6 +4,16 @@ Satu tempat online untuk orang tua, santri, ustadz, dan security GCNI. Tujuannya
 
 Alamat: `/hub`. Satu proyek dengan situs utama dan `/admin`.
 
+## Perubahan tampilan, 30 Desember 2026
+
+Bagian ini menggantikan uraian tampilan di bawah kalau berbeda. Data dan tahap izin tidak berubah.
+
+- Polanya seperti aplikasi HP biasa: menu di bawah, daftar baris yang bisa diketuk, panah kembali, dan satu tombol utama per layar.
+- Form dibuka lewat tombol dan ditanyakan satu per satu (`/hub/izin/baru`, `/hub/santri/baru`). Tombol kembali di HP mundur satu langkah.
+- Tidak ada tokoh kartun. Grafiknya berupa bidang hijau berpola bintang, lingkaran halaqah, cincin 30 juz, dan jalur perjalanan izin.
+- Foto memakai foto akun Google. Santri menyimpan `foto` di datanya sendiri saat masuk, jadi hanya terlihat oleh yang boleh membuka data santri itu. Yang belum pernah masuk tampil sebagai huruf depan namanya.
+- Aturan untuk `foto` sudah ditulis di `firestore.rules` tetapi belum diuji di emulator dan belum dipasang.
+
 ## 1. Batas versi pertama
 
 | Masuk versi pertama | Menyusul |

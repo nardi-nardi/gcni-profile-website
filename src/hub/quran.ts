@@ -59,3 +59,10 @@ export const lanjutan = (terakhir?: Bacaan & { nilai: string }): Bacaan => {
   const mulai = habis ? 1 : sampai + 1;
   return { surat: berikut, dari: mulai, sampai: Math.min(mulai + sampai - dari, surat[berikut - 1].ayat) };
 };
+
+/** Hafalan yang dihitung hanya setoran baru yang tidak perlu diulang. */
+export const juzSantri = ({ juzAwal }: { juzAwal: number[] }, setoran: (Bacaan & { jenis: string; nilai: string })[]) =>
+  hitungJuz(juzAwal, setoran.filter((item) => item.jenis === 'baru' && item.nilai !== 'ulang'));
+
+export const jumlahJuz = (...data: Parameters<typeof juzSantri>) =>
+  juzSantri(...data).reduce((jumlah, item) => jumlah + item, 0).toLocaleString('id-ID', { maximumFractionDigits: 1 });

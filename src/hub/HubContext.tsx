@@ -96,7 +96,7 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
         }
         const email = user?.email;
         if (email) setKeadaan({ tahap: 'memuat' });
-        muat(email ? { store: async () => bukaFirestore(email) } : null);
+        muat(email ? { store: async () => bukaFirestore(email, user.photoURL?.replace(/=s\d+-c$/, '=s192-c') ?? '') } : null);
       }),
     [muat, bukaContoh]
   );

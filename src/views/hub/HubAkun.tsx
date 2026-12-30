@@ -1,47 +1,25 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Button, Empty, Field, LoadError, Loading, Page, PageHeader, inputClass } from '../../components/admin/ui';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Field, LoadError, Loading, inputClass } from '../../components/admin/ui';
 import { useAdminUI } from '../../components/admin/useAdminUI';
 import { useHub } from '../../hub/HubContext';
-import { Ikon, type NamaIkon } from '../../hub/gambar/Ikon';
+import { Baris, Daftar, Foto, Kosong, Layar, TidakAda, Tombol, tombolClass } from '../../hub/bagian';
+import { Ikon } from '../../hub/gambar/Ikon';
 import { useAksi } from '../../hub/hooks';
 import { emailSah, labelPeran, type Pegawai, type PeranPegawai } from '../../hub/types';
 
-const peranPegawai: { peran: PeranPegawai; ikon: NamaIkon }[] = [
-  { peran: 'ustadz', ikon: 'ustadz' },
-  { peran: 'security', ikon: 'gerbang' },
-  { peran: 'admin', ikon: 'akun' }
-];
+const semuaPeran: Record<PeranPegawai, string> = { ustadz: 'Mencatat hafalan dan menjawab izin', security: 'Menjaga gerbang', admin: 'Mengatur semua data' };
 
-const PilihPeran = ({ nilai, disabled, onUbah }: { nilai: PeranPegawai[]; disabled?: boolean; onUbah: (peran: PeranPegawai[]) => void }) => (
-  <div role="group" aria-label="Peran" className="grid grid-cols-3 gap-2">
-    {peranPegawai.map(({ peran, ikon }) => {
-      const dipilih = nilai.includes(peran);
-      return (
-        <button
-          key={peran}
-          type="button"
-          disabled={disabled}
-          aria-pressed={dipilih}
-          onClick={() => onUbah(dipilih ? nilai.filter((item) => item !== peran) : [...nilai, peran])}
-          className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-sm text-[13px] font-semibold disabled:opacity-60 ${dipilih ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600 hover:text-gray-900'}`}
-        >
-          <Ikon nama={ikon} />{labelPeran[peran]}
-        </button>
-      );
-    })}
-  </div>
-);
+/** Penanda pegawai di alamat halaman, supaya emailnya tidak ikut tertulis di sana. */
+const kunciDari = (email: string) => [...email].reduce((hasil, huruf) => (hasil * 31 + huruf.charCodeAt(0)) >>> 0, 7).toString(36);
 
-const Akun = () => {
+const usePegawai = () => {
   const { store } = useHub();
-  const { confirm, notify } = useAdminUI();
-  const { sibuk, jalankan } = useAksi();
   const [pegawai, setPegawai] = useState<Pegawai[] | null>(null);
   const [gagal, setGagal] = useState(false);
-  const [baru, setBaru] = useState<Pegawai | null>(null);
-
   const muat = useCallback(async () => {
     setGagal(false);
     try {
@@ -52,70 +30,89 @@ const Akun = () => {
     }
   }, [store]);
   useEffect(() => { muat(); }, [muat]);
+  return { pegawai, tunggu: gagal ? <LoadError onRetry={muat} /> : <Loading /> };
+};
 
-  const simpan = async (data: Pegawai) => {
-    const berhasil = await jalankan(`${data.nama} tersimpan.`, () => store.simpanPegawai(data));
-    if (berhasil) await muat();
-    return berhasil;
-  };
-
-  const tambah = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!baru) return;
-    const data = { ...baru, nama: baru.nama.trim(), email: baru.email.trim().toLowerCase() };
-    if (!emailSah(data.email)) return notify('Periksa penulisan email.', true);
-    if (pegawai?.some((item) => item.email === data.email)) return notify('Email ini sudah terdaftar.', true);
-    if (await simpan(data)) setBaru(null);
-  };
-
-  const ubahPeran = (item: Pegawai, peran: PeranPegawai[]) => {
-    if (peran.length === 0) return notify('Pilih minimal satu peran, atau hapus akunnya.', true);
-    simpan({ ...item, peran });
-  };
-
-  const hapus = async (item: Pegawai) => {
-    if (!(await confirm({ title: `Hapus ${item.nama}?`, body: 'Akun ini langsung kehilangan akses pegawai.', action: 'Hapus', danger: true }))) return;
-    if (await jalankan(`${item.nama} dihapus.`, () => store.hapusPegawai(item.email))) await muat();
-  };
-
+const DaftarPegawai = () => {
+  const { pegawai, tunggu } = usePegawai();
   return (
-    <Page>
-      <PageHeader title="Akun pegawai">
-        {!baru && <Button variant="primary" onClick={() => setBaru({ nama: '', email: '', peran: ['ustadz'] })} className="gap-2"><Ikon nama="tambah" className="h-5 w-5" />Pegawai</Button>}
-      </PageHeader>
-      {baru && (
-        <form onSubmit={tambah} className="hub-kartu hub-masuk mb-6 space-y-5 p-4 sm:p-6">
-          <div className="grid gap-5 md:grid-cols-2">
-            <Field label="Nama" htmlFor="pegawai-nama"><input id="pegawai-nama" maxLength={100} value={baru.nama} onChange={(e) => setBaru({ ...baru, nama: e.target.value })} className={inputClass} /></Field>
-            <Field label="Email Google" htmlFor="pegawai-email"><input id="pegawai-email" type="email" maxLength={200} value={baru.email} onChange={(e) => setBaru({ ...baru, email: e.target.value })} className={inputClass} /></Field>
-          </div>
-          <PilihPeran nilai={baru.peran} onUbah={(peran) => setBaru({ ...baru, peran })} />
-          <div className="flex justify-center gap-3 *:w-32">
-            <Button onClick={() => setBaru(null)} disabled={sibuk}>Batal</Button>
-            <Button type="submit" variant="primary" disabled={sibuk || !baru.nama.trim() || !baru.email.trim() || baru.peran.length === 0}>Simpan</Button>
-          </div>
-        </form>
-      )}
-      {gagal ? <LoadError onRetry={muat} /> : !pegawai ? <Loading /> : pegawai.length === 0 ? <p className="py-10 text-center text-gray-600">Belum ada pegawai</p> : (
-        <ul className="grid gap-5 md:grid-cols-2">
+    <Layar judul="Pegawai">
+      <Link href="/hub/akun/baru" className={tombolClass()}>Tambah pegawai</Link>
+      {!pegawai ? tunggu : pegawai.length === 0 ? <Kosong>Belum ada pegawai</Kosong> : (
+        <Daftar>
           {pegawai.map((item) => (
-            <li key={item.email} className="hub-kartu min-w-0 space-y-4 p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="wrap-break-word font-bold">{item.nama}</p>
-                  <p className="truncate text-sm text-gray-600" title={item.email}>{item.email}</p>
-                </div>
-                <Button variant="danger" aria-label={`Hapus ${item.nama}`} disabled={sibuk} onClick={() => hapus(item)} className="min-h-11 px-2.5!"><Ikon nama="hapus" className="h-5 w-5" /></Button>
-              </div>
-              <PilihPeran nilai={item.peran} disabled={sibuk} onUbah={(peran) => ubahPeran(item, peran)} />
-            </li>
+            <Baris key={item.email} href={`/hub/akun/${kunciDari(item.email)}`} depan={<Foto nama={item.nama} />} judul={item.nama} ket={item.peran.map((peran) => labelPeran[peran]).join(', ')} />
           ))}
-        </ul>
+        </Daftar>
       )}
-    </Page>
+    </Layar>
   );
 };
 
-const HubAkun = () => (useHub().peran === 'admin' ? <Akun /> : <Page><Empty title="Hanya untuk admin" /></Page>);
+const Form = ({ awal, pegawai }: { awal?: Pegawai; pegawai: Pegawai[] }) => {
+  const { store } = useHub();
+  const { confirm } = useAdminUI();
+  const { sibuk, jalankan } = useAksi();
+  const router = useRouter();
+  const [nama, setNama] = useState(awal?.nama ?? '');
+  const [email, setEmail] = useState(awal?.email ?? '');
+  const [peran, setPeran] = useState<PeranPegawai[]>(awal?.peran ?? ['ustadz']);
+  const [error, setError] = useState('');
+
+  const simpan = async (e: FormEvent) => {
+    e.preventDefault();
+    const data = { nama: nama.trim(), email: email.trim().toLowerCase(), peran };
+    const pesan = !data.nama ? 'Isi nama.'
+      : !emailSah(data.email) ? 'Periksa penulisan email.'
+      : !awal && pegawai.some((item) => item.email === data.email) ? 'Email ini sudah terdaftar.'
+      : peran.length === 0 ? 'Pilih minimal satu tugas.'
+      : '';
+    setError(pesan);
+    if (!pesan && (await jalankan(`${data.nama} tersimpan.`, () => store.simpanPegawai(data)))) router.replace('/hub/akun');
+  };
+
+  const hapus = async () => {
+    if (!awal || !(await confirm({ title: `Hapus ${awal.nama}?`, body: 'Pegawai ini langsung tidak bisa masuk.', action: 'Hapus', danger: true }))) return;
+    if (await jalankan(`${awal.nama} dihapus.`, () => store.hapusPegawai(awal.email))) router.replace('/hub/akun');
+  };
+
+  return (
+    <form onSubmit={simpan} noValidate className="flex min-h-full flex-1 flex-col">
+      <Layar judul={awal ? 'Ubah pegawai' : 'Pegawai baru'} kembali="/hub/akun" bawah={<Tombol type="submit" disabled={sibuk}>{sibuk ? 'Menyimpan…' : 'Simpan'}</Tombol>}>
+        {error && <p role="alert" className="rounded-sm bg-red-100 px-4 py-3 text-red-900">{error}</p>}
+        <Field label="Nama" htmlFor="pegawai-nama"><input id="pegawai-nama" maxLength={100} value={nama} onChange={(e) => setNama(e.target.value)} className={`${inputClass} min-h-13`} /></Field>
+        {awal ? <p className="wrap-break-word text-gray-600">{awal.email}</p> : (
+          <Field label="Email Google" htmlFor="pegawai-email"><input id="pegawai-email" type="email" maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} min-h-13`} /></Field>
+        )}
+        <Daftar judul="Tugas">
+          {(Object.keys(semuaPeran) as PeranPegawai[]).map((item) => {
+            const dipilih = peran.includes(item);
+            return (
+              <li key={item}>
+                <button type="button" aria-pressed={dipilih} onClick={() => setPeran(dipilih ? peran.filter((lain) => lain !== item) : [...peran, item])} className={`flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left ${dipilih ? 'bg-brand-tint' : 'hover:bg-gray-50'}`}>
+                  <span className="flex-1"><span className="block font-semibold">{labelPeran[item]}</span><span className="block text-[15px] text-gray-600">{semuaPeran[item]}</span></span>
+                  <span className={`flex size-6 shrink-0 items-center justify-center rounded-md ${dipilih ? 'bg-brand text-white' : 'border-2 border-gray-300'}`}>{dipilih && <Ikon nama="centang" className="size-4" />}</span>
+                </button>
+              </li>
+            );
+          })}
+        </Daftar>
+        {awal && <Daftar><Baris onClick={hapus} disabled={sibuk} ikon="hapus" judul="Hapus pegawai" bahaya /></Daftar>}
+      </Layar>
+    </form>
+  );
+};
+
+const Buka = ({ kunci }: { kunci?: string }) => {
+  const { pegawai, tunggu } = usePegawai();
+  if (!pegawai) return <Layar judul="Pegawai" kembali="/hub/akun">{tunggu}</Layar>;
+  const awal = kunci ? pegawai.find((item) => kunciDari(item.email) === kunci) : undefined;
+  if (kunci && !awal) return <TidakAda judul="Pegawai tidak ditemukan" />;
+  return <Form awal={awal} pegawai={pegawai} />;
+};
+
+const KhususAdmin = <TidakAda judul="Hanya untuk admin" />;
+export const FormPegawai = ({ kunci }: { kunci?: string }) => (useHub().peran === 'admin' ? <Buka kunci={kunci} /> : KhususAdmin);
+const HubAkun = () => (useHub().peran === 'admin' ? <DaftarPegawai /> : KhususAdmin);
 
 export default HubAkun;

@@ -67,7 +67,7 @@ const Header = () => {
             </span>
           </Link>
 
-          <nav aria-label="Menu utama" className="hidden items-center gap-4 lg:flex xl:gap-8">
+          <nav aria-label="Menu utama" className="hidden items-center gap-7 xl:flex">
             {menuUtama.map(({ label, href }) => (
               <Link
                 key={href}
@@ -79,18 +79,19 @@ const Header = () => {
                 {label}
               </Link>
             ))}
-            <Link href="/pendaftaran" onNavigate={() => pindah('/pendaftaran')} className="rounded-lg bg-yellow-400 px-4 py-2.5 font-semibold whitespace-nowrap xl:px-5 text-gray-900 transition-colors hover:bg-yellow-300">Daftar Santri</Link>
+            <Link href="/hub" className="rounded-lg border border-current px-4 py-2 font-semibold whitespace-nowrap">GCNI Hub</Link>
+            <Link href="/pendaftaran" onNavigate={() => pindah('/pendaftaran')} className="rounded-lg bg-yellow-400 px-5 py-2.5 font-semibold whitespace-nowrap text-gray-900 transition-colors hover:bg-yellow-300">Daftar Santri</Link>
           </nav>
 
-          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="min-h-11 rounded-lg border border-current px-4 font-semibold lg:hidden">
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="min-h-11 rounded-lg border border-current px-4 font-semibold xl:hidden">
             Menu
           </button>
         </div>
       </header>
 
       {/* Menu HP */}
-      <div onClick={close} className={`fixed inset-0 z-9998 bg-black/70 transition-all duration-300 lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`} />
-      <div className={`fixed inset-y-0 right-0 z-9999 w-64 overflow-y-auto bg-white p-4 shadow-2xl transition-all duration-300 lg:hidden ${open ? 'visible translate-x-0' : 'invisible translate-x-full'}`}>
+      <div onClick={close} className={`fixed inset-0 z-9998 bg-black/70 transition-all duration-300 xl:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`} />
+      <div className={`fixed inset-y-0 right-0 z-9999 w-64 overflow-y-auto bg-white p-4 shadow-2xl transition-all duration-300 xl:hidden ${open ? 'visible translate-x-0' : 'invisible translate-x-full'}`}>
         <div className="mb-4 flex items-center justify-between pl-4">
           <p className="text-xl font-bold text-gray-900">Menu</p>
           <button type="button" onClick={close} aria-label="Tutup menu" className="flex size-11 items-center justify-center text-gray-700">
@@ -103,7 +104,8 @@ const Header = () => {
               {label}
             </Link>
           ))}
-          <Link href="/pendaftaran" onClick={close} onNavigate={() => pindah('/pendaftaran')} className="mt-4 block rounded-lg bg-yellow-400 px-4 py-3 text-center font-semibold text-gray-900 hover:bg-yellow-300">Daftar Santri</Link>
+          <Link href="/hub" onClick={close} className="mt-4 block rounded-lg border border-emerald-700 px-4 py-3 text-center font-semibold text-emerald-700 hover:bg-emerald-50">GCNI Hub</Link>
+          <Link href="/pendaftaran" onClick={close} onNavigate={() => pindah('/pendaftaran')} className="mt-3 block rounded-lg bg-yellow-400 px-4 py-3 text-center font-semibold text-gray-900 hover:bg-yellow-300">Daftar Santri</Link>
         </nav>
       </div>
     </>

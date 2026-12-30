@@ -11,7 +11,8 @@ const halaman = [
   { label: 'Galeri', href: '/gallery' },
   { label: 'Tanya Jawab', href: '/faq' },
   { label: 'Kontak', href: '/kontak' },
-  { label: 'Donasi', href: '/donasi' }
+  { label: 'Donasi', href: '/donasi' },
+  { label: 'GCNI Hub', href: '/hub' }
 ];
 
 const mediaSosial = [

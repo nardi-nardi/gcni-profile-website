@@ -14,6 +14,8 @@ export interface DataSantri {
   /** Juz yang sudah dihafal sebelum memakai hub. */
   juzAwal: number[];
   izinOrtu: boolean;
+  /** Foto akun Google santri, disimpan saat santri itu masuk ke hub. */
+  foto?: string;
 }
 
 export interface Santri extends DataSantri {

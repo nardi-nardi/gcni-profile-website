@@ -5,7 +5,7 @@ import {
 
 // Data karangan untuk mencoba hub di komputer sendiri. Tersimpan di browser, tidak pernah ke server.
 // Semua tab memakai data yang sama, jadi izin bisa dicoba dari beberapa peran sekaligus.
-const KUNCI = 'hub-contoh-2';
+const KUNCI = 'hub-contoh-3';
 
 type Isi = { santri: Record<string, DataSantri>; pegawai: Pegawai[]; izin: Izin[] } & { [K in Jenis]: Record<string, Rekaman[K][]> };
 
@@ -30,7 +30,8 @@ const buat = (): Isi => {
     isi.santri[id] = {
       nama: `${nama} Contoh`, putri, kelas: putri ? '10' : '7', halaqah: putri ? 'Halaqah B' : 'Halaqah A',
       ustadz: [akun.ustadz], wali: i === 0 || i === 8 ? [akun.wali] : [], akun: i === 0 ? akun.santri : '',
-      juzAwal: i % 3 === 0 ? [28, 29, 30] : i % 2 ? [30] : [29, 30], izinOrtu: true
+      juzAwal: i % 3 === 0 ? [28, 29, 30] : i % 2 ? [30] : [29, 30], izinOrtu: true,
+      ...(i % 4 === 0 && { foto: `/foto/${['tentang', 'program', 'galeri'][i / 4]}.jpg` })
     };
     const catat = (hari: number, pukul: string) => ({ id: `${id}-${hari}`, tanggal: mundur(hari), oleh: akun.ustadz, dibuat: jam(hari, pukul) });
     isi.setoran[id] = [1, 2, 3, 4, 5].map((hari) => ({
@@ -104,6 +105,7 @@ export const bukaContoh = (peran: Peran): HubStore => {
   const email = akun[peran];
   return {
     email,
+    foto: '/gcni-logo.png',
     masuk: async () => ({
       daftarPeran: Object.keys(labelPeran) as Peran[],
       santri: Object.entries(muat().santri)
