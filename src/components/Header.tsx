@@ -57,7 +57,7 @@ const Header = () => {
     <>
       <header
         data-atas={atas || undefined}
-        className="fixed inset-x-0 top-0 z-50 bg-white text-gray-800 shadow-md transition-colors duration-300 group-has-data-hero/situs:data-atas:bg-transparent group-has-data-hero/situs:data-atas:text-white group-has-data-hero/situs:data-atas:shadow-none"
+        className="fixed inset-x-0 top-0 z-50 bg-white text-gray-800 shadow-md transition-colors duration-300 group-has-data-hero/situs:data-atas:bg-transparent group-has-data-hero/situs:data-atas:text-white group-has-data-hero/situs:data-atas:shadow-none before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-36 before:bg-linear-to-b before:from-[#032e25] before:via-[#032e25]/80 before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 group-has-data-hero/situs:data-atas:before:opacity-100"
       >
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link href="/" onNavigate={() => pindah('/')} className="flex items-center">
@@ -75,7 +75,7 @@ const Header = () => {
                 href={href}
                 onNavigate={() => pindah(href)}
                 aria-current={isActive(href) ? 'page' : undefined}
-                className="border-b-2 border-transparent py-1 font-medium whitespace-nowrap hover:border-current aria-[current=page]:border-yellow-400"
+                className="border-b-2 border-transparent py-1 font-semibold whitespace-nowrap hover:border-current aria-[current=page]:border-yellow-400"
               >
                 {label}
               </Link>
