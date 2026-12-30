@@ -9,17 +9,17 @@ import { errorMessage } from '../utils/errorMessage';
 // Bagian-bagian yang dipakai bersama oleh halaman formulir dan halaman status
 
 export const fieldClass =
-  'block w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 placeholder:text-gray-400 focus:border-teal-600 focus:outline-hidden focus:ring-2 focus:ring-teal-600/30';
+  'block w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 placeholder:text-gray-400 focus:border-emerald-600 focus:outline-hidden focus:ring-2 focus:ring-emerald-600/30';
 
 export const primaryButton =
-  'inline-flex min-h-12 items-center justify-center rounded-lg bg-teal-700 px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-teal-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-700 px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-emerald-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 export const secondaryButton =
-  'inline-flex min-h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-6 py-3 text-center font-semibold text-gray-800 transition-colors hover:bg-gray-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-6 py-3 text-center font-semibold text-gray-800 transition-colors hover:bg-gray-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 export const PageShell = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
   <div className="min-h-screen bg-gray-50">
-    <section data-hero className="bg-linear-to-b from-teal-800 to-teal-600 pb-10 pt-28 text-white">
+    <section data-hero className="bg-linear-to-b from-[#075343] to-[#1b8063] pb-10 pt-28 text-white">
       <div className="mx-auto max-w-3xl px-4">
         <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
         {note && <p className="mt-2 text-lg text-emerald-50">{note}</p>}
@@ -91,7 +91,7 @@ const DocumentRow = ({ item, file, onUpload }: DocumentRowProps) => {
           {item.required === false && <span className="font-normal text-gray-500"> (opsional)</span>}
         </p>
         {file ? (
-          <p className="wrap-break-word text-sm font-semibold text-teal-700">
+          <p className="wrap-break-word text-sm font-semibold text-emerald-700">
             Sudah masuk: {file.name}, {formatSize(file.size)}
           </p>
         ) : (

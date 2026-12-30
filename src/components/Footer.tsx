@@ -23,7 +23,7 @@ const mediaSosial = [
 const tautan = 'inline-block py-1 transition-colors hover:text-white hover:underline';
 
 const Footer = () => (
-  <footer className="bg-[#123b33] py-14 text-teal-50">
+  <footer className="bg-[#123b33] py-14 text-emerald-50">
     <div className="container mx-auto px-4">
       <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_1.2fr_1fr]">
         <div>

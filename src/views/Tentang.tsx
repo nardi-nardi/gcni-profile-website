@@ -21,7 +21,7 @@ interface Item<J> {
 
 const nilai: Item<JenisNilai>[] = [
   { jenis: 'quran', title: "Qur'ani", text: "Al-Qur'an menjadi pedoman utama dalam kehidupan dan pendidikan." },
-  { jenis: 'salim', title: 'Akhlak Mulia', text: 'Karakter dibentuk sesuai ajaran Rasulullah SAW.' },
+  { jenis: 'salam', title: 'Akhlak Mulia', text: 'Karakter dibentuk sesuai ajaran Rasulullah SAW.' },
   { jenis: 'inovatif', title: 'Inovatif', text: 'Cara belajar dikembangkan mengikuti perkembangan zaman.' },
   { jenis: 'mitra', title: 'Kemitraan', text: 'Bekerja sama dengan berbagai pihak untuk kemajuan bersama.' }
 ];
@@ -61,7 +61,7 @@ const Kartu = <J extends string>({ items, kolom, gambar }: { items: Item<J>[]; k
 
 const Tentang = () => (
   <div className="min-h-screen">
-    <Hero title="Tentang GCNI" latar="from-[#075343] via-[#1b8063] to-[#7fcaa8]">
+    <Hero title="Tentang GCNI">
       <NgajiDiBawahPohon />
     </Hero>
 
@@ -124,7 +124,6 @@ const Tentang = () => (
     </section>
 
     <Ajakan
-      latar="bg-[#0b6b50]"
       title="Tumbuh Bersama GCNI"
       links={[{ label: 'Lihat Program', href: '/program' }, { label: 'Bantu dengan Donasi', href: '/donasi' }]}
     />

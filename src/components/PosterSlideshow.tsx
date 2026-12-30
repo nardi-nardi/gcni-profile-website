@@ -6,7 +6,7 @@ import { useData } from '../services/dataStore';
 import type { Poster } from '../types';
 import { Panah, Silang } from './Bagian';
 
-const tombolGeser = 'absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-teal-800 shadow-lg transition-colors hover:bg-teal-50';
+const tombolGeser = 'absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-emerald-800 shadow-lg transition-colors hover:bg-emerald-50';
 
 const PosterSlideshow = ({ posters: initial }: { posters?: Poster[] }) => {
   const { status, data: posters = [] } = useData('posters', initial);
@@ -44,7 +44,7 @@ const PosterSlideshow = ({ posters: initial }: { posters?: Poster[] }) => {
 
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-teal-900 shadow-lg md:aspect-21/9">
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-emerald-900 shadow-lg md:aspect-21/9">
         <AnimatePresence initial={false}>
           <motion.button
             key={poster.id}
@@ -81,7 +81,7 @@ const PosterSlideshow = ({ posters: initial }: { posters?: Poster[] }) => {
         <div className="mt-4 flex justify-center">
           {posters.map((item, i) => (
             <button key={item.id} type="button" onClick={() => setCurrentIndex(i)} aria-label={`Poster ${i + 1}`} aria-current={i === currentIndex} className="p-2">
-              <span className={`block h-3 rounded-full transition-all ${i === currentIndex ? 'w-8 bg-teal-700' : 'w-3 bg-gray-300'}`} />
+              <span className={`block h-3 rounded-full transition-all ${i === currentIndex ? 'w-8 bg-emerald-700' : 'w-3 bg-gray-300'}`} />
             </button>
           ))}
         </div>

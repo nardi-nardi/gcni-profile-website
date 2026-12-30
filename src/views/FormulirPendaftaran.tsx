@@ -242,7 +242,7 @@ const FormulirPendaftaran = () => {
   }
 
   const editButton = (target: number, label: string) => (
-    <button type="button" onClick={() => goTo(target)} aria-label={`Ubah ${label}`} className="min-h-11 rounded-sm px-3 font-semibold text-teal-700 hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-600">
+    <button type="button" onClick={() => goTo(target)} aria-label={`Ubah ${label}`} className="min-h-11 rounded-sm px-3 font-semibold text-emerald-700 hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600">
       Ubah
     </button>
   );
@@ -254,7 +254,7 @@ const FormulirPendaftaran = () => {
           <li
             key={label}
             aria-current={index === step ? 'step' : undefined}
-            className={`border-t-4 pt-2 text-xs sm:text-sm ${index <= step ? 'border-teal-600 text-teal-800' : 'border-gray-300 text-gray-600'} ${index === step ? 'font-bold' : ''}`}
+            className={`border-t-4 pt-2 text-xs sm:text-sm ${index <= step ? 'border-emerald-600 text-emerald-800' : 'border-gray-300 text-gray-600'} ${index === step ? 'font-bold' : ''}`}
           >
             {index + 1}. {label}
           </li>
@@ -309,7 +309,7 @@ const FormulirPendaftaran = () => {
           {step === 2 && (
             <>
               <p className="mb-5 text-gray-600">Foto dari HP boleh, asal tulisannya terbaca. Bisa JPG, PNG, atau PDF, paling besar 5 MB.</p>
-              <div className="mb-5 rounded-lg bg-teal-50 px-4 py-4 text-teal-950">
+              <div className="mb-5 rounded-lg bg-emerald-50 px-4 py-4 text-emerald-950">
                 <p className="font-semibold">Biaya pendaftaran {settings.biaya || 'Rp 100.000'}</p>
                 {settings.rekening
                   ? <p className="mt-1 whitespace-pre-line wrap-break-word">{`Transfer ke:\n${settings.rekening}`}</p>
@@ -345,7 +345,7 @@ const FormulirPendaftaran = () => {
                 <p>{documents.filter((item) => files[item.key]).map((item) => item.label).join(', ')}</p>
               </section>
               <label className="flex cursor-pointer items-start gap-3 rounded-lg bg-gray-50 p-4">
-                <input type="checkbox" required className="mt-1 h-5 w-5 shrink-0 accent-teal-600" />
+                <input type="checkbox" required className="mt-1 h-5 w-5 shrink-0 accent-emerald-600" />
                 <span>
                   Saya orang tua atau wali calon santri. Data di atas benar, dan saya mengizinkan GCNI menyimpan data serta berkas ini untuk keperluan pendaftaran.
                 </span>
@@ -368,7 +368,7 @@ const FormulirPendaftaran = () => {
       </Panel>
 
       <p className="mt-6 text-center text-gray-600">
-        Sudah pernah mendaftar? <Link href="/pendaftaran/status" className="font-semibold text-teal-700 hover:underline">Cek status</Link>
+        Sudah pernah mendaftar? <Link href="/pendaftaran/status" className="font-semibold text-emerald-700 hover:underline">Cek status</Link>
       </p>
     </PageShell>
   );

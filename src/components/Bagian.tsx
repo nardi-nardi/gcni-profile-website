@@ -10,9 +10,8 @@ interface JudulProps {
 }
 
 /** Bagian atas halaman: hanya gambar. Judul tetap ada untuk pembaca layar dan Google. */
-/** `latar` mengganti warna langit bawaan. */
-export const Hero = ({ title, latar = 'from-teal-800 to-teal-600', children }: { title: string; latar?: string; children: ReactNode }) => (
-  <section data-hero className={`overflow-hidden bg-linear-to-b pt-20 ${latar}`}>
+export const Hero = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section data-hero className="overflow-hidden bg-linear-to-b from-[#075343] via-[#1b8063] to-[#7fcaa8] pt-20">
     <h1 className="sr-only">{title}</h1>
     {children}
   </section>
@@ -34,7 +33,7 @@ export const Saringan = ({ label, items, active, onChange }: { label: string; it
         type="button"
         aria-pressed={active === item.value}
         onClick={() => onChange(item.value)}
-        className={`min-h-11 rounded-lg px-4 font-semibold transition-colors ${active === item.value ? 'bg-teal-700 text-white' : 'bg-[#e3f1ea] text-teal-900 hover:bg-[#cfe6db]'}`}
+        className={`min-h-11 rounded-lg px-4 font-semibold transition-colors ${active === item.value ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-900 shadow-sm hover:bg-emerald-50'}`}
       >
         {item.label}
       </button>
@@ -56,16 +55,16 @@ export const Silang = () => (
 
 const tombol ='inline-flex min-h-12 items-center justify-center rounded-xl px-7 py-3 font-semibold transition-colors';
 
-export const tombolUtama = `${tombol} bg-teal-700 text-white hover:bg-teal-800`;
+export const tombolUtama = `${tombol} bg-emerald-700 text-white hover:bg-emerald-800`;
 export const tombolKuning = `${tombol} bg-yellow-400 text-gray-900 hover:bg-yellow-300`;
-export const tombolPutih = `${tombol} bg-white text-teal-800 hover:bg-teal-50`;
+export const tombolPutih = `${tombol} bg-white text-emerald-800 hover:bg-emerald-50`;
 
 /** Ajakan di akhir halaman. Tautan pertama tampil paling menonjol. */
-export const Ajakan = ({ title, text, links, latar = 'bg-teal-700' }: JudulProps & { links: { label: string; href: string }[]; latar?: string }) => (
-  <section className={`py-16 text-center text-white ${latar}`}>
+export const Ajakan = ({ title, text, links }: JudulProps & { links: { label: string; href: string }[] }) => (
+  <section className="bg-[#0b6b50] py-16 text-center text-white">
     <div className="container mx-auto px-4">
       <h2 className="text-3xl font-bold text-balance md:text-4xl">{title}</h2>
-      {text && <p className="mx-auto mt-3 max-w-2xl text-lg text-teal-50">{text}</p>}
+      {text && <p className="mx-auto mt-3 max-w-2xl text-lg text-emerald-50">{text}</p>}
       <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
         {links.map(({ label, href }, i) => {
           const className = i === 0 ? tombolKuning : tombolPutih;

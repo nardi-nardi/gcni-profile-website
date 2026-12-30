@@ -123,7 +123,7 @@ const Kontak = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <Hero title="Hubungi Kami" latar="from-[#075343] via-[#1b8063] to-[#7fcaa8]">
+      <Hero title="Hubungi Kami">
         <GerbangPesantren className="mt-4 -mb-px block h-60 w-full md:h-92 lg:h-auto" />
       </Hero>
 
@@ -449,7 +449,6 @@ const Kontak = () => {
       </motion.section>
 
       <Ajakan
-        latar="bg-[#0b6b50]"
         title="Siap Bergabung dengan GCNI?"
         links={[{ label: 'Chat WhatsApp', href: getWhatsAppLink() }, { label: 'Daftar Santri Baru', href: '/pendaftaran' }]}
       />

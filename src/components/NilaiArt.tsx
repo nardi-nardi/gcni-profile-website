@@ -1,6 +1,6 @@
 // Empat gambar bergerak untuk "Nilai yang Kami Pegang" di halaman Tentang.
 import { Adegan } from './Adegan';
-import { Baju, Bawahan, Kepala, Lengan, Orang, Rehal } from './KartunArt';
+import { Lengan, Orang, Rehal } from './KartunArt';
 import k from './Kartun.module.css';
 import { C } from './PendaftaranArt';
 
@@ -26,22 +26,15 @@ const GAMBAR = {
       <Rehal x={104} y={190} s={1.1} /><Rehal x={216} y={190} s={1.1} />
     </>
   ),
-  salim: (
+  salam: (
     <>
-      <path d="M0 0 H320 V200 H0 Z" fill="#fbeed2" /><circle cx="172" cy="96" r="82" fill="#fdf7e6" />
-      <path d="M0 166 H320 V200 H0 Z" fill="#a9d9bf" />
-      <Tanaman x={42} y={178} s={1.1} />
-      <ellipse cx="116" cy="183" rx="34" ry="5" fill={C.ink} opacity=".12" /><ellipse cx="214" cy="183" rx="34" ry="5" fill={C.ink} opacity=".12" />
-      <Orang x={214} y={183} s={1.42} tokoh="ustadz" atasan="#fff" bawahan={C.forest} hias={C.leaf} hadap={-0.8} miring={-7} kiri={null} />
-      <g transform="translate(112 183) scale(1.26)">
-        <Bawahan warna={BIRU} />
-        <g className={k.tunduk}>
-          <g transform="rotate(36 0 -32)"><Baju warna="#8fcfb2" hias="#fff" /></g>
-          <g transform="translate(33 -67) rotate(34)"><Kepala hadap={0.9} pejam /></g>
-        </g>
-      </g>
-      <g transform="translate(214 183) scale(1.42)"><Lengan d="M-13 -57 C-20 -51 -28 -47 -36 -46" x={-42} y={-46} putar={80} warna="#fff" /></g>
-      <g transform="translate(112 183) scale(1.26)"><Lengan d="M15 -51 C16 -42 24 -38 31 -41" x={36} y={-44} putar={-70} warna="#8fcfb2" /></g>
+      <path d="M0 0 H320 V200 H0 Z" fill="#fbeed2" /><circle cx="160" cy="96" r="86" fill="#fdf7e6" />
+      <path d="M0 166 H320 V200 H0 Z" fill="#a9d9bf" /><Tanaman x={32} y={178} /><Tanaman x={290} y={178} />
+      <ellipse cx="96" cy="183" rx="31" ry="5" fill={C.ink} opacity=".12" /><ellipse cx="226" cy="183" rx="34" ry="5" fill={C.ink} opacity=".12" />
+      <g transform="translate(96 183)"><g className={k.napas}><Orang s={1.22} atasan="#8fcfb2" hias="#fff" bawahan={BIRU} hadap={0.8} tawa kiri={{ d: 'M14 -57 C22 -48 18 -43 8 -45', x: 1, y: -47, putar: 80 }} /></g></g>
+      <g transform="translate(226 183)"><g className={k.napas} style={{ animationDelay: '-1.2s' }}><Orang s={1.4} tokoh="ustadz" atasan="#fff" hias={C.leaf} bawahan={C.forest} hadap={-0.8} tawa jeda={-2} kiri={{ d: 'M14 -57 C22 -48 18 -43 8 -45', x: 1, y: -47, putar: 80 }} /></g></g>
+      <g className={k.ucap} style={{ transformOrigin: '0% 100%' }}><path d="M128 14 H190 a7 7 0 0 1 7 7 V45 a7 7 0 0 1 -7 7 H138 L126 63 L129 52 H128 a7 7 0 0 1 -7 -7 V21 a7 7 0 0 1 7 -7 Z" fill={C.leaf} /><text x="159" y="30" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff"><tspan>Assalamu</tspan><tspan x="159" dy="15">&apos;alaikum</tspan></text></g>
+      <g className={k.ucap} style={{ transformOrigin: '100% 100%', animationDelay: '4s' }}><path d="M126 14 H190 a7 7 0 0 1 7 7 V45 a7 7 0 0 1 -7 7 L194 63 L180 52 H126 a7 7 0 0 1 -7 -7 V21 a7 7 0 0 1 7 -7 Z" fill="#fff" /><text x="158" y="30" textAnchor="middle" fontSize="11" fontWeight="700" fill={C.forest}><tspan>Wa&apos;alaikum</tspan><tspan x="158" dy="15">salam</tspan></text></g>
     </>
   ),
   inovatif: (

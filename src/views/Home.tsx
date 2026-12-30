@@ -39,7 +39,7 @@ const jenjang = [
 
 const Home = ({ news, videos, posters }: Props) => (
   <div className="min-h-screen">
-    <section data-hero className="relative flex min-h-[34rem] items-center justify-center bg-teal-900 bg-[url(/hero.jpg)] bg-cover bg-center text-center text-white md:min-h-screen">
+    <section data-hero className="relative flex min-h-[34rem] items-center justify-center bg-emerald-900 bg-[url(/hero.jpg)] bg-cover bg-center text-center text-white md:min-h-screen">
       <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/40 to-black/40" />
       <div className="relative px-4 pt-20">
         <h1 className="text-4xl font-bold text-balance md:text-6xl">Pondok Pesantren GCNI</h1>
@@ -83,7 +83,7 @@ const Home = ({ news, videos, posters }: Props) => (
             <Link
               key={program.id}
               href={`/program#${program.id}`}
-              className={`group relative block h-64 overflow-hidden rounded-xl bg-teal-800 shadow-lg ${i === 0 ? 'md:col-span-2' : ''}`}
+              className={`group relative block h-64 overflow-hidden rounded-xl bg-emerald-800 shadow-lg ${i === 0 ? 'md:col-span-2' : ''}`}
             >
               <img src={program.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
               <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent p-5 pt-16 text-white">
@@ -114,9 +114,9 @@ const Home = ({ news, videos, posters }: Props) => (
             {jenjang.map((item) => (
               <div key={item.nama} className="p-6 md:p-8">
                 <h3 className="text-2xl font-bold text-gray-900">{item.nama}</h3>
-                <p className="mb-3 font-semibold text-teal-700">{item.motto}</p>
+                <p className="mb-3 font-semibold text-emerald-700">{item.motto}</p>
                 <p className="mb-4 text-gray-600">{item.fokus}</p>
-                <ul className="list-disc space-y-1 pl-5 text-gray-700 marker:text-teal-600">
+                <ul className="list-disc space-y-1 pl-5 text-gray-700 marker:text-emerald-700">
                   {item.isi.map((isi) => <li key={isi}>{isi}</li>)}
                 </ul>
               </div>

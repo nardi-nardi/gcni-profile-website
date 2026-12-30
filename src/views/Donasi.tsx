@@ -154,7 +154,7 @@ const Donasi = () => {
           <GambarBenda jenis="dompet" className="mx-auto mb-4 w-56 rounded-lg" />
           <p className="mb-5 text-center text-gray-700">
             Nomor e-wallet kami berikan lewat{' '}
-            <a href={getWhatsAppLink('Assalamu\'alaikum, saya ingin donasi lewat e-wallet')} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-700 underline">WhatsApp</a>
+            <a href={getWhatsAppLink('Assalamu\'alaikum, saya ingin donasi lewat e-wallet')} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-700 underline">WhatsApp</a>
           </p>
           <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3 md:p-4">
             <p className="text-yellow-800 text-center text-sm md:text-base">
@@ -171,7 +171,7 @@ const Donasi = () => {
             <GambarBenda jenis="qris" className="mx-auto mb-4 w-56 rounded-lg" />
             <p className="mb-5 text-gray-700">
               Kode QRIS kami kirim lewat{' '}
-              <a href={getWhatsAppLink('Assalamu\'alaikum, saya ingin donasi lewat QRIS')} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-700 underline">WhatsApp</a>
+              <a href={getWhatsAppLink('Assalamu\'alaikum, saya ingin donasi lewat QRIS')} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-700 underline">WhatsApp</a>
             </p>
             <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3 md:p-4">
               <p className="text-yellow-800 text-sm md:text-base">
@@ -185,7 +185,7 @@ const Donasi = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#e4f3ea]">
       {/* Hero Section */}
       <Hero title="Donasi">
         <GotongRoyong />
@@ -195,8 +195,8 @@ const Donasi = () => {
       <div ref={isiRef} className="scroll-mt-20" />
       <ol className="sticky top-20 z-40 flex h-16 items-center justify-center gap-3 border-b border-gray-200 bg-white px-2 shadow-md sm:gap-8">
         {langkah.map((nama, i) => (
-          <li key={nama} aria-current={currentStep === i + 1 ? 'step' : undefined} className={`flex items-center gap-1.5 text-xs font-semibold sm:text-base ${currentStep === i + 1 ? 'text-teal-800' : 'text-gray-600'}`}>
-            <span className={`flex size-7 items-center justify-center rounded-full text-sm ${currentStep > i ? 'bg-teal-700 text-white' : 'bg-gray-200 text-gray-700'}`}>{i + 1}</span>
+          <li key={nama} aria-current={currentStep === i + 1 ? 'step' : undefined} className={`flex items-center gap-1.5 text-xs font-semibold sm:text-base ${currentStep === i + 1 ? 'text-emerald-800' : 'text-gray-600'}`}>
+            <span className={`flex size-7 items-center justify-center rounded-full text-sm ${currentStep > i ? 'bg-emerald-700 text-white' : 'bg-gray-200 text-gray-700'}`}>{i + 1}</span>
             {nama}
           </li>
         ))}
@@ -218,8 +218,8 @@ const Donasi = () => {
                       onClick={() => handleAmountClick(item.value)}
                       className={`py-3 md:py-4 px-4 md:px-6 rounded-xl font-semibold text-sm md:text-base transition-all duration-300 ${
                         selectedAmount === item.value
-                          ? 'bg-teal-50 border-2 border-teal-600 text-teal-700'
-                          : 'bg-white border-2 border-gray-200 hover:border-teal-600 text-gray-700'
+                          ? 'bg-emerald-50 border-2 border-emerald-600 text-emerald-700'
+                          : 'bg-white border-2 border-gray-200 hover:border-emerald-600 text-gray-700'
                       }`}
                     >
                       {item.label}
@@ -238,13 +238,13 @@ const Donasi = () => {
                     value={customAmount}
                     onChange={handleCustomAmountChange}
                     placeholder={`Min. ${formatCurrency(donationData.minAmount)}`}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden text-center text-base md:text-lg font-semibold"
+                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden text-center text-base md:text-lg font-semibold"
                   />
                 </div>
 
                 <button
                   onClick={handleNextStep}
-                  className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 md:py-4 px-6 md:px-8 rounded-xl font-semibold text-sm md:text-base transition-all duration-300"
+                  className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3 md:py-4 px-6 md:px-8 rounded-xl font-semibold text-sm md:text-base transition-all duration-300"
                 >
                   Lanjutkan ke Metode Pembayaran
                 </button>
@@ -272,8 +272,8 @@ const Donasi = () => {
                         onClick={() => handlePaymentMethodClick(method.id)}
                         className={`w-full p-4 md:p-6 border-2 rounded-xl transition-all duration-300 text-left ${
                           selectedPayment === method.id
-                            ? 'border-teal-600 bg-teal-50'
-                            : 'border-gray-200 hover:border-teal-600'
+                            ? 'border-emerald-600 bg-emerald-50'
+                            : 'border-gray-200 hover:border-emerald-600'
                         }`}
                       >
                         <div className="flex items-center">
@@ -301,7 +301,7 @@ const Donasi = () => {
                       value={donorInfo.name}
                       onChange={handleDonorInfoChange}
                       required
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden text-sm md:text-base"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden text-sm md:text-base"
                     />
                   </div>
                   <div>
@@ -315,7 +315,7 @@ const Donasi = () => {
                       value={donorInfo.email}
                       onChange={handleDonorInfoChange}
                       required
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden text-sm md:text-base"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden text-sm md:text-base"
                     />
                   </div>
                   <div>
@@ -328,7 +328,7 @@ const Donasi = () => {
                       name="phone"
                       value={donorInfo.phone}
                       onChange={handleDonorInfoChange}
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden text-sm md:text-base"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden text-sm md:text-base"
                     />
                   </div>
                   <div>
@@ -341,7 +341,7 @@ const Donasi = () => {
                       rows={3}
                       value={donorInfo.message}
                       onChange={handleDonorInfoChange}
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-600 focus:outline-hidden text-sm md:text-base resize-none"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-hidden text-sm md:text-base resize-none"
                     ></textarea>
                   </div>
                 </form>
@@ -355,7 +355,7 @@ const Donasi = () => {
                   </button>
                   <button
                     onClick={handleNextStep}
-                    className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 md:py-4 px-6 md:px-8 rounded-xl font-semibold text-sm md:text-base transition-all duration-300"
+                    className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3 md:py-4 px-6 md:px-8 rounded-xl font-semibold text-sm md:text-base transition-all duration-300"
                   >
                     Lanjutkan
                   </button>
@@ -388,7 +388,7 @@ const Donasi = () => {
                   </button>
                   <button
                     onClick={handleNextStep}
-                    className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 md:py-4 px-6 md:px-8 rounded-xl font-semibold text-sm md:text-base transition-all duration-300"
+                    className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3 md:py-4 px-6 md:px-8 rounded-xl font-semibold text-sm md:text-base transition-all duration-300"
                   >
                     Sudah Transfer
                   </button>
@@ -409,7 +409,7 @@ const Donasi = () => {
                   <GambarBenda jenis="syukur" className="mx-auto mb-6 w-72 max-w-full rounded-lg" />
                   <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-3 md:mb-4">Terima Kasih!</h2>
                   <p className="text-base md:text-lg lg:text-xl text-gray-600 mb-6 md:mb-8 px-2">
-                    Donasi Anda sebesar <span className="font-bold text-teal-600">{formatCurrency(selectedAmount)}</span>
+                    Donasi Anda sebesar <span className="font-bold text-emerald-700">{formatCurrency(selectedAmount)}</span>
                     {' '}sangat berarti bagi pendidikan para santri GCNI.
                   </p>
                   
@@ -433,7 +433,7 @@ const Donasi = () => {
                     >
                       Kabari Kami lewat WhatsApp
                     </a>
-                    <Link href="/" className="inline-flex min-h-12 items-center justify-center px-4 font-semibold text-teal-700 underline">Kembali ke Beranda</Link>
+                    <Link href="/" className="inline-flex min-h-12 items-center justify-center px-4 font-semibold text-emerald-700 underline">Kembali ke Beranda</Link>
                   </div>
                 </div>
               </div>

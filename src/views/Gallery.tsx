@@ -24,7 +24,7 @@ const Gallery = ({ videos: initial }: { videos?: Video[] }) => {
         <PanggungSantri />
       </Hero>
 
-      <section className="bg-gray-50 py-12">
+      <section className="bg-linear-to-b from-[#e4f3ea] to-white to-60% py-12">
         <div className="container mx-auto max-w-6xl px-4">
           {ada.length > 1 && (
             <Saringan label="Pilih jenis video" items={[{ value: 'all', label: 'Semua' }, ...ada.map((type) => ({ value: type, label: namaJenis[type] }))]} active={filter} onChange={setFilter} />

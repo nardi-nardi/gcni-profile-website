@@ -181,7 +181,7 @@ const StatusPendaftaran = () => {
       </Panel>
 
       <p className="mt-6 text-center text-gray-600">
-        Belum mendaftar? <Link href="/pendaftaran/formulir" className="font-semibold text-teal-700 hover:underline">Isi formulir</Link>
+        Belum mendaftar? <Link href="/pendaftaran/formulir" className="font-semibold text-emerald-700 hover:underline">Isi formulir</Link>
       </p>
     </PageShell>
   );

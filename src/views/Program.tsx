@@ -1,20 +1,26 @@
 import Link from 'next/link';
 import { Ajakan, Hero, Muncul } from '../components/Bagian';
-import { LimaProgram } from '../components/PemandanganArt';
+import { LimaProgram, TokohProgram } from '../components/PemandanganArt';
 import { programs } from '../data/programData';
 
 const Program = () => (
   <div className="min-h-screen">
-    <Hero title="Program Pondok" latar="from-[#075343] via-[#1b8063] to-[#7fcaa8]">
+    <Hero title="Program Pondok">
       <LimaProgram />
     </Hero>
 
     <section className="bg-linear-to-b from-[#e4f3ea] to-white to-30% py-16">
       <div className="container mx-auto max-w-6xl space-y-14 px-4 md:space-y-20">
-        {programs.map((program) => (
+        {programs.map((program, i) => (
           <article key={program.id} id={program.id} className="scroll-mt-28">
             <Muncul className="grid items-center gap-6 md:grid-cols-2 md:gap-12">
-              <img src={program.image} alt={`Kegiatan ${program.title}`} loading="lazy" className="h-60 w-full rounded-xl bg-[#e3f1ea] object-cover shadow-lg md:h-80" />
+              <div className="relative pb-3">
+                <div className={`relative rounded-md bg-white p-2.5 shadow-lg md:p-3 ${i % 2 ? 'rotate-1' : '-rotate-1'}`}>
+                  <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-6 w-24 -translate-x-1/2 -rotate-2 bg-[#f2b632]/85" />
+                  <img src={program.image} alt={`Kegiatan ${program.title}`} loading="lazy" className="h-56 w-full rounded-sm bg-[#e3f1ea] object-cover md:h-80" />
+                </div>
+                <TokohProgram id={program.id} className="absolute -right-2 -bottom-3 h-32 drop-shadow-md md:-right-6 md:h-48" />
+              </div>
               <div>
                 <h2 className="text-2xl font-bold text-gray-900 md:text-3xl">{program.title}</h2>
                 <p className="mt-1 font-semibold text-emerald-700">{program.subtitle}</p>
@@ -33,7 +39,6 @@ const Program = () => (
     </section>
 
     <Ajakan
-      latar="bg-[#0b6b50]"
       title="Siap Mondok di GCNI?"
       links={[{ label: 'Daftar Santri Baru', href: '/pendaftaran' }, { label: 'Hubungi Kami', href: '/kontak' }]}
     />

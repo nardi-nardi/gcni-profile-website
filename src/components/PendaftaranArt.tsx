@@ -1,5 +1,6 @@
 // Gambar khusus halaman Pendaftaran. Semuanya SVG buatan sendiri dengan palet yang sama.
 import type { ReactNode } from 'react';
+import k from './Kartun.module.css';
 import { Kepala, Santri } from './KartunArt';
 
 export const C = {
@@ -19,62 +20,8 @@ export const C = {
 export const Kelapa = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} fill="none" strokeLinecap="round">
     <path d="M0 0 C3 -30 -2 -55 5 -84" stroke="#5b4a35" strokeWidth="4" />
-    <path d="M5 -84 C-8 -98 -24 -94 -31 -80 M5 -84 C-4 -90 -20 -80 -22 -66 M5 -84 C6 -100 24 -104 37 -92 M5 -84 C18 -92 33 -82 35 -67 M5 -84 C2 -98 -8 -108 -19 -107 M5 -84 C10 -100 18 -109 28 -110" stroke="#0b5a43" strokeWidth="5" />
+    <path className={k.goyang} style={{ transformOrigin: '5px -84px', animationDelay: `${-(Math.abs(x) % 45) / 10}s` }} d="M5 -84 C-8 -98 -24 -94 -31 -80 M5 -84 C-4 -90 -20 -80 -22 -66 M5 -84 C6 -100 24 -104 37 -92 M5 -84 C18 -92 33 -82 35 -67 M5 -84 C2 -98 -8 -108 -19 -107 M5 -84 C10 -100 18 -109 28 -110" stroke="#0b5a43" strokeWidth="5" />
   </g>
-);
-
-export const PemandanganPesantren = ({ className = '' }: { className?: string }) => (
-  <svg viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
-    <circle cx="955" cy="92" r="38" fill={C.gold} />
-    <path d="M150 340 C330 250 470 120 580 52 C602 38 632 38 656 54 C770 132 930 250 1130 340 Z" fill="#0b5f58" />
-    <path d="M619 42 C632 42 646 47 656 54 C770 132 930 250 1130 340 H760 C700 230 668 130 619 42 Z" fill="#094f4c" />
-    <g fill="#fff" fillOpacity=".8">
-      <path d="M452 150 C462 132 492 134 502 146 C516 128 552 132 560 148 C578 136 604 142 610 156 C634 150 650 162 644 170 H440 C430 164 436 150 452 150 Z" />
-      <path d="M330 176 C336 158 362 156 372 168 C384 152 414 156 418 174 C436 170 446 184 440 192 H322 C312 188 316 176 330 176 Z" />
-      <path d="M1080 116 C1086 100 1110 98 1120 110 C1132 98 1156 102 1160 116 C1176 114 1184 126 1178 132 H1072 C1064 128 1068 116 1080 116 Z" />
-    </g>
-    <path d="M0 232 C180 188 330 224 520 214 C760 200 980 226 1160 200 C1280 184 1380 196 1440 206 V340 H0 Z" fill="#0c6b4f" />
-
-    {/* Masjid dan asrama */}
-    <g>
-      <path d="M864 184 H1010 V244 H864 Z" fill={C.sand} />
-      <path d="M850 186 L878 156 H996 L1024 186 Z" fill={C.clay} />
-      <path d="M850 186 H1024" stroke="#8f3826" strokeWidth="4" />
-      {[880, 908, 936, 964, 990].map((x) => <rect key={x} x={x - 6} y="200" width="13" height="18" fill={C.forest} />)}
-      <path d="M738 178 H852 V244 H738 Z" fill={C.paper} />
-      <path d="M730 170 H860 V182 H730 Z" fill={C.gold} />
-      <path d="M758 170 C750 142 772 130 795 110 C818 130 840 142 832 170 Z" fill={C.leaf} />
-      <path d="M795 110 V92" stroke={C.gold} strokeWidth="3" />
-      <path d="M799 82 A7 7 0 1 0 801 93 A6 6 0 0 1 799 82 Z" fill={C.gold} />
-      {[762, 795, 828].map((x) => <path key={x} d={`M${x - 11} 244 V212 C${x - 11} 202 ${x - 4} 198 ${x} 192 C${x + 4} 198 ${x + 11} 202 ${x + 11} 212 V244 Z`} fill={C.forest} />)}
-      <path d="M700 244 V118 H720 V244 Z" fill={C.paper} />
-      <path d="M694 118 H726 V126 H694 Z M697 160 H723 V166 H697 Z" fill={C.gold} />
-      <path d="M699 118 C697 104 704 98 710 88 C716 98 723 104 721 118 Z" fill={C.leaf} />
-      <path d="M707 146 V136 C707 132 713 132 713 136 V146 Z" fill={C.forest} />
-    </g>
-
-    {/* Sawah terasering */}
-    <path d="M0 262 C220 214 420 252 640 242 C900 232 1160 256 1440 232 V340 H0 Z" fill="#178a5e" />
-    <path d="M0 284 C260 238 460 276 700 262 C960 250 1200 280 1440 256 V340 H0 Z" fill="#2ba06c" />
-    <path d="M900 274 C1080 262 1240 286 1440 268 V286 C1240 302 1080 280 900 290 Z" fill={C.gold} />
-    <path d="M0 306 C240 266 440 298 720 284 C980 272 1220 306 1440 288 V340 H0 Z" fill="#1c8157" />
-    <path d="M0 326 C300 292 520 318 760 306 C1010 294 1240 324 1440 312 V340 H0 Z" fill={C.forest} />
-    <g stroke="#0c6b4f" strokeWidth="2" strokeLinecap="round" opacity=".7">
-      {Array.from({ length: 30 }, (_, i) => {
-        const x = 40 + i * 47;
-        const y = 304 - (i % 3) * 4;
-        return <path key={i} d={`M${x} ${y} l-3 -8 M${x} ${y} v-10 M${x} ${y} l3 -8`} />;
-      })}
-    </g>
-    <Kelapa x={196} y={276} />
-    <Kelapa x={246} y={284} s={0.78} />
-    <Kelapa x={1050} y={252} s={0.85} />
-    <Kelapa x={1296} y={270} s={1.05} />
-    <Santri x={560} y={300} sarung={C.clay} />
-    <Santri x={592} y={302} s={0.92} sarung="#3b6ea5" />
-    <Santri x={646} y={299} s={0.96} putri sarung={C.forest} />
-    <Santri x={674} y={298} s={0.88} putri sarung={C.clay} />
-  </svg>
 );
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];

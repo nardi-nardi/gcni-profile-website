@@ -99,7 +99,7 @@ const Header = () => {
         </div>
         <nav aria-label="Menu HP">
           {menu.map(({ label, href }) => (
-            <Link key={href} href={href} onClick={close} onNavigate={() => pindah(href)} aria-current={isActive(href) ? 'page' : undefined} className={`mb-1 block rounded-lg px-4 py-3 font-medium ${isActive(href) ? 'bg-teal-50 text-teal-700' : 'text-gray-800 hover:bg-teal-50'}`}>
+            <Link key={href} href={href} onClick={close} onNavigate={() => pindah(href)} aria-current={isActive(href) ? 'page' : undefined} className={`mb-1 block rounded-lg px-4 py-3 font-medium ${isActive(href) ? 'bg-emerald-50 text-emerald-700' : 'text-gray-800 hover:bg-emerald-50'}`}>
               {label}
             </Link>
           ))}

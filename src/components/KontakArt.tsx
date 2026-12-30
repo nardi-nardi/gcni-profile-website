@@ -1,4 +1,6 @@
 // Gambar khusus halaman Kontak, satu gaya dengan PendaftaranArt.
+import { Adegan } from './Adegan';
+import k from './Kartun.module.css';
 import { Santri } from './KartunArt';
 import { C, Kelapa } from './PendaftaranArt';
 
@@ -39,11 +41,11 @@ const Ojek = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
 );
 
 export const GerbangPesantren = ({ className = '' }: { className?: string }) => (
-  <svg viewBox="0 0 1440 392" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
-    <circle cx="520" cy="96" r="36" fill={C.gold} />
+  <Adegan viewBox="0 0 1440 392" preserveAspectRatio="xMidYMax slice" className={className}>
+    <circle className={k.sinar} cx="520" cy="96" r="50" fill={C.gold} opacity=".16" /><circle cx="520" cy="96" r="36" fill={C.gold} />
     <path d="M560 300 C720 220 850 110 930 58 C950 45 978 45 1000 60 C1100 134 1240 226 1420 300 Z" fill="#3a9a7b" />
     <path d="M966 48 C978 48 990 53 1000 60 C1100 134 1240 226 1420 300 H1090 C1040 216 1010 130 966 48 Z" fill="#2f8b6e" />
-    <g fill="#fff" fillOpacity=".8">
+    <g className={k.awan} fill="#fff" fillOpacity=".8">
       <path d="M842 140 C850 122 878 124 888 136 C902 120 934 124 942 140 C960 128 984 134 990 148 C1012 144 1024 156 1018 164 H830 C820 158 826 142 842 140 Z" />
       <path d="M262 132 C268 114 294 112 304 124 C316 108 346 112 350 130 C368 126 378 140 372 148 H254 C244 144 248 132 262 132 Z" />
     </g>
@@ -85,12 +87,12 @@ export const GerbangPesantren = ({ className = '' }: { className?: string }) => 
     <Kelapa x={282} y={288} s={0.78} />
     <Kelapa x={1090} y={280} s={0.9} />
     <Kelapa x={1300} y={284} s={1.05} />
-    <Santri x={722} y={284} s={0.72} sarung={C.leaf} />
-    <Santri x={696} y={288} sarung="#3b6ea5" />
-    <Santri x={746} y={288} s={0.95} putri sarung={C.clay} />
-    <Angkot x={488} y={320} s={1.05} />
-    <Ojek x={862} y={322} s={0.95} />
-  </svg>
+    <Santri x={722} y={286} s={0.95} sarung={C.leaf} />
+    <Santri x={692} y={290} s={1.3} sarung="#3b6ea5" />
+    <Santri x={750} y={290} s={1.25} putri sarung={C.clay} />
+    <g className={k.lewat} style={{ transform: 'translateX(488px)', animationDelay: '-9s' }}><g className={k.getar}><Angkot x={0} y={320} s={1.05} /></g></g>
+    <g className={k.lewat} style={{ transform: 'translateX(862px)', animationDelay: '-15s' }}><g className={k.getar}><Ojek x={0} y={322} s={0.95} /></g></g>
+  </Adegan>
 );
 
 const Velg = ({ x, y, r }: { x: number; y: number; r: number }) => (
