@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { logout, subscribeToAuthChanges } from '../services/authService';
 import { bukaFirestore, type HubStore } from './store';
-import type { Izin, Peran, Santri } from './types';
+import type { Izin, Peran, Santri, Tagihan } from './types';
 
 const KUNCI_CONTOH = 'hub-peran';
 const KUNCI_PERAN = 'hub-peran-aktif';
@@ -18,6 +18,9 @@ interface Pintu {
   /** null selama belum termuat. */
   izin: Izin[] | null;
   izinGagal: boolean;
+  /** Hanya untuk orang tua dan admin. Admin menerima yang belum lunas saja. null selama belum termuat. */
+  tagihan: Tagihan[] | null;
+  tagihanGagal: boolean;
   muatUlang: () => Promise<void>;
   gantiPeran: (peran: Peran) => void;
   keluar: () => Promise<boolean>;
@@ -34,9 +37,9 @@ export const usePintu = () => {
 
 /** Hanya untuk halaman di dalam hub, yang baru tampil setelah masuk. */
 export const useHub = () => {
-  const { keadaan, izin, izinGagal, muatUlang } = usePintu();
+  const { keadaan, izin, izinGagal, tagihan, tagihanGagal, muatUlang } = usePintu();
   if (keadaan.tahap !== 'siap' || !keadaan.peran) throw new Error('useHub must be used after login');
-  return { store: keadaan.store, peran: keadaan.peran, santri: keadaan.santri, izin, izinGagal, muatUlang };
+  return { store: keadaan.store, peran: keadaan.peran, santri: keadaan.santri, izin, izinGagal, tagihan, tagihanGagal, muatUlang };
 };
 
 interface Cara {
@@ -49,6 +52,8 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
   const [keadaan, setKeadaan] = useState<Keadaan>({ tahap: 'memuat' });
   const [izin, setIzin] = useState<Izin[] | null>(null);
   const [izinGagal, setIzinGagal] = useState(false);
+  const [tagihan, setTagihan] = useState<Tagihan[] | null>(null);
+  const [tagihanGagal, setTagihanGagal] = useState(false);
   const cara = useRef<Cara | null>(null);
   const semuaSantri = useRef<Santri[]>([]);
   // Hasil dari akun sebelumnya tidak boleh menimpa akun yang baru masuk
@@ -112,11 +117,23 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [keadaan]);
 
+  useEffect(() => {
+    setTagihan(null);
+    setTagihanGagal(false);
+    if (keadaan.tahap !== 'siap' || (keadaan.peran !== 'wali' && keadaan.peran !== 'admin')) return undefined;
+    return keadaan.store.pantauTagihan(keadaan.peran === 'admin' ? null : keadaan.santri, setTagihan, (error) => {
+      console.error('Tagihan gagal dimuat:', error);
+      setTagihanGagal(true);
+    });
+  }, [keadaan]);
+
   const value = useMemo(
     () => ({
       keadaan,
       izin,
       izinGagal,
+      tagihan,
+      tagihanGagal,
       bukaContoh,
       muatUlang: () => muat(cara.current),
       gantiPeran: (peran: Peran) => {
@@ -136,7 +153,7 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
         return (await logout()).success;
       }
     }),
-    [keadaan, izin, izinGagal, bukaContoh, muat]
+    [keadaan, izin, izinGagal, tagihan, tagihanGagal, bukaContoh, muat]
   );
 
   return <HubContext.Provider value={value}>{children}</HubContext.Provider>;

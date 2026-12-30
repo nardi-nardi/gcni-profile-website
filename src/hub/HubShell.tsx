@@ -11,7 +11,7 @@ import { BISA_CONTOH, HubProvider, usePintu } from './HubContext';
 import { Tombol, catatPindah, tombolClass } from './bagian';
 import { Panel, Pola } from './gambar/Grafik';
 import { Ikon, type NamaIkon } from './gambar/Ikon';
-import { izinMenunggu, izinTerlambat, labelPeran, type Izin, type Peran } from './types';
+import { izinMenunggu, izinTerlambat, labelPeran, perluDibayar, type Izin, type Peran, type Tagihan } from './types';
 
 interface Menu {
   href: string;
@@ -20,18 +20,22 @@ interface Menu {
 }
 
 const izinMenu: Menu = { href: '/hub/izin', label: 'Izin', ikon: 'surat' };
+const bayar: Menu = { href: '/hub/bayar', label: 'Bayar', ikon: 'bayar' };
 const saya: Menu = { href: '/hub/saya', label: 'Akun', ikon: 'santri' };
 const beranda: Menu = { href: '/hub', label: 'Beranda', ikon: 'beranda' };
 const menuPeran: Record<Peran, Menu[]> = {
-  wali: [beranda, izinMenu, saya],
+  wali: [beranda, bayar, izinMenu, saya],
   santri: [beranda, izinMenu, saya],
-  ustadz: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, izinMenu, saya],
+  ustadz: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, { href: '/hub/nilai', label: 'Nilai', ikon: 'nilai' }, izinMenu, saya],
   security: [{ href: '/hub', label: 'Gerbang', ikon: 'gerbang' }, saya],
-  admin: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, izinMenu, { href: '/hub/akun', label: 'Pegawai', ikon: 'ustadz' }, saya]
+  admin: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, bayar, izinMenu, { href: '/hub/akun', label: 'Pegawai', ikon: 'ustadz' }, saya]
 };
 
 const jumlahMenunggu = (izin: Izin[] | null, peran: Peran) =>
   (izin ?? []).filter((item) => izinMenunggu(item, peran) || (peran === 'security' && izinTerlambat(item))).length;
+
+const jumlahTagihan = (tagihan: Tagihan[] | null, peran: Peran) =>
+  (tagihan ?? []).filter((item) => (peran === 'admin' ? item.status === 'periksa' : perluDibayar(item))).length;
 
 const Tengah = ({ gambar, children }: { gambar?: ReactNode; children: ReactNode }) => (
   <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-6 px-6 py-10 text-center">
@@ -68,7 +72,7 @@ const Masuk = () => {
       <Tengah gambar={<><div className="lg:hidden"><Lengkung /></div><img src="/gcni-logo.png" alt="" className="hidden size-24 rounded-full lg:block" /></>}>
         <div>
           <h1 className="text-judul">GCNI Hub</h1>
-          <p className="mt-2 text-subjudul font-normal! text-gray-600">Kabar santri dan izin pulang</p>
+          <p className="mt-2 text-subjudul font-normal! text-gray-600">Kabar, nilai, dan pembayaran santri</p>
         </div>
         {error && <p role="alert" className="w-full rounded-sm bg-red-50 px-4 py-3 text-red-800">{error}</p>}
         <Tombol onClick={masuk} disabled={menunggu}>{menunggu ? 'Menunggu Google…' : 'Masuk dengan Google'}</Tombol>
@@ -105,7 +109,7 @@ const BelumTerdaftar = ({ email }: { email: string }) => {
 };
 
 const Kerangka = ({ children }: { children: ReactNode }) => {
-  const { keadaan, izin, muatUlang } = usePintu();
+  const { keadaan, izin, tagihan, muatUlang } = usePintu();
   const pathname = usePathname();
   useEffect(catatPindah, [pathname]);
 
@@ -115,7 +119,8 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
   if (!peran) return <BelumTerdaftar email={store.email} />;
 
   const menu = menuPeran[peran];
-  const menunggu = jumlahMenunggu(izin, peran);
+  const angka = (item: Menu) =>
+    item === bayar ? jumlahTagihan(tagihan, peran) : item === izinMenu || (peran === 'security' && item !== saya) ? jumlahMenunggu(izin, peran) : 0;
   const diMenu = menu.some(({ href }) => href === pathname);
   const aktif = (href: string) => (href === '/hub' ? pathname === href || pathname.startsWith('/hub/santri') : pathname.startsWith(href));
 
@@ -124,7 +129,7 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
       {/* Di HP menu hanya ada di halaman utama. Halaman lain memakai panah kembali. */}
       <nav
         aria-label="Menu hub"
-        className={`${diMenu ? 'flex' : 'hidden lg:flex'} fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:sticky lg:isolate lg:top-0 lg:h-dvh lg:w-52 lg:shrink-0 xl:w-64 lg:flex-col lg:gap-2 lg:border-t-0 lg:bg-emerald-950 lg:p-4 lg:text-white`}
+        className={`${diMenu ? 'flex' : 'hidden lg:flex'} print:hidden! fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:sticky lg:isolate lg:top-0 lg:h-dvh lg:w-52 lg:shrink-0 xl:w-64 lg:flex-col lg:gap-2 lg:border-t-0 lg:bg-emerald-950 lg:p-4 lg:text-white`}
       >
         <Pola className="hidden lg:block" />
         <p className="mb-6 hidden min-h-12 items-center gap-3 px-2 text-subjudul lg:flex"><img src="/gcni-logo.png" alt="" className="size-10 rounded-full" />GCNI Hub</p>
@@ -137,9 +142,9 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
           >
             <span className={`hub-tab flex h-8 w-14 items-center justify-center rounded-full lg:size-6 lg:bg-transparent ${aktif(item.href) ? 'bg-sukses-lembut' : ''}`}><Ikon nama={item.ikon} /></span>
             {item.label}
-            {menunggu > 0 && (item === izinMenu || (peran === 'security' && item !== saya)) && (
+            {angka(item) > 0 && (
               <span className="absolute left-1/2 top-1.5 ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1 text-xs text-white lg:static lg:ml-auto lg:h-6 lg:min-w-6">
-                {menunggu}<span className="sr-only"> menunggu</span>
+                {angka(item)}<span className="sr-only"> menunggu</span>
               </span>
             )}
           </Link>

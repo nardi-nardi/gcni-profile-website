@@ -1,13 +1,14 @@
-import { urutNama, type HubStore } from './store';
+import { idTagihan, urutNama, type HubStore } from './store';
 import {
-  geserHari, hariIni, jejakTahap, labelPeran, type DataSantri, type Izin, type Jenis, type Pegawai, type Peran, type Rekaman, type Santri
+  geserHari, hariIni, idTetap, jejakTahap, labelPeran, periodeDari, periodeSebelum, type DataSantri, type Izin, type Jenis, type Pegawai, type Peran,
+  type Rekaman, type Rekening, type Santri, type Tagihan
 } from './types';
 
 // Data karangan untuk mencoba hub di komputer sendiri. Tersimpan di browser, tidak pernah ke server.
 // Semua tab memakai data yang sama, jadi izin bisa dicoba dari beberapa peran sekaligus.
-const KUNCI = 'hub-contoh-3';
+const KUNCI = 'hub-contoh-4';
 
-type Isi = { santri: Record<string, DataSantri>; pegawai: Pegawai[]; izin: Izin[] } & { [K in Jenis]: Record<string, Rekaman[K][]> };
+type Isi = { santri: Record<string, DataSantri>; pegawai: Pegawai[]; izin: Izin[]; tagihan: Tagihan[]; rekening: Rekening | null } & { [K in Jenis]: Record<string, Rekaman[K][]> };
 
 const akun: Record<Peran, string> = {
   admin: 'admin@contoh.id', ustadz: 'ustadz@contoh.id', security: 'security@contoh.id', wali: 'wali@contoh.id', santri: 'santri@contoh.id'
@@ -18,7 +19,8 @@ const jam = (hari: number, pukul: string) => Date.parse(`${mundur(hari)}T${pukul
 
 const buat = (): Isi => {
   const isi: Isi = {
-    santri: {}, setoran: {}, absensi: {}, catatan: {}, izin: [],
+    santri: {}, setoran: {}, absensi: {}, catatan: {}, nilai: {}, rapor: {}, izin: [], tagihan: [],
+    rekening: { bank: 'Bank Contoh', nomor: '0000000000', atasNama: 'GCNI Contoh' },
     pegawai: [
       { email: akun.ustadz, nama: 'Ustadz Contoh', peran: ['ustadz'] },
       { email: akun.security, nama: 'Security Contoh', peran: ['security'] }
@@ -47,6 +49,25 @@ const buat = (): Isi => {
       ...catat(hari, '05:05'), id: mundur(hari), status: hari === 3 && i === 0 ? 'sakit' : 'hadir'
     }));
     isi.catatan[id] = [];
+    isi.nilai[id] = ['Matematika', 'Bahasa Arab', 'Bahasa Inggris', 'Fiqih', 'IPA'].flatMap((mapel, m) =>
+      (['tugas', 'ulangan'] as const).map((jenis, j) => ({
+        ...catat(6 + m * 2 + j, '10:00'), id: `${id}-${mapel}-${jenis}`, mapel, jenis, angka: 74 + ((i * 7 + m * 5 + j * 3) % 24)
+      }))
+    );
+    const lalu = periodeSebelum(periodeDari(hariIni()));
+    isi.rapor[id] = [{
+      ...catat(180, '09:00'), id: lalu, periode: lalu, kelas: putri ? '10' : '7', juz: '2', adab: 'baik', pesan: 'Pertahankan semangat belajarnya.',
+      mapel: [{ nama: 'Bahasa Arab', angka: 84 }, { nama: 'Fiqih', angka: 88 }, { nama: 'Matematika', angka: 79 }],
+      hadir: { hadir: 118, izin: 3, sakit: 2, alpa: 0 }
+    }];
+    const tagih = (judul: string, jumlah: number, tempo: number, data: Partial<Tagihan> = {}): Tagihan => ({
+      id: idTagihan(judul), santriId: id, judul, jumlah, tempo: mundur(tempo), status: 'belum', oleh: akun.admin, dibuat: jam(30, '09:00'), ...data
+    });
+    const lunas = { oleh: akun.admin, waktu: jam(28, '13:00') };
+    isi.tagihan.push(
+      tagih('Contoh bulan lalu', 100000, 25, { status: 'lunas', lunas }),
+      tagih('Contoh bulan ini', 100000, i === 3 ? 4 : -10, i === 1 || i === 8 ? { status: 'periksa', bayar: { pengirim: 'Ibu Contoh', oleh: akun.wali, waktu: jam(1, '10:00') } } : i > 4 ? { status: 'lunas', lunas } : {})
+    );
   });
   isi.catatan['contoh-1'] = [
     { id: 'a', tanggal: mundur(2), jenis: 'prestasi', isi: 'Juara 2 lomba pidato kecamatan.', dibagikan: true, oleh: akun.ustadz, dibuat: jam(2, '16:20') },
@@ -101,6 +122,12 @@ const ubah = async (aksi: (isi: Isi) => void) => {
   kabari();
 };
 
+const cariTagihan = (isi: Isi, { id, santriId }: Tagihan) => {
+  const ada = isi.tagihan.find((item) => item.id === id && item.santriId === santriId);
+  if (!ada) throw new Error('Tagihan tidak ada');
+  return ada;
+};
+
 export const bukaContoh = (peran: Peran): HubStore => {
   const email = akun[peran];
   return {
@@ -133,9 +160,13 @@ export const bukaContoh = (peran: Peran): HubStore => {
     tambah: (jenis, santriId, data) =>
       ubah((isi) => {
         const daftar = isi[jenis] as Record<string, { id: string }[]>;
-        const id = jenis === 'absensi' ? data.tanggal : crypto.randomUUID();
+        const id = idTetap(data) ?? crypto.randomUUID();
         const baru = { ...data, id, oleh: email, dibuat: Date.now() };
         daftar[santriId] = [baru, ...(daftar[santriId] ?? []).filter((item) => item.id !== id)];
+      }),
+    tambahNilai: (kunci, semua) =>
+      ubah((isi) => {
+        semua.forEach(({ santriId, data }) => { (isi.nilai[santriId] ??= []).unshift({ ...data, id: kunci, oleh: email, dibuat: Date.now() }); });
       }),
     hapus: (jenis, santriId, id) =>
       ubah((isi) => {
@@ -152,11 +183,29 @@ export const bukaContoh = (peran: Peran): HubStore => {
           item.id === izin.id ? { ...item, tahap, alasanTolak, jejak: { ...item.jejak, [jejakTahap[tahap]]: { oleh: email, waktu: Date.now() } } } : item
         );
       }),
+    pantauTagihan: (santri, ok) =>
+      dengar(() => {
+        const milik = santri && new Set(santri.map((item) => item.id));
+        ok(muat().tagihan.filter((item) => (milik ? milik.has(item.santriId) : item.status !== 'lunas')).sort((a, b) => a.tempo.localeCompare(b.tempo)));
+      }),
+    buatTagihan: async (santriId, data) => {
+      const id = idTagihan(data.judul);
+      const baru = santriId.filter((milik) => !muat().tagihan.some((item) => item.id === id && item.santriId === milik));
+      await ubah((isi) => { isi.tagihan.push(...baru.map((milik): Tagihan => ({ ...data, id, santriId: milik, status: 'belum', oleh: email, dibuat: Date.now() }))); });
+      return baru.length;
+    },
+    laporBayar: (tagihan, pengirim) => ubah((isi) => { Object.assign(cariTagihan(isi, tagihan), { status: 'periksa', bayar: { pengirim, oleh: email, waktu: Date.now() } }); }),
+    putuskanTagihan: (tagihan, status) =>
+      ubah((isi) => { Object.assign(cariTagihan(isi, tagihan), { status, ...(status === 'lunas' && { lunas: { oleh: email, waktu: Date.now() } }) }); }),
+    hapusTagihan: (tagihan) => ubah((isi) => { isi.tagihan.splice(isi.tagihan.indexOf(cariTagihan(isi, tagihan)), 1); }),
+    ambilRekening: async () => muat().rekening,
+    simpanRekening: (data) => ubah((isi) => { isi.rekening = data; }),
     simpanSantri: (id, data) => ubah((isi) => { isi.santri[id ?? crypto.randomUUID()] = data; }),
     hapusSantri: (id) =>
       ubah((isi) => {
         delete isi.santri[id];
         isi.izin = isi.izin.filter((item) => item.santriId !== id);
+        isi.tagihan = isi.tagihan.filter((item) => item.santriId !== id);
       }),
     ambilPegawai: async () => muat().pegawai.sort(urutNama),
     simpanPegawai: (data) => ubah((isi) => { isi.pegawai = [...isi.pegawai.filter((item) => item.email !== data.email), data]; }),

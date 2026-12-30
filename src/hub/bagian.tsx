@@ -7,7 +7,7 @@ import { Empty, inputClass } from '../components/admin/ui';
 import { useHub } from './HubContext';
 import { Panel } from './gambar/Grafik';
 import { Ikon, type NamaIkon } from './gambar/Ikon';
-import { izinTerlambat, labelNilai, type Izin, type Setoran } from './types';
+import { izinTerlambat, labelNilai, lewatTempo, type Izin, type Setoran, type Tagihan } from './types';
 
 const fokus = 'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2';
 
@@ -45,7 +45,7 @@ interface LayarProps {
   children: ReactNode;
 }
 
-const bilah = 'sticky z-20 border-t border-gray-200 bg-white/95 backdrop-blur-sm';
+const bilah = 'print:hidden sticky z-20 border-t border-gray-200 bg-white/95 backdrop-blur-sm';
 const dasar = 'bottom-0 pb-[env(safe-area-inset-bottom)]';
 
 export const Layar = ({ judul, kembali, onKembali, utama, bawah, children }: LayarProps) => {
@@ -54,7 +54,7 @@ export const Layar = ({ judul, kembali, onKembali, utama, bawah, children }: Lay
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
+      <header className="print:hidden sticky top-0 z-30 border-b border-gray-200 bg-white">
         <div className={`mx-auto flex min-h-16 max-w-6xl items-center gap-2 pr-4 lg:min-h-20 lg:px-10 ${kembali ? 'pl-1' : 'pl-4'}`}>
           {kembali ? (
             <button type="button" onClick={mundur} aria-label="Kembali" className={`flex size-12 shrink-0 items-center justify-center rounded-full text-gray-800 hover:bg-gray-100 active:bg-gray-100 lg:-ml-3 ${fokus}`}>
@@ -67,7 +67,7 @@ export const Layar = ({ judul, kembali, onKembali, utama, bawah, children }: Lay
           {utama && <div className="hidden shrink-0 gap-3 *:w-auto! *:px-6! lg:flex">{utama}</div>}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 lg:space-y-8 lg:px-10 lg:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 lg:space-y-8 lg:px-10 lg:py-8 print:p-0">{children}</main>
       {utama && <div className={`${bilah} lg:hidden ${kembali ? dasar : 'bottom-[calc(4rem+env(safe-area-inset-bottom))]'}`}><div className="flex gap-2 px-4 py-3">{utama}</div></div>}
       {bawah && <div className={`${bilah} ${dasar}`}><div className="mx-auto flex max-w-6xl gap-2 px-4 py-3 lg:justify-end lg:px-10 lg:py-4 lg:*:w-56!">{bawah}</div></div>}
     </div>
@@ -164,6 +164,16 @@ export const Bulat = ({ ikon, nada }: { ikon: NamaIkon; nada: Nada }) => (
 export const nadaNilai = { lancar: 'hijau', cukup: 'kuning', ulang: 'merah' } as const;
 export const nadaAbsen = { hadir: 'hijau', izin: 'biru', sakit: 'kuning', alpa: 'merah' } as const;
 export const TandaNilai = ({ nilai }: { nilai: Setoran['nilai'] }) => <Tanda nada={nadaNilai[nilai]}>{labelNilai[nilai]}</Tanda>;
+
+export const TandaTagihan = ({ tagihan }: { tagihan: Tagihan }) => {
+  const [nada, teks]: [Nada, string] =
+    tagihan.status === 'lunas' ? ['hijau', 'Lunas']
+    : tagihan.status === 'periksa' ? ['biru', 'Dicek']
+    : tagihan.status === 'gagal' ? ['merah', 'Belum masuk']
+    : lewatTempo(tagihan) ? ['merah', 'Terlambat']
+    : ['kuning', 'Belum bayar'];
+  return <Tanda nada={nada}>{teks}</Tanda>;
+};
 
 export const TandaIzin = ({ izin }: { izin: Izin }) => {
   const [nada, teks]: [Nada, string] =

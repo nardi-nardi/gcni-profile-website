@@ -10,7 +10,10 @@ import { Ikon } from '../../hub/gambar/Ikon';
 import { useIngat, useRekaman } from '../../hub/hooks';
 import { keadaanAnak, susunKabar, type Kabar, type Keadaan } from '../../hub/kabar';
 import { jumlahJuz, juzSantri } from '../../hub/quran';
-import { geserHari, hariIni, izinAktif, labelAbsensi, labelJenisIzin, namaPendek, tulisHari, tulisJam, tulisKelas, tulisTanggal, type Santri } from '../../hub/types';
+import {
+  geserHari, hariIni, izinAktif, labelAbsensi, labelJenisIzin, lewatTempo, namaPendek, periodeDari, perluDibayar,
+  rataMapel, rataSemua, tulisHari, tulisJam, tulisKelas, tulisRupiah, tulisTanggal, type Santri
+} from '../../hub/types';
 
 const SEKALI_TAMPIL = 15;
 const nadaKeadaan: Record<Keadaan, Nada> = { hadir: 'hijau', keluar: 'biru', izin: 'biru', sakit: 'kuning', alpa: 'merah', belum: 'abu' };
@@ -23,11 +26,13 @@ const useKabar = (santri: Santri) => {
   const setoran = useRekaman('setoran', santri, null);
   const absensi = useRekaman('absensi', santri, 40);
   const catatan = useRekaman('catatan', santri, 30);
+  const nilai = useRekaman('nilai', santri, 30);
+  const rapor = useRekaman('rapor', santri, 10);
   const izin = useMemo(() => (semuaIzin ?? []).filter((item) => item.santriId === santri.id), [semuaIzin, santri.id]);
-  const kabar = useMemo(() => susunKabar(setoran.data ?? [], absensi.data ?? [], catatan.data ?? [], izin), [setoran.data, absensi.data, catatan.data, izin]);
-  const semua = [setoran, absensi, catatan];
+  const kabar = useMemo(() => susunKabar(setoran.data ?? [], absensi.data ?? [], catatan.data ?? [], izin, nilai.data ?? [], rapor.data ?? []), [setoran.data, absensi.data, catatan.data, izin, nilai.data, rapor.data]);
+  const semua = [setoran, absensi, catatan, nilai, rapor];
   return {
-    izin, kabar, setoran: setoran.data, absensi: absensi.data,
+    izin, kabar, setoran: setoran.data, absensi: absensi.data, nilai: nilai.data, rapor: rapor.data,
     siap: semua.every((item) => item.data),
     gagal: semua.some((item) => item.gagal),
     ulang: () => semua.forEach((item) => item.ulang())
@@ -44,14 +49,17 @@ const BarisKabar = ({ item }: { item: Kabar }) => (
 );
 
 const Isi = ({ santri }: { santri: Santri }) => {
-  const { izin, kabar, setoran, absensi, siap, gagal, ulang } = useKabar(santri);
+  const { tagihan } = useHub();
+  const { izin, kabar, setoran, absensi, nilai, rapor, siap, gagal, ulang } = useKabar(santri);
   if (gagal) return <LoadError onRetry={ulang} />;
-  if (!siap || !setoran || !absensi) return <Memuat />;
+  if (!siap || !setoran || !absensi || !nilai || !rapor) return <Memuat />;
 
   const { keadaan, label, waktu } = keadaanAnak(absensi, izin);
   const berjalan = izin.find(izinAktif);
   const alamat = `/hub/santri/${santri.id}`;
   const bulan = hariIni().slice(0, 7);
+  const rataNilai = rataSemua(rataMapel(nilai.filter((item) => periodeDari(item.tanggal) === periodeDari(hariIni()))));
+  const kurang = (tagihan ?? []).filter((item) => item.santriId === santri.id && perluDibayar(item));
 
   const kepala = (
     <Panel className="p-5 lg:p-8">
@@ -98,6 +106,9 @@ const Isi = ({ santri }: { santri: Santri }) => {
       </Link>
       <Daftar>
         <Baris href={`${alamat}/kehadiran`} ikon="kalender" judul="Kehadiran" kanan={<span className="text-gray-700">{absensi.filter((item) => item.status === 'hadir' && item.tanggal.startsWith(bulan)).length} hari</span>} />
+        <Baris href={`${alamat}/nilai`} ikon="nilai" judul="Nilai" kanan={rataNilai !== null && <span className="text-gray-700">{rataNilai}</span>} />
+        <Baris href={`${alamat}/rapor`} ikon="rapor" judul="Rapor" />
+        {kurang.length > 0 && <Baris href="/hub/bayar" ikon="bayar" judul="Tagihan" kanan={<Tanda nada={kurang.some(lewatTempo) ? 'merah' : 'kuning'}>{tulisRupiah(kurang.reduce((jumlah, item) => jumlah + item.jumlah, 0))}</Tanda>} />}
       </Daftar>
     </>
   );

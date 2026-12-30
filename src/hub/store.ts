@@ -1,12 +1,12 @@
 import {
   Timestamp, addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp,
-  setDoc, updateDoc, where, type DocumentData, type QueryConstraint, type QueryDocumentSnapshot
+  setDoc, updateDoc, where, writeBatch, type DocumentData, type QueryConstraint, type QueryDocumentSnapshot
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { isAdmin } from '../services/authService';
 import {
-  jejakTahap, type DataIzin, type DataSantri, type Isian, type Izin, type Jenis, type Pegawai, type Peran, type PeranPegawai, type Rekaman,
-  type Santri, type TahapIzin
+  idTetap, jejakTahap, type DataIzin, type DataSantri, type DataTagihan, type Isian, type Izin, type Jenis, type Pegawai, type Peran,
+  type PeranPegawai, type Rekaman, type Rekening, type Santri, type Tagihan, type TahapIzin
 } from './types';
 
 export type Gagal = (error: unknown) => void;
@@ -21,11 +21,22 @@ export interface HubStore {
   /** Terbaru di atas, dan dipanggil lagi setiap kali datanya berubah. */
   pantau: <K extends Jenis>(jenis: K, santri: Santri, batas: number | null, ok: (data: Rekaman[K][]) => void, gagal: Gagal) => Berhenti;
   pantauIzin: (peran: Peran, santri: Santri[], ok: (data: Izin[]) => void, gagal: Gagal) => Berhenti;
-  /** Absensi disimpan satu per hari, jadi mencatat ulang menimpa yang lama. */
+  /** Absensi satu per hari dan rapor satu per semester, jadi mencatat ulang menimpa yang lama. */
   tambah: <K extends Jenis>(jenis: K, santriId: string, data: Isian<K>) => Promise<unknown>;
+  /** Nilai satu kelas. `kunci` jadi id-nya, jadi mengulang simpan yang terputus tidak membuat nilai dobel. */
+  tambahNilai: (kunci: string, semua: { santriId: string; data: Isian<'nilai'> }[]) => Promise<unknown>;
   hapus: (jenis: Jenis, santriId: string, id: string) => Promise<unknown>;
   ajukanIzin: (santri: Santri, data: DataIzin) => Promise<unknown>;
   majukanIzin: (izin: Izin, tahap: Exclude<TahapIzin, 'ustadz'>, alasanTolak?: string) => Promise<unknown>;
+  /** Tagihan milik santri ini, atau semua yang belum lunas kalau `santri` null. */
+  pantauTagihan: (santri: Santri[] | null, ok: (data: Tagihan[]) => void, gagal: Gagal) => Berhenti;
+  /** Santri yang sudah punya tagihan berjudul sama dilewati. Hasilnya jumlah tagihan yang dibuat. */
+  buatTagihan: (santriId: string[], data: DataTagihan) => Promise<number>;
+  laporBayar: (tagihan: Tagihan, pengirim: string) => Promise<unknown>;
+  putuskanTagihan: (tagihan: Tagihan, status: 'lunas' | 'gagal') => Promise<unknown>;
+  hapusTagihan: (tagihan: Tagihan) => Promise<unknown>;
+  ambilRekening: () => Promise<Rekening | null>;
+  simpanRekening: (data: Rekening) => Promise<unknown>;
   simpanSantri: (id: string | null, data: DataSantri) => Promise<unknown>;
   /** Menghapus santri beserta semua catatannya. */
   hapusSantri: (id: string) => Promise<unknown>;
@@ -51,11 +62,20 @@ const bacaIzin = (item: QueryDocumentSnapshot<DocumentData>) => {
   } as Izin;
 };
 
+const bacaTagihan = (item: QueryDocumentSnapshot<DocumentData>) => {
+  const data = isi(item);
+  const cap = (nama: 'bayar' | 'lunas') => data[nama] && { [nama]: { ...data[nama], waktu: milidetik(data[nama].waktu) } };
+  return { ...data, id: item.id, santriId: item.ref.parent.parent?.id ?? '', dibuat: milidetik(data.dibuat), ...cap('bayar'), ...cap('lunas') } as Tagihan;
+};
+
+/** Id dari judulnya, supaya satu santri tidak ditagih dua kali untuk hal yang sama. */
+export const idTagihan = (judul: string) => judul.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tagihan';
+
 /** Data asli di Firestore. Hak aksesnya dijaga firestore.rules. */
 export const bukaFirestore = (alamat: string, foto: string): HubStore => {
   const email = alamat.toLowerCase();
   const santriRef = collection(db, 'santri');
-  const rekaman = (jenis: Jenis | 'izin', santriId: string) => collection(db, 'santri', santriId, jenis);
+  const rekaman = (jenis: Jenis | 'izin' | 'tagihan', santriId: string) => collection(db, 'santri', santriId, jenis);
 
   const cari = async (peran: Peran, ...syarat: QueryConstraint[]) =>
     (await getDocs(query(santriRef, ...syarat))).docs.map((item) => ({ ...(item.data() as DataSantri), id: item.id, peran }));
@@ -143,7 +163,12 @@ export const bukaFirestore = (alamat: string, foto: string): HubStore => {
 
     tambah: (jenis, santriId, data) => {
       const baru = { ...data, oleh: email, dibuat: serverTimestamp() };
-      return jenis === 'absensi' ? setDoc(doc(rekaman(jenis, santriId), data.tanggal), baru) : addDoc(rekaman(jenis, santriId), baru);
+      const id = idTetap(data);
+      return id ? setDoc(doc(rekaman(jenis, santriId), id), baru) : addDoc(rekaman(jenis, santriId), baru);
+    },
+
+    tambahNilai: async (kunci, semua) => {
+      await Promise.all(semua.map(({ santriId, data }) => setDoc(doc(rekaman('nilai', santriId), kunci), { ...data, oleh: email, dibuat: serverTimestamp() })));
     },
 
     hapus: (jenis, santriId, id) => deleteDoc(doc(rekaman(jenis, santriId), id)),
@@ -158,10 +183,54 @@ export const bukaFirestore = (alamat: string, foto: string): HubStore => {
         ...(tahap === 'ditolak' && { alasanTolak })
       }),
 
+    pantauTagihan: (santri, ok, gagal) => {
+      const urut = (a: Tagihan, b: Tagihan) => a.tempo.localeCompare(b.tempo) || a.judul.localeCompare(b.judul, 'id');
+      if (!santri) {
+        const terbuka = query(collectionGroup(db, 'tagihan'), where('status', 'in', ['belum', 'periksa', 'gagal']));
+        return onSnapshot(terbuka, (hasil) => ok(hasil.docs.map(bacaTagihan).sort(urut)), gagal);
+      }
+      if (santri.length === 0) {
+        ok([]);
+        return () => {};
+      }
+      const terkumpul = new Map<string, Tagihan[]>();
+      const berhenti = santri.map(({ id }) =>
+        onSnapshot(
+          rekaman('tagihan', id),
+          (hasil) => {
+            terkumpul.set(id, hasil.docs.map(bacaTagihan));
+            if (terkumpul.size === santri.length) ok([...terkumpul.values()].flat().sort(urut));
+          },
+          gagal
+        )
+      );
+      return () => berhenti.forEach((henti) => henti());
+    },
+
+    buatTagihan: async (santriId, data) => {
+      const semua = santriId.map((id) => doc(rekaman('tagihan', id), idTagihan(data.judul)));
+      const ada = await Promise.all(semua.map((ref) => getDoc(ref)));
+      const baru = semua.filter((_, i) => !ada[i].exists());
+      for (let i = 0; i < baru.length; i += 400) {
+        const paket = writeBatch(db);
+        baru.slice(i, i + 400).forEach((ref) => paket.set(ref, { ...data, status: 'belum', oleh: email, dibuat: serverTimestamp() }));
+        await paket.commit();
+      }
+      return baru.length;
+    },
+
+    laporBayar: ({ santriId, id }, pengirim) =>
+      updateDoc(doc(rekaman('tagihan', santriId), id), { status: 'periksa', bayar: { pengirim, oleh: email, waktu: serverTimestamp() } }),
+    putuskanTagihan: ({ santriId, id }, status) =>
+      updateDoc(doc(rekaman('tagihan', santriId), id), { status, ...(status === 'lunas' && { lunas: { oleh: email, waktu: serverTimestamp() } }) }),
+    hapusTagihan: ({ santriId, id }) => deleteDoc(doc(rekaman('tagihan', santriId), id)),
+    ambilRekening: async () => ((await getDoc(doc(db, 'pengaturan', 'rekening'))).data() as Rekening | undefined) ?? null,
+    simpanRekening: (data) => setDoc(doc(db, 'pengaturan', 'rekening'), data),
+
     simpanSantri: (id, data) => (id ? setDoc(doc(santriRef, id), data) : addDoc(santriRef, data)),
 
     hapusSantri: async (id) => {
-      const semua = await Promise.all((['setoran', 'absensi', 'izin', 'catatan'] as const).map((jenis) => getDocs(rekaman(jenis, id))));
+      const semua = await Promise.all((['setoran', 'absensi', 'izin', 'catatan', 'nilai', 'rapor', 'tagihan'] as const).map((jenis) => getDocs(rekaman(jenis, id))));
       await Promise.all(semua.flatMap((hasil) => hasil.docs.map((item) => deleteDoc(item.ref))));
       await deleteDoc(doc(santriRef, id));
     },

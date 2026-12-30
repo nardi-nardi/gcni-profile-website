@@ -1,6 +1,6 @@
 import type { NamaIkon } from './gambar/Ikon';
 import { tulisBacaan } from './quran';
-import { hariIni, labelAbsensi, labelCatatan, labelNilai, tanggalDari, type Absensi, type Catatan, type Izin, type KunciJejak, type Setoran } from './types';
+import { hariIni, labelAbsensi, labelCatatan, labelJenisNilai, labelNilai, tanggalDari, tulisPeriode, type Absensi, type Catatan, type Izin, type KunciJejak, type Nilai, type Rapor, type Setoran } from './types';
 
 export type Keadaan = 'belum' | 'keluar' | Absensi['status'];
 
@@ -23,7 +23,7 @@ const kabarIzin: Record<Exclude<KunciJejak, 'batal'>, Pick<Kabar, 'ikon' | 'judu
 };
 
 /** Gabungkan semua catatan menjadi satu garis waktu, terbaru di atas. */
-export const susunKabar = (setoran: Setoran[], absensi: Absensi[], catatan: Catatan[], izin: Izin[]): Kabar[] =>
+export const susunKabar = (setoran: Setoran[], absensi: Absensi[], catatan: Catatan[], izin: Izin[], nilai: Nilai[], rapor: Rapor[]): Kabar[] =>
   [
     ...setoran.map((item): Kabar => ({
       id: item.id, tanggal: item.tanggal, waktu: item.dibuat, ikon: item.jenis, judul: tulisBacaan(item),
@@ -37,6 +37,10 @@ export const susunKabar = (setoran: Setoran[], absensi: Absensi[], catatan: Cata
       id: `catatan-${item.id}`, tanggal: item.tanggal, waktu: item.dibuat, ikon: item.jenis, judul: labelCatatan[item.jenis], isi: item.isi,
       nada: item.jenis === 'prestasi' ? 'hijau' : item.jenis === 'pelanggaran' ? 'merah' : 'kuning'
     })),
+    ...nilai.map((item): Kabar => ({
+      id: `nilai-${item.id}`, tanggal: item.tanggal, waktu: item.dibuat, ikon: 'nilai', judul: `${item.mapel}: ${item.angka}`, isi: labelJenisNilai[item.jenis], nada: 'biru'
+    })),
+    ...rapor.map((item): Kabar => ({ id: `rapor-${item.id}`, tanggal: item.tanggal, waktu: item.dibuat, ikon: 'rapor', judul: 'Rapor terbit', isi: tulisPeriode(item.periode), nada: 'hijau' })),
     ...izin.flatMap((item) =>
       (Object.keys(kabarIzin) as (keyof typeof kabarIzin)[]).flatMap((kunci): Kabar[] => {
         const waktu = item.jejak[kunci]?.waktu;

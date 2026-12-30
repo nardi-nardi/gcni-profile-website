@@ -7,7 +7,7 @@ import { LoadError, inputClass } from '../../components/admin/ui';
 import { useAdminUI } from '../../components/admin/useAdminUI';
 import FormSetoran from '../../hub/FormSetoran';
 import { useHub } from '../../hub/HubContext';
-import { Bulat, Daftar, Foto, Kolom, Kosong, Layar, Memuat, PilihBaris, Tahap, TandaNilai, TidakAda, Tombol, tombolClass, useLangkah } from '../../hub/bagian';
+import { Bulat, Daftar, Foto, Kolom, Kosong, Layar, Memuat, PilihBaris, Tahap, TandaNilai, TidakAda, Tombol, tombolClass, useLangkah, type Nada } from '../../hub/bagian';
 import { Ikon, type NamaIkon } from '../../hub/gambar/Ikon';
 import { CincinJuz, Panel } from '../../hub/gambar/Grafik';
 import { KotakJuz } from '../../hub/gambar/KotakJuz';
@@ -22,7 +22,7 @@ const warnaHari = { hadir: 'bg-sukses text-sukses-teks', izin: 'bg-info text-inf
 const nadaCatatan = { prestasi: 'hijau', pelanggaran: 'merah', kesehatan: 'kuning' } as const;
 
 /** Layar satu santri. `khususPencatat` untuk layar yang hanya dipakai ustadz dan admin. */
-const LayarSantri = ({ id, judul, induk, khususPencatat, utama, children }: {
+export const LayarSantri = ({ id, judul, induk, khususPencatat, utama, children }: {
   id: string;
   judul: string;
   induk?: string;
@@ -37,7 +37,7 @@ const LayarSantri = ({ id, judul, induk, khususPencatat, utama, children }: {
   return <Layar judul={judul} kembali={induk ?? (mencatat ? `/hub/santri/${id}` : '/hub')} utama={utama}>{children(santri, mencatat)}</Layar>;
 };
 
-const TombolHapus = ({ jenis, santriId, id, nama }: { jenis: Jenis; santriId: string; id: string; nama: string }) => {
+export const TombolHapus = ({ jenis, santriId, id, nama }: { jenis: Jenis; santriId: string; id: string; nama: string }) => {
   const { store } = useHub();
   const { confirm } = useAdminUI();
   const { sibuk, jalankan } = useAksi();
@@ -52,7 +52,7 @@ const TombolHapus = ({ jenis, santriId, id, nama }: { jenis: Jenis; santriId: st
   );
 };
 
-const Catat = ({ ikon, nada, judul, ket, tanda, hapus }: { ikon: NamaIkon; nada: 'hijau' | 'kuning' | 'merah'; judul: string; ket: ReactNode; tanda?: ReactNode; hapus?: ReactNode }) => (
+export const Catat = ({ ikon, nada, judul, ket, tanda, hapus }: { ikon: NamaIkon; nada: Nada; judul: string; ket: ReactNode; tanda?: ReactNode; hapus?: ReactNode }) => (
   <li className="flex min-h-16 items-center gap-3 px-4 py-3">
     <Bulat ikon={ikon} nada={nada} />
     <div className="min-w-0 flex-1">

@@ -173,3 +173,18 @@
 @keyframes hub-mekar {
   from { opacity: 0; transform: scale(0.4) rotate(-90deg); }
 }
+
+/* Rapor dicetak tanpa menu, tombol, dan pemberitahuan */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .hub {
+    background: #fff;
+    print-color-adjust: exact;
+  }
+  .hub [aria-live].fixed {
+    display: none;
+  }
+}

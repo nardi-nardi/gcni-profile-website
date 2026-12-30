@@ -83,10 +83,62 @@ export interface Izin extends DataIzin, Catat {
   jejak: Partial<Record<KunciJejak, { oleh: string; waktu: number }>>;
 }
 
+/** Satu nilai pelajaran. Semesternya mengikuti tanggal. */
+export interface Nilai extends Catat {
+  mapel: string;
+  jenis: 'tugas' | 'ulangan' | 'uts' | 'uas';
+  /** 0 sampai 100. */
+  angka: number;
+}
+
+/** Rapor yang sudah diterbitkan. Isinya disalin, jadi tidak ikut berubah kalau nilainya bertambah. */
+export interface Rapor extends Catat {
+  /** Sama dengan id-nya, contoh 2026-1. */
+  periode: string;
+  kelas: string;
+  mapel: { nama: string; angka: number }[];
+  juz: string;
+  hadir: Record<Absensi['status'], number>;
+  adab: 'sangat' | 'baik' | 'cukup' | 'bimbing';
+  pesan: string;
+}
+
 export interface Rekaman {
   setoran: Setoran;
   absensi: Absensi;
   catatan: Catatan;
+  nilai: Nilai;
+  rapor: Rapor;
+}
+
+interface Cap {
+  oleh: string;
+  waktu: number;
+}
+
+export interface DataTagihan {
+  judul: string;
+  /** Rupiah, tanpa sen. */
+  jumlah: number;
+  /** Batas bayar, YYYY-MM-DD. */
+  tempo: string;
+}
+
+export interface Tagihan extends DataTagihan {
+  id: string;
+  santriId: string;
+  /** `periksa` menunggu admin mencocokkan uangnya, `gagal` uangnya tidak ditemukan. */
+  status: 'belum' | 'periksa' | 'gagal' | 'lunas';
+  bayar?: Cap & { pengirim: string };
+  lunas?: Cap;
+  oleh: string;
+  dibuat: number;
+}
+
+export interface Rekening {
+  bank: string;
+  nomor: string;
+  atasNama: string;
 }
 
 export type Jenis = keyof Rekaman;
@@ -98,6 +150,43 @@ export const labelSetoran = { baru: 'Baru', murojaah: 'Murojaah' };
 export const labelAbsensi = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpa: 'Alpa' };
 export const labelJenisIzin = { pulang: 'Pulang', keluar: 'Keluar' };
 export const labelCatatan = { prestasi: 'Prestasi', pelanggaran: 'Pelanggaran', kesehatan: 'Kesehatan' };
+
+export const labelJenisNilai = { tugas: 'Tugas', ulangan: 'Ulangan', uts: 'Tengah semester', uas: 'Akhir semester' };
+export const labelAdab = { sangat: 'Sangat baik', baik: 'Baik', cukup: 'Cukup', bimbing: 'Perlu dibimbing' };
+export const daftarMapel = [
+  'Al-Qur\'an', 'Fiqih', 'Tafsir', 'Hadits', 'Bahasa Arab', 'Bahasa Indonesia', 'Bahasa Inggris', 'Matematika', 'IPA', 'IPS', 'PPKn', 'Informatika', 'Entrepreneur'
+];
+
+/** Id tetap untuk catatan yang hanya boleh satu, jadi menyimpan ulang menimpa yang lama. */
+export const idTetap = (data: object) =>
+  'periode' in data ? String(data.periode) : 'status' in data && 'tanggal' in data ? String(data.tanggal) : null;
+
+/** Semester 1 Juli sampai Desember, semester 2 Januari sampai Juni. */
+export const periodeDari = (tanggal: string) => {
+  const [tahun, bulan] = tanggal.split('-').map(Number);
+  return bulan >= 7 ? `${tahun}-1` : `${tahun - 1}-2`;
+};
+export const periodeSebelum = (periode: string) => {
+  const [tahun, semester] = periode.split('-').map(Number);
+  return semester === 2 ? `${tahun}-1` : `${tahun - 1}-2`;
+};
+export const tulisPeriode = (periode: string) => {
+  const [tahun, semester] = periode.split('-').map(Number);
+  return `Semester ${semester}, ${tahun}/${tahun + 1}`;
+};
+
+const rata = (angka: number[]) => Math.round(angka.reduce((jumlah, item) => jumlah + item, 0) / angka.length);
+/** Rata-rata tiap pelajaran, urut nama. */
+export const rataMapel = (nilai: Nilai[]) =>
+  [...new Set(nilai.map((item) => item.mapel))]
+    .map((nama) => ({ nama, angka: rata(nilai.filter((item) => item.mapel === nama).map((item) => item.angka)) }))
+    .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+export const rataSemua = (mapel: { angka: number }[]) => (mapel.length > 0 ? rata(mapel.map((item) => item.angka)) : null);
+
+const formatRupiah = new Intl.NumberFormat('id-ID');
+export const tulisRupiah = (jumlah: number) => `Rp\u00a0${formatRupiah.format(jumlah)}`;
+export const perluDibayar = ({ status }: Tagihan) => status === 'belum' || status === 'gagal';
+export const lewatTempo = (tagihan: Tagihan) => perluDibayar(tagihan) && tagihan.tempo < hariIni();
 
 export const bisaMencatat = (peran: Peran) => peran === 'admin' || peran === 'ustadz';
 

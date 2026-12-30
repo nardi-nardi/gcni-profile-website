@@ -335,6 +335,88 @@ service cloud.firestore {
           && request.resource.data.dibagikan is bool;
         allow delete: if pengajar();
       }
+      
+      match /nilai/{id} {
+        allow read: if pengajar() || wali() || pemilik();
+        allow create, update: if pengajar() && pencatatSah()
+          && request.resource.data.keys().hasOnly(['tanggal', 'mapel', 'jenis', 'angka', 'oleh', 'dibuat'])
+          && text(request.resource.data.mapel, 60)
+          && request.resource.data.jenis in ['tugas', 'ulangan', 'uts', 'uas']
+          && request.resource.data.angka is int && request.resource.data.angka >= 0 && request.resource.data.angka <= 100;
+        allow delete: if pengajar();
+      }
+      
+      // Satu rapor per semester, id-nya semester. Yang ada di sini sudah terbit.
+      match /rapor/{periode} {
+        function isValidRapor() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['tanggal', 'periode', 'kelas', 'mapel', 'juz', 'hadir', 'adab', 'pesan', 'oleh', 'dibuat'])
+            && d.periode == periode && periode.matches('[0-9]{4}-[12]')
+            && d.kelas == santri().kelas
+            && d.mapel is list && d.mapel.size() > 0 && d.mapel.size() <= 40
+            && text(d.juz, 10)
+            && d.hadir.keys().hasOnly(['hadir', 'izin', 'sakit', 'alpa'])
+            && d.adab in ['sangat', 'baik', 'cukup', 'bimbing']
+            && optionalText(d.pesan, 1000);
+        }
+        allow read: if pengajar() || wali() || pemilik();
+        allow create, update: if pengajar() && pencatatSah() && isValidRapor();
+        allow delete: if pengajar();
+      }
+      
+      // Orang tua hanya bisa melapor sudah bayar. Lunas atau tidaknya diputuskan admin.
+      match /tagihan/{id} {
+        function isValidTagihan() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['judul', 'jumlah', 'tempo', 'status', 'oleh', 'dibuat'])
+            && text(d.judul, 80)
+            && d.jumlah is int && d.jumlah > 0 && d.jumlah <= 1000000000
+            && tanggalSah(d.tempo)
+            && d.status == 'belum'
+            && d.oleh == email() && d.dibuat == request.time;
+        }
+        function ubahan() {
+          return request.resource.data.diff(resource.data).affectedKeys();
+        }
+        function laporan() {
+          let d = request.resource.data;
+          return resource.data.status in ['belum', 'gagal'] && d.status == 'periksa'
+            && ubahan().hasOnly(['status', 'bayar'])
+            && d.bayar.keys().hasOnly(['pengirim', 'oleh', 'waktu'])
+            && text(d.bayar.pengirim, 100)
+            && d.bayar.oleh == email() && d.bayar.waktu == request.time;
+        }
+        function dilunasi() {
+          let d = request.resource.data;
+          return resource.data.status != 'lunas' && d.status == 'lunas'
+            && ubahan().hasOnly(['status', 'lunas'])
+            && d.lunas.keys().hasOnly(['oleh', 'waktu'])
+            && d.lunas.oleh == email() && d.lunas.waktu == request.time;
+        }
+        function tidakMasuk() {
+          return resource.data.status == 'periksa' && request.resource.data.status == 'gagal' && ubahan().hasOnly(['status']);
+        }
+        // Tanpa membaca data santrinya, supaya satu paket tagihan untuk banyak santri tidak melewati batas
+        allow read: if adminHub() || wali();
+        allow create: if adminHub() && isValidTagihan();
+        allow update: if (wali() && laporan()) || (adminHub() && (dilunasi() || tidakMasuk()));
+        allow delete: if adminHub();
+      }
+    }
+    
+    // Admin melihat tagihan semua santri sekaligus
+    match /{jalur=**}/tagihan/{id} {
+      allow read: if adminHub();
+    }
+    
+    // Rekening pembayaran sekolah, tampil di hub
+    match /pengaturan/rekening {
+      allow get: if masuk();
+      allow create, update: if adminHub()
+        && request.resource.data.keys().hasOnly(['bank', 'nomor', 'atasNama'])
+        && text(request.resource.data.bank, 60)
+        && text(request.resource.data.nomor, 40)
+        && text(request.resource.data.atasNama, 100);
     }
     
     // Block all other collections

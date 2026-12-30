@@ -28,7 +28,7 @@ const Profil = ({ santri }: { santri: Santri }) => {
   const hapus = async () => {
     const yakin = await confirm({
       title: `Hapus ${santri.nama}?`,
-      body: 'Semua setoran, kehadiran, izin, dan catatannya ikut terhapus dan tidak bisa dikembalikan.',
+      body: 'Semua setoran, kehadiran, izin, catatan, nilai, rapor, dan tagihannya ikut terhapus dan tidak bisa dikembalikan.',
       action: 'Hapus',
       danger: true
     });
@@ -65,6 +65,9 @@ const Profil = ({ santri }: { santri: Santri }) => {
         <Baris href={`${alamat}/hafalan`} ikon="baru" judul="Hafalan" kanan={<span className="text-gray-700">{jumlahJuz(santri, setoran.data)} juz</span>} />
         <Baris href={`${alamat}/kehadiran`} ikon="kalender" judul="Kehadiran" kanan={<span className="text-gray-700">{absensi.data.filter((item) => item.status === 'hadir' && item.tanggal.startsWith(bulan)).length} hari</span>} />
         <Baris href={`${alamat}/catatan`} ikon="pensil" judul="Catatan" />
+        <Baris href={`${alamat}/nilai`} ikon="nilai" judul="Nilai" />
+        <Baris href={`${alamat}/rapor`} ikon="rapor" judul="Rapor" />
+        {peran === 'admin' && <Baris href={`${alamat}/bayar`} ikon="bayar" judul="Pembayaran" />}
       </Daftar>
 
       {peran === 'admin' && (

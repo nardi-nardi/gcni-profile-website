@@ -18,6 +18,7 @@ const DataSantri = () => {
   return (
     <Layar judul="Santri" utama={<Link href="/hub/santri/baru" className={tombolClass()}>Tambah santri</Link>}>
       {menunggu > 0 && <Daftar><Baris href="/hub/izin" ikon="surat" judul={`${menunggu} izin perlu dijawab`} /></Daftar>}
+      {santri.length > 0 && <Daftar><Baris href="/hub/nilai/baru" ikon="nilai" judul="Isi nilai" /></Daftar>}
       {santri.length > 0 && (
         <div className="relative lg:max-w-md">
           <Ikon nama="cari" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-gray-500" />

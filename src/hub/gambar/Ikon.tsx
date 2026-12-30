@@ -32,6 +32,12 @@ const GAMBAR = {
   pelanggaran: <><path {...isian} d="M12 3.5 22 20.5H2z" /><path d="M12 10v5M12 17.7v.1" /></>,
   kesehatan: <><path {...isian} d="M12 20.5C6 16.5 3 13 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4-3 7.5-9 11.5z" /><path d="M12 10v6M9 13h6" /></>,
 
+  bayar: <><path {...isian} d="M3 7h18v13H3z" /><path d="M3 7l12-3.5V7M21 11.5h-5a2 2 0 0 0 0 4h5" /></>,
+  nilai: <><path {...isian} d="M4 4h16v16H4z" /><path d="M8 16.5v-3M12 16.5v-9M16 16.5v-6" /></>,
+  rapor: <><path {...isian} d="M5 3h14v18H5z" /><path d="M8.5 3v18M12 8h4M12 12h4M12 16h2" /></>,
+  cetak: <><path {...isian} d="M4 9h16v8H4z" /><path d="M7 9V3.5h10V9M7 14h10v6.5H7z" /></>,
+  salin: <><path {...isian} d="M8.5 8.5H20V20H8.5z" /><path d="M5.5 15.5H4V4h11.5v1.5" /></>,
+
   jam: <><circle {...isian} cx="12" cy="12" r="9" /><path d="M12 7v5.2l3.5 2" /></>,
   kalender: <><path {...isian} d="M4 6h16v14H4z" /><path d="M4 10.5h16M8 3.5V7M16 3.5V7" /></>,
   jemput: <><path {...isian} d="M3 11h18v6.5H3z" /><path d="m5 11 2-5h10l2 5M7 14.2h.1M17 14.2h.1M5.5 17.5V20M18.5 17.5V20" /></>,

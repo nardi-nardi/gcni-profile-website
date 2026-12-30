@@ -14,6 +14,14 @@ Bagian ini menggantikan uraian tampilan di bawah kalau berbeda. Data dan tahap i
 - Foto memakai foto akun Google. Santri menyimpan `foto` di datanya sendiri saat masuk, jadi hanya terlihat oleh yang boleh membuka data santri itu. Yang belum pernah masuk tampil sebagai huruf depan namanya.
 - Aturan untuk `foto` sudah ditulis di `firestore.rules` tetapi belum diuji di emulator dan belum dipasang.
 
+## Pembayaran, nilai, dan rapor, 30 Desember 2026
+
+- **Pembayaran** (`santri/{id}/tagihan/{judul}`): admin membuat tagihan untuk semua, satu kelas, atau satu santri. Orang tua transfer sendiri lalu menekan "Saya sudah bayar" dan mengisi nama pengirim. Admin mencocokkan dengan mutasi bank, lalu menandai lunas atau belum masuk. Hub tidak memproses uang. Id-nya dari judul, jadi santri tidak ditagih dua kali untuk hal yang sama.
+- Rekening ada di `pengaturan/rekening`, diisi admin, dan dibaca akun yang sudah masuk. Santri, ustadz, dan security tidak melihat tagihan.
+- **Nilai** (`santri/{id}/nilai/{id}`): ustadz mengisi satu kelas sekaligus. Semester mengikuti tanggal: Juli sampai Desember semester 1, Januari sampai Juni semester 2.
+- **Rapor** (`santri/{id}/rapor/{semester}`): rata-rata biasa tiap pelajaran, ditambah hafalan, kehadiran, adab, dan pesan ustadz. Isinya disalin saat terbit. Bisa dicetak atau disimpan sebagai PDF.
+- Aturan dan indeksnya sudah ditulis tetapi belum diuji di emulator dan belum dipasang.
+
 ## 1. Batas versi pertama
 
 | Masuk versi pertama | Menyusul |
@@ -22,8 +30,8 @@ Bagian ini menggantikan uraian tampilan di bawah kalau berbeda. Data dan tahap i
 | Kabar anak untuk orang tua | Klinik dan obat |
 | Setoran dan kehadiran | Ringkasan pimpinan |
 | Hafalan 30 juz | Foto kegiatan |
-| Akun dan peran | SPP dan uang saku |
-| | Nilai dan rapor, jadwal, chat |
+| Akun dan peran | Uang saku |
+| | Jadwal dan chat |
 
 Fitur baru hanya masuk versi pertama kalau tanpa fitur itu orang tua atau ustadz tetap harus bertanya lewat WhatsApp.
 
