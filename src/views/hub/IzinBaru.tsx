@@ -150,8 +150,9 @@ const Form = ({ izin }: { izin: Izin[] }) => {
 };
 
 const IzinBaru = () => {
-  const { izin, izinGagal, peran, muatUlang } = useHub();
+  const { izin, izinGagal, peran, santri, muatUlang } = useHub();
   if (peran !== 'wali') return <TidakAda judul="Izin diajukan oleh orang tua" />;
+  if (santri.length === 0) return <TidakAda judul="Belum ada santri" />;
   if (izinGagal) return <Layar judul="Ajukan izin" kembali="/hub/izin"><LoadError onRetry={muatUlang} /></Layar>;
   if (!izin) return <Layar judul="Ajukan izin" kembali="/hub/izin"><Memuat /></Layar>;
   return <Form izin={izin} />;
