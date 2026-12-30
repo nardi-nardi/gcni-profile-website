@@ -18,12 +18,12 @@ import donationData, {
 
 const gambarBayar: Record<string, JenisBenda> = { bank: 'bank', ewallet: 'dompet', qris: 'qris' };
 
-// Foto gedung (Pexels 10723787) dan kelas (Pexels 35548842) hanya ilustrasi, sisanya foto GCNI.
+// Foto ilustrasi dari Pexels: 10723787, 35548842, 36519879, 6995221.
 const penyaluran = [
   { foto: '/foto/donasi-gedung.jpg', alt: 'Pekerja memasang pucuk menara masjid', text: donationData.purposes[0] },
   { foto: '/foto/donasi-kelas.jpg', alt: 'Siswa belajar di ruang kelas', text: donationData.purposes[1] },
-  { foto: '/foto/donasi-ngaji.jpg', alt: 'Santri GCNI mengaji melingkar di pendopo', text: donationData.purposes[2] },
-  { foto: '/foto/donasi-sosial.jpg', alt: 'Kegiatan menanam pohon di GCNI', text: donationData.purposes[3] }
+  { foto: '/foto/donasi-ngaji.jpg', alt: 'Membaca Al-Qur’an di masjid', text: donationData.purposes[2] },
+  { foto: '/foto/donasi-sosial.jpg', alt: 'Membagikan paket makanan', text: donationData.purposes[3] }
 ];
 
 const langkah = ['Nominal', 'Metode', 'Transfer', 'Selesai'];
@@ -452,7 +452,6 @@ const Donasi = () => {
               </div>
             ))}
           </div>
-          <p className="mt-6 text-center text-sm text-gray-600">Foto pembangunan dan ruang kelas adalah ilustrasi.</p>
         </Muncul>
       </section>
     </div>
