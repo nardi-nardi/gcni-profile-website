@@ -1,5 +1,5 @@
-export type Peran = 'admin' | 'ustadz' | 'security' | 'wali' | 'santri';
-export type PeranPegawai = 'ustadz' | 'security' | 'admin';
+export type Peran = 'admin' | 'ustadz' | 'guru' | 'security' | 'wali' | 'santri';
+export type PeranPegawai = 'ustadz' | 'guru' | 'security' | 'admin';
 
 /** Isian data santri, diatur admin. */
 export interface DataSantri {
@@ -28,6 +28,8 @@ export interface Pegawai {
   email: string;
   nama: string;
   peran: PeranPegawai[];
+  /** Kelas yang diajar, hanya untuk guru. */
+  kelas?: string[];
 }
 
 interface Catat {
@@ -144,7 +146,7 @@ export interface Rekening {
 export type Jenis = keyof Rekaman;
 export type Isian<K extends Jenis> = Omit<Rekaman[K], 'id' | 'oleh' | 'dibuat'>;
 
-export const labelPeran: Record<Peran, string> = { admin: 'Admin', ustadz: 'Ustadz', security: 'Security', wali: 'Orang tua', santri: 'Santri' };
+export const labelPeran: Record<Peran, string> = { admin: 'Admin', ustadz: 'Ustadz', guru: 'Guru', security: 'Security', wali: 'Orang tua', santri: 'Santri' };
 export const labelNilai = { lancar: 'Lancar', cukup: 'Cukup', ulang: 'Ulangi' };
 export const labelSetoran = { baru: 'Baru', murojaah: 'Murojaah' };
 export const labelAbsensi = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpa: 'Alpa' };
@@ -189,6 +191,9 @@ export const perluDibayar = ({ status }: Tagihan) => status === 'belum' || statu
 export const lewatTempo = (tagihan: Tagihan) => perluDibayar(tagihan) && tagihan.tempo < hariIni();
 
 export const bisaMencatat = (peran: Peran) => peran === 'admin' || peran === 'ustadz';
+/** Guru hanya mengisi nilai, tidak membuka catatan santri lainnya. */
+export const bisaMenilai = (peran: Peran) => bisaMencatat(peran) || peran === 'guru';
+export const semuaKelas = ['7', '8', '9', '10', '11', '12'];
 
 /** Langkah izin yang ditandai saat berpindah ke tahap ini. */
 export const jejakTahap: Record<Exclude<TahapIzin, 'ustadz'>, KunciJejak> = {

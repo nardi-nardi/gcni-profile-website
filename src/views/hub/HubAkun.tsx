@@ -9,9 +9,9 @@ import { useHub } from '../../hub/HubContext';
 import { Baris, Daftar, Foto, Kolom, Kosong, Layar, Memuat, TidakAda, Tombol, tombolClass } from '../../hub/bagian';
 import { Ikon } from '../../hub/gambar/Ikon';
 import { useAksi } from '../../hub/hooks';
-import { emailSah, labelPeran, type Pegawai, type PeranPegawai } from '../../hub/types';
+import { emailSah, labelPeran, semuaKelas, type Pegawai, type PeranPegawai } from '../../hub/types';
 
-const semuaPeran: Record<PeranPegawai, string> = { ustadz: 'Mencatat hafalan dan menjawab izin', security: 'Menjaga gerbang', admin: 'Mengatur semua data' };
+const semuaPeran: Record<PeranPegawai, string> = { ustadz: 'Hafalan, nilai, rapor, dan izin', guru: 'Mengisi nilai', security: 'Menjaga gerbang', admin: 'Mengatur semua data' };
 
 /** Penanda pegawai di alamat halaman, supaya emailnya tidak ikut tertulis di sana. */
 const kunciDari = (email: string) => [...email].reduce((hasil, huruf) => (hasil * 31 + huruf.charCodeAt(0)) >>> 0, 7).toString(36);
@@ -56,15 +56,17 @@ const Form = ({ awal, pegawai }: { awal?: Pegawai; pegawai: Pegawai[] }) => {
   const [nama, setNama] = useState(awal?.nama ?? '');
   const [email, setEmail] = useState(awal?.email ?? '');
   const [peran, setPeran] = useState<PeranPegawai[]>(awal?.peran ?? ['ustadz']);
+  const [kelas, setKelas] = useState<string[]>(awal?.kelas ?? []);
   const [error, setError] = useState('');
 
   const simpan = async (e: FormEvent) => {
     e.preventDefault();
-    const data = { nama: nama.trim(), email: email.trim().toLowerCase(), peran };
+    const data = { nama: nama.trim(), email: email.trim().toLowerCase(), peran, ...(peran.includes('guru') && { kelas }) };
     const pesan = !data.nama ? 'Isi nama.'
       : !emailSah(data.email) ? 'Periksa penulisan email.'
       : !awal && pegawai.some((item) => item.email === data.email) ? 'Email ini sudah terdaftar.'
       : peran.length === 0 ? 'Pilih minimal satu tugas.'
+      : peran.includes('guru') && kelas.length === 0 ? 'Pilih kelas yang diajar guru.'
       : '';
     setError(pesan);
     if (!pesan && (await jalankan(`${data.nama} tersimpan.`, () => store.simpanPegawai(data)))) router.replace('/hub/akun');
@@ -100,6 +102,17 @@ const Form = ({ awal, pegawai }: { awal?: Pegawai; pegawai: Pegawai[] }) => {
             );
           })}
         </Daftar>
+        {peran.includes('guru') && (
+          <section className="hub-masuk">
+            <h2 className="mb-2 px-1 text-ket font-semibold text-gray-600">Mengajar kelas</h2>
+            <div role="group" aria-label="Mengajar kelas" className="grid grid-cols-6 gap-2">
+              {semuaKelas.map((item) => {
+                const dipilih = kelas.includes(item);
+                return <button key={item} type="button" aria-pressed={dipilih} onClick={() => setKelas(semuaKelas.filter((lain) => (lain === item ? !dipilih : kelas.includes(lain))))} className={`min-h-13 rounded-sm border font-semibold ${dipilih ? 'border-brand bg-brand text-white' : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`}>{item}</button>;
+              })}
+            </div>
+          </section>
+        )}
         {awal && <Daftar><Baris onClick={hapus} disabled={sibuk} ikon="hapus" judul="Hapus pegawai" bahaya /></Daftar>}
           </>}
         />

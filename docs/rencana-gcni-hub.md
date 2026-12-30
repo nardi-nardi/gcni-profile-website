@@ -18,7 +18,7 @@ Bagian ini menggantikan uraian tampilan di bawah kalau berbeda. Data dan tahap i
 
 - **Pembayaran** (`santri/{id}/tagihan/{judul}`): admin membuat tagihan untuk semua, satu kelas, atau satu santri. Orang tua transfer sendiri lalu menekan "Saya sudah bayar" dan mengisi nama pengirim. Admin mencocokkan dengan mutasi bank, lalu menandai lunas atau belum masuk. Hub tidak memproses uang. Id-nya dari judul, jadi santri tidak ditagih dua kali untuk hal yang sama.
 - Rekening ada di `pengaturan/rekening`, diisi admin, dan dibaca akun yang sudah masuk. Santri, ustadz, dan security tidak melihat tagihan.
-- **Nilai** (`santri/{id}/nilai/{id}`): ustadz mengisi satu kelas sekaligus. Semester mengikuti tanggal: Juli sampai Desember semester 1, Januari sampai Juni semester 2.
+- **Nilai** (`santri/{id}/nilai/{id}`): ustadz dan guru mengisi satu kelas sekaligus. Guru (`pegawai.kelas`) hanya membuka data santri dan nilai di kelas yang diajarnya, tanpa izin, catatan, kehadiran, hafalan, rapor, dan tagihan. Guru hanya bisa menghapus nilai yang diisinya sendiri. Semester mengikuti tanggal: Juli sampai Desember semester 1, Januari sampai Juni semester 2.
 - **Rapor** (`santri/{id}/rapor/{semester}`): rata-rata biasa tiap pelajaran, ditambah hafalan, kehadiran, adab, dan pesan ustadz. Isinya disalin saat terbit. Bisa dicetak atau disimpan sebagai PDF.
 - Aturan dan indeksnya sudah ditulis tetapi belum diuji di emulator dan belum dipasang.
 

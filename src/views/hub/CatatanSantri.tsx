@@ -21,19 +21,20 @@ const SEKALI_TAMPIL = 10;
 const warnaHari = { hadir: 'bg-sukses text-sukses-teks', izin: 'bg-info text-info-teks', sakit: 'bg-tunggu text-tunggu-teks', alpa: 'bg-bahaya text-white' };
 const nadaCatatan = { prestasi: 'hijau', pelanggaran: 'merah', kesehatan: 'kuning' } as const;
 
-/** Layar satu santri. `khususPencatat` untuk layar yang hanya dipakai ustadz dan admin. */
-export const LayarSantri = ({ id, judul, induk, khususPencatat, utama, children }: {
+/** Layar satu santri. `khususPencatat` untuk layar yang hanya dipakai ustadz dan admin, `guru` untuk layar yang juga dibuka guru. */
+export const LayarSantri = ({ id, judul, induk, khususPencatat, guru, utama, children }: {
   id: string;
   judul: string;
   induk?: string;
   khususPencatat?: boolean;
+  guru?: boolean;
   utama?: ReactNode;
   children: (santri: Santri, mencatat: boolean) => ReactNode;
 }) => {
   const { santri: semua, peran } = useHub();
   const santri = semua.find((item) => item.id === id);
   const mencatat = bisaMencatat(peran);
-  if (!santri || (khususPencatat && !mencatat)) return <TidakAda judul="Santri tidak ditemukan" />;
+  if (!santri || (khususPencatat && !mencatat) || (peran === 'guru' && !guru)) return <TidakAda judul="Santri tidak ditemukan" />;
   return <Layar judul={judul} kembali={induk ?? (mencatat ? `/hub/santri/${id}` : '/hub')} utama={utama}>{children(santri, mencatat)}</Layar>;
 };
 

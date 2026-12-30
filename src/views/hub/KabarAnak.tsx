@@ -167,8 +167,9 @@ const Semua = ({ santri }: { santri: Santri }) => {
 };
 
 export const SemuaKabar = ({ id }: { id: string }) => {
-  const santri = useHub().santri.find((item) => item.id === id);
-  if (!santri) return <TidakAda judul="Santri tidak ditemukan" />;
+  const { santri: semua, peran } = useHub();
+  const santri = semua.find((item) => item.id === id);
+  if (!santri || peran === 'guru') return <TidakAda judul="Santri tidak ditemukan" />;
   return <Layar judul="Kabar" kembali="/hub"><Semua santri={santri} /></Layar>;
 };
 

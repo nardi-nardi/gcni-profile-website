@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Field, LoadError, inputClass } from '../../components/admin/ui';
@@ -8,13 +8,15 @@ import { useHub } from '../../hub/HubContext';
 import { Baris, Daftar, Foto, Kolom, Kosong, Layar, Memuat, PilihAtauTulis, PilihBaris, Pilihan, Tahap, TidakAda, Tombol, tombolClass, useLangkah } from '../../hub/bagian';
 import { Panel } from '../../hub/gambar/Grafik';
 import { Ikon } from '../../hub/gambar/Ikon';
-import { useAksi, usePantau, useRekaman } from '../../hub/hooks';
+import { useAksi, useIngat, usePantau, useRekaman } from '../../hub/hooks';
 import { jumlahJuz } from '../../hub/quran';
 import {
-  bisaMencatat, daftarMapel, hariIni, labelAbsensi, labelAdab, labelJenisNilai, periodeDari, periodeSebelum, rataMapel, rataSemua, tulisKelas, tulisPeriode,
+  bisaMencatat, bisaMenilai, daftarMapel, hariIni, labelAbsensi, labelAdab, labelJenisNilai, periodeDari, periodeSebelum, rataMapel, rataSemua, tulisKelas, tulisPeriode,
   tulisTanggal, type Absensi, type Isian, type Nilai, type Rapor, type Santri
 } from '../../hub/types';
 import { Catat, LayarSantri, TombolHapus } from './CatatanSantri';
+
+const kelasDari = (santri: Santri[]) => [...new Set(santri.map((item) => item.kelas))].sort((a, b) => Number(a) - Number(b));
 
 /** Satu batang per pelajaran. */
 const Batang = ({ mapel }: { mapel: { nama: string; angka: number }[] }) => (
@@ -41,6 +43,7 @@ const PilihPeriode = ({ nilai, onPilih }: { nilai: string; onPilih: (periode: st
 const SEKALI_TAMPIL = 10;
 
 const IsiNilai = ({ santri, mencatat }: { santri: Santri; mencatat: boolean }) => {
+  const { store, peran } = useHub();
   const [periode, setPeriode] = useState(() => periodeDari(hariIni()));
   const [tampil, setTampil] = useState(SEKALI_TAMPIL);
   const { data, gagal, ulang } = useRekaman('nilai', santri, null);
@@ -74,7 +77,7 @@ const IsiNilai = ({ santri, mencatat }: { santri: Santri; mencatat: boolean }) =
                     judul={item.mapel}
                     ket={`${labelJenisNilai[item.jenis]}, ${tulisTanggal(item.tanggal)}`}
                     tanda={<strong className="text-subjudul tabular-nums">{item.angka}</strong>}
-                    hapus={mencatat && <TombolHapus jenis="nilai" santriId={santri.id} id={item.id} nama="nilai ini" />}
+                    hapus={(mencatat || (peran === 'guru' && item.oleh === store.email)) && <TombolHapus jenis="nilai" santriId={santri.id} id={item.id} nama="nilai ini" />}
                   />
                 ))}
               </Daftar>
@@ -88,40 +91,46 @@ const IsiNilai = ({ santri, mencatat }: { santri: Santri; mencatat: boolean }) =
 };
 
 export const NilaiSantri = ({ id }: { id: string }) => (
-  <LayarSantri id={id} judul="Nilai">{(santri, mencatat) => <IsiNilai santri={santri} mencatat={mencatat} />}</LayarSantri>
+  <LayarSantri id={id} judul="Nilai" guru>{(santri, mencatat) => <IsiNilai santri={santri} mencatat={mencatat} />}</LayarSantri>
 );
 
-/* Nilai semua santri seorang ustadz */
+/* Nilai semua santri seorang ustadz atau guru */
 
 type Ringkas = Record<string, { nilai?: Nilai[]; rapor?: Rapor[] }>;
 
 const useRingkas = (anggota: Santri[]) => {
-  const { store } = useHub();
+  const { store, peran } = useHub();
   return usePantau<Ringkas>(
     useCallback(
       (ok, gagal) => {
-        const isi: Ringkas = Object.fromEntries(anggota.map(({ id }) => [id, {}]));
+        const isi: Ringkas = Object.fromEntries(anggota.map(({ id }) => [id, peran === 'guru' ? { rapor: [] } : {}]));
         const catat = (id: string, bagian: Ringkas[string]) => {
           isi[id] = { ...isi[id], ...bagian };
           if (Object.values(isi).every((item) => item.nilai && item.rapor)) ok({ ...isi });
         };
         const berhenti = anggota.flatMap((santri) => [
           store.pantau('nilai', santri, null, (nilai) => catat(santri.id, { nilai }), gagal),
-          store.pantau('rapor', santri, 2, (rapor) => catat(santri.id, { rapor }), gagal)
+          ...(peran === 'guru' ? [] : [store.pantau('rapor', santri, 2, (rapor) => catat(santri.id, { rapor }), gagal)])
         ]);
         return () => berhenti.forEach((henti) => henti());
       },
-      [store, anggota]
+      [store, peran, anggota]
     )
   );
 };
 
-const NilaiUstadz = () => {
-  const { santri } = useHub();
+const NilaiPengajar = () => {
+  const { santri: semua, peran } = useHub();
+  const [pilihan, setPilihan] = useIngat('hub-kelas');
+  // Santri seorang guru bisa banyak, jadi dibuka satu kelas saja
+  const kelas = peran === 'guru' ? kelasDari(semua) : [];
+  const dibuka = kelas.find((item) => item === pilihan) ?? kelas[0];
+  const santri = useMemo(() => (dibuka ? semua.filter((item) => item.kelas === dibuka) : semua), [semua, dibuka]);
   const { data, gagal, ulang } = useRingkas(santri);
   const periode = periodeDari(hariIni());
   return (
     <Layar judul="Nilai" utama={santri.length > 0 && <Link href="/hub/nilai/baru" className={tombolClass()}>Isi nilai</Link>}>
+      {kelas.length > 1 && <div className="lg:max-w-xl"><Pilihan label="Pilih kelas" items={Object.fromEntries(kelas.map((item) => [item, `Kelas ${item}`]))} nilai={dibuka} onPilih={setPilihan} /></div>}
       {santri.length === 0 ? <Kosong>Belum ada santri</Kosong> : gagal ? <LoadError onRetry={ulang} /> : !data ? <Memuat /> : (
         <Daftar kotak judul={tulisPeriode(periode)}>
           {santri.map((item) => {
@@ -150,7 +159,7 @@ export const NilaiBaru = () => {
   const { store, santri, peran } = useHub();
   const { sibuk, jalankan } = useAksi();
   const router = useRouter();
-  const semuaKelas = [...new Set(santri.map((item) => item.kelas))].sort((a, b) => Number(a) - Number(b));
+  const semuaKelas = kelasDari(santri);
   const [kelas, setKelas] = useState(semuaKelas.length === 1 ? semuaKelas[0] : '');
   const [mapel, setMapel] = useState('');
   const [jenis, setJenis] = useState<Nilai['jenis']>();
@@ -167,7 +176,7 @@ export const NilaiBaru = () => {
   ];
   const { langkah, lanjut, mundur } = useLangkah(urutan.findIndex((item) => !item.siap) + 1);
   const kini = urutan[langkah - 1];
-  if (!bisaMencatat(peran)) return <TidakAda judul="Halaman ini untuk ustadz" />;
+  if (!bisaMenilai(peran)) return <TidakAda judul="Halaman ini untuk ustadz dan guru" />;
 
   const peserta = santri.filter((item) => item.kelas === kelas);
   const terisi = peserta.filter(({ id }) => angka[id]);
@@ -420,6 +429,9 @@ export const RaporBaru = ({ id }: { id: string }) => {
   return <FormRapor santri={santri} />;
 };
 
-const HubNilai = () => (useHub().peran === 'ustadz' ? <NilaiUstadz /> : <TidakAda judul="Halaman ini untuk ustadz" />);
+const HubNilai = () => {
+  const { peran } = useHub();
+  return peran === 'ustadz' || peran === 'guru' ? <NilaiPengajar /> : <TidakAda judul="Halaman ini untuk ustadz dan guru" />;
+};
 
 export default HubNilai;

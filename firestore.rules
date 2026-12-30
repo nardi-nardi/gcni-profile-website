@@ -192,6 +192,10 @@ service cloud.firestore {
     function adminHub() {
       return isAdmin() || punyaPeran('admin');
     }
+    function guruKelas(kelas) {
+      return punyaPeran('guru')
+        && kelas in get(/databases/$(database)/documents/pegawai/$(email())).data.kelas;
+    }
     function tanggalSah(value) {
       return value is string && value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
     }
@@ -202,11 +206,16 @@ service cloud.firestore {
       allow list, delete: if adminHub();
       allow create, update: if adminHub()
         && alamat == alamat.lower()
-        && request.resource.data.keys().hasOnly(['nama', 'peran'])
+        && request.resource.data.keys().hasOnly(['nama', 'peran', 'kelas'])
         && text(request.resource.data.nama, 100)
         && request.resource.data.peran is list
         && request.resource.data.peran.size() > 0
-        && request.resource.data.peran.hasOnly(['ustadz', 'security', 'admin']);
+        && request.resource.data.peran.hasOnly(['ustadz', 'guru', 'security', 'admin'])
+        // Guru hanya membuka santri di kelas yang diajarnya
+        && ('guru' in request.resource.data.peran
+          ? request.resource.data.kelas is list && request.resource.data.kelas.size() > 0
+            && request.resource.data.kelas.hasOnly(['7', '8', '9', '10', '11', '12'])
+          : !('kelas' in request.resource.data));
     }
     
     // Security hanya membuka izin yang sedang di gerbang atau di luar, tanpa data santri lainnya
@@ -255,7 +264,8 @@ service cloud.firestore {
       
       allow read: if adminHub()
         || (masuk() && (email() in resource.data.wali || email() == resource.data.akun))
-        || (punyaPeran('ustadz') && email() in resource.data.ustadz);
+        || (punyaPeran('ustadz') && email() in resource.data.ustadz)
+        || guruKelas(resource.data.kelas);
       allow create, update: if adminHub() && isValidSantri();
       // Santri hanya boleh mengganti fotonya sendiri
       allow update: if masuk() && email() == resource.data.akun
@@ -337,13 +347,15 @@ service cloud.firestore {
       }
       
       match /nilai/{id} {
-        allow read: if pengajar() || wali() || pemilik();
-        allow create, update: if pengajar() && pencatatSah()
+        allow read: if pengajar() || guruKelas(santri().kelas) || wali() || pemilik();
+        // Guru boleh menambah, dan hanya boleh mengubah atau menghapus nilai yang diisinya sendiri
+        allow create, update: if (pengajar() || (guruKelas(santri().kelas) && (resource == null || resource.data.oleh == email())))
+          && pencatatSah()
           && request.resource.data.keys().hasOnly(['tanggal', 'mapel', 'jenis', 'angka', 'oleh', 'dibuat'])
           && text(request.resource.data.mapel, 60)
           && request.resource.data.jenis in ['tugas', 'ulangan', 'uts', 'uas']
           && request.resource.data.angka is int && request.resource.data.angka >= 0 && request.resource.data.angka <= 100;
-        allow delete: if pengajar();
+        allow delete: if pengajar() || (guruKelas(santri().kelas) && resource.data.oleh == email());
       }
       
       // Satu rapor per semester, id-nya semester. Yang ada di sini sudah terbit.

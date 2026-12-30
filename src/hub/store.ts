@@ -98,19 +98,22 @@ export const bukaFirestore = (alamat: string, foto: string): HubStore => {
       const [utama, pegawai] = await Promise.all([isAdmin(email), getDoc(doc(db, 'pegawai', email))]);
       const jabatan = (pegawai.data()?.peran ?? []) as PeranPegawai[];
       const admin = utama || jabatan.includes('admin');
-      const [semua, diajar, anak, sendiri] = await Promise.all([
+      const kelas = jabatan.includes('guru') ? ((pegawai.data()?.kelas ?? []) as string[]) : [];
+      const [semua, diajar, sekelas, anak, sendiri] = await Promise.all([
         admin ? cari('admin') : [],
         jabatan.includes('ustadz') ? cari('ustadz', where('ustadz', 'array-contains', email)) : [],
+        // Satu permintaan per kelas, supaya cocok dengan pemeriksaan di firestore.rules
+        Promise.all(kelas.map((item) => cari('guru', where('kelas', '==', item)))).then((hasil) => hasil.flat()),
         cari('wali', where('wali', 'array-contains', email)),
         cari('santri', where('akun', '==', email))
       ]);
       void simpanFoto(sendiri);
       const punya: Record<Peran, boolean> = {
-        admin, ustadz: jabatan.includes('ustadz'), security: jabatan.includes('security'), wali: anak.length > 0, santri: sendiri.length > 0
+        admin, ustadz: jabatan.includes('ustadz'), guru: jabatan.includes('guru'), security: jabatan.includes('security'), wali: anak.length > 0, santri: sendiri.length > 0
       };
       return {
         daftarPeran: (Object.keys(punya) as Peran[]).filter((peran) => punya[peran]),
-        santri: [...semua, ...diajar, ...anak, ...sendiri].sort(urutNama)
+        santri: [...semua, ...diajar, ...sekelas, ...anak, ...sendiri].sort(urutNama)
       };
     },
 
@@ -143,7 +146,7 @@ export const bukaFirestore = (alamat: string, foto: string): HubStore => {
         const pilihan = peran === 'admin' ? query(semua, orderBy('dibuat', 'desc'), limit(200)) : query(semua, where('tahap', 'in', ['security', 'keluar']));
         return onSnapshot(pilihan, (hasil) => ok(hasil.docs.map(bacaIzin).sort((a, b) => b.dibuat - a.dibuat)), gagal);
       }
-      if (santri.length === 0) {
+      if (peran === 'guru' || santri.length === 0) {
         ok([]);
         return () => {};
       }

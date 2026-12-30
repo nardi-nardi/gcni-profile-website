@@ -6,12 +6,12 @@ import {
 
 // Data karangan untuk mencoba hub di komputer sendiri. Tersimpan di browser, tidak pernah ke server.
 // Semua tab memakai data yang sama, jadi izin bisa dicoba dari beberapa peran sekaligus.
-const KUNCI = 'hub-contoh-4';
+const KUNCI = 'hub-contoh-5';
 
 type Isi = { santri: Record<string, DataSantri>; pegawai: Pegawai[]; izin: Izin[]; tagihan: Tagihan[]; rekening: Rekening | null } & { [K in Jenis]: Record<string, Rekaman[K][]> };
 
 const akun: Record<Peran, string> = {
-  admin: 'admin@contoh.id', ustadz: 'ustadz@contoh.id', security: 'security@contoh.id', wali: 'wali@contoh.id', santri: 'santri@contoh.id'
+  admin: 'admin@contoh.id', ustadz: 'ustadz@contoh.id', guru: 'guru@contoh.id', security: 'security@contoh.id', wali: 'wali@contoh.id', santri: 'santri@contoh.id'
 };
 
 const mundur = (hari: number) => geserHari(hariIni(), -hari);
@@ -23,6 +23,7 @@ const buat = (): Isi => {
     rekening: { bank: 'Bank Contoh', nomor: '0000000000', atasNama: 'GCNI Contoh' },
     pegawai: [
       { email: akun.ustadz, nama: 'Ustadz Contoh', peran: ['ustadz'] },
+      { email: akun.guru, nama: 'Guru Contoh', peran: ['guru'], kelas: ['7', '10'] },
       { email: akun.security, nama: 'Security Contoh', peran: ['security'] }
     ]
   };
@@ -137,7 +138,7 @@ export const bukaContoh = (peran: Peran): HubStore => {
       daftarPeran: Object.keys(labelPeran) as Peran[],
       santri: Object.entries(muat().santri)
         .filter(([, item]) =>
-          peran === 'admin' || (peran === 'ustadz' && item.ustadz.includes(email)) || (peran === 'wali' && item.wali.includes(email)) || (peran === 'santri' && item.akun === email)
+          peran === 'admin' || (peran === 'ustadz' && item.ustadz.includes(email)) || (peran === 'guru' && muat().pegawai.some((orang) => orang.email === email && orang.kelas?.includes(item.kelas))) || (peran === 'wali' && item.wali.includes(email)) || (peran === 'santri' && item.akun === email)
         )
         .map(([id, item]): Santri => ({ ...item, id, peran }))
         .sort(urutNama)
@@ -154,7 +155,7 @@ export const bukaContoh = (peran: Peran): HubStore => {
       dengar(() => {
         const milik = new Set(santri.map((item) => item.id));
         const boleh = (item: Izin) =>
-          peran === 'admin' || (peran === 'security' ? item.tahap === 'security' || item.tahap === 'keluar' : milik.has(item.santriId));
+          peran === 'admin' || (peran === 'security' ? item.tahap === 'security' || item.tahap === 'keluar' : peran !== 'guru' && milik.has(item.santriId));
         ok(muat().izin.filter(boleh).sort((a, b) => b.dibuat - a.dibuat));
       }),
     tambah: (jenis, santriId, data) =>

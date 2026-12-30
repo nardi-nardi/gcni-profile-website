@@ -27,6 +27,7 @@ const menuPeran: Record<Peran, Menu[]> = {
   wali: [beranda, bayar, izinMenu, saya],
   santri: [beranda, izinMenu, saya],
   ustadz: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, { href: '/hub/nilai', label: 'Nilai', ikon: 'nilai' }, izinMenu, saya],
+  guru: [{ href: '/hub', label: 'Nilai', ikon: 'nilai' }, saya],
   security: [{ href: '/hub', label: 'Gerbang', ikon: 'gerbang' }, saya],
   admin: [{ href: '/hub', label: 'Santri', ikon: 'akun' }, bayar, izinMenu, { href: '/hub/akun', label: 'Pegawai', ikon: 'ustadz' }, saya]
 };
@@ -122,7 +123,7 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
   const angka = (item: Menu) =>
     item === bayar ? jumlahTagihan(tagihan, peran) : item === izinMenu || (peran === 'security' && item !== saya) ? jumlahMenunggu(izin, peran) : 0;
   const diMenu = menu.some(({ href }) => href === pathname);
-  const aktif = (href: string) => (href === '/hub' ? pathname === href || pathname.startsWith('/hub/santri') : pathname.startsWith(href));
+  const aktif = (href: string) => (href === '/hub' ? pathname === href || pathname.startsWith('/hub/santri') || (peran === 'guru' && pathname.startsWith('/hub/nilai')) : pathname.startsWith(href));
 
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
