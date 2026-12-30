@@ -30,6 +30,8 @@ export interface Pegawai {
   peran: PeranPegawai[];
   /** Kelas yang diajar, hanya untuk guru. */
   kelas?: string[];
+  /** Pelajaran yang diajar, hanya untuk guru. */
+  mapel?: string[];
 }
 
 interface Catat {

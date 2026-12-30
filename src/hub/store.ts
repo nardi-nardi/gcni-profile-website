@@ -16,8 +16,8 @@ export interface HubStore {
   email: string;
   /** Foto akun Google yang sedang masuk. */
   foto: string;
-  /** Peran yang dimiliki akun ini, beserta santri yang boleh dibuka lewat tiap peran. */
-  masuk: () => Promise<{ daftarPeran: Peran[]; santri: Santri[] }>;
+  /** Peran yang dimiliki akun ini, santri yang boleh dibuka lewat tiap peran, dan pelajaran yang diajar sebagai guru. */
+  masuk: () => Promise<{ daftarPeran: Peran[]; santri: Santri[]; mapel: string[] }>;
   /** Terbaru di atas, dan dipanggil lagi setiap kali datanya berubah. */
   pantau: <K extends Jenis>(jenis: K, santri: Santri, batas: number | null, ok: (data: Rekaman[K][]) => void, gagal: Gagal) => Berhenti;
   pantauIzin: (peran: Peran, santri: Santri[], ok: (data: Izin[]) => void, gagal: Gagal) => Berhenti;
@@ -113,7 +113,8 @@ export const bukaFirestore = (alamat: string, foto: string): HubStore => {
       };
       return {
         daftarPeran: (Object.keys(punya) as Peran[]).filter((peran) => punya[peran]),
-        santri: [...semua, ...diajar, ...sekelas, ...anak, ...sendiri].sort(urutNama)
+        santri: [...semua, ...diajar, ...sekelas, ...anak, ...sendiri].sort(urutNama),
+        mapel: (pegawai.data()?.mapel ?? []) as string[]
       };
     },
 

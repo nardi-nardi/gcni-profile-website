@@ -196,6 +196,9 @@ service cloud.firestore {
       return punyaPeran('guru')
         && kelas in get(/databases/$(database)/documents/pegawai/$(email())).data.kelas;
     }
+    function guruMapel(mapel) {
+      return mapel in get(/databases/$(database)/documents/pegawai/$(email())).data.mapel;
+    }
     function tanggalSah(value) {
       return value is string && value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
     }
@@ -206,7 +209,7 @@ service cloud.firestore {
       allow list, delete: if adminHub();
       allow create, update: if adminHub()
         && alamat == alamat.lower()
-        && request.resource.data.keys().hasOnly(['nama', 'peran', 'kelas'])
+        && request.resource.data.keys().hasOnly(['nama', 'peran', 'kelas', 'mapel'])
         && text(request.resource.data.nama, 100)
         && request.resource.data.peran is list
         && request.resource.data.peran.size() > 0
@@ -215,7 +218,8 @@ service cloud.firestore {
         && ('guru' in request.resource.data.peran
           ? request.resource.data.kelas is list && request.resource.data.kelas.size() > 0
             && request.resource.data.kelas.hasOnly(['7', '8', '9', '10', '11', '12'])
-          : !('kelas' in request.resource.data));
+            && request.resource.data.mapel is list && request.resource.data.mapel.size() > 0 && request.resource.data.mapel.size() <= 30
+          : !request.resource.data.keys().hasAny(['kelas', 'mapel']));
     }
     
     // Security hanya membuka izin yang sedang di gerbang atau di luar, tanpa data santri lainnya
@@ -348,8 +352,8 @@ service cloud.firestore {
       
       match /nilai/{id} {
         allow read: if pengajar() || guruKelas(santri().kelas) || wali() || pemilik();
-        // Guru boleh menambah, dan hanya boleh mengubah atau menghapus nilai yang diisinya sendiri
-        allow create, update: if (pengajar() || (guruKelas(santri().kelas) && (resource == null || resource.data.oleh == email())))
+        // Guru hanya menambah nilai pelajaran yang diajarnya, dan hanya boleh mengubah atau menghapus nilai yang diisinya sendiri
+        allow create, update: if (pengajar() || (guruKelas(santri().kelas) && guruMapel(request.resource.data.mapel) && (resource == null || resource.data.oleh == email())))
           && pencatatSah()
           && request.resource.data.keys().hasOnly(['tanggal', 'mapel', 'jenis', 'angka', 'oleh', 'dibuat'])
           && text(request.resource.data.mapel, 60)

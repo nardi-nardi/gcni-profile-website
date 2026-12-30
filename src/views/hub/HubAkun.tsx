@@ -9,7 +9,7 @@ import { useHub } from '../../hub/HubContext';
 import { Baris, Daftar, Foto, Kolom, Kosong, Layar, Memuat, TidakAda, Tombol, tombolClass } from '../../hub/bagian';
 import { Ikon } from '../../hub/gambar/Ikon';
 import { useAksi } from '../../hub/hooks';
-import { emailSah, labelPeran, semuaKelas, type Pegawai, type PeranPegawai } from '../../hub/types';
+import { daftarMapel, emailSah, labelPeran, semuaKelas, type Pegawai, type PeranPegawai } from '../../hub/types';
 
 const semuaPeran: Record<PeranPegawai, string> = { ustadz: 'Hafalan, nilai, rapor, dan izin', guru: 'Mengisi nilai', security: 'Menjaga gerbang', admin: 'Mengatur semua data' };
 
@@ -40,7 +40,7 @@ const DaftarPegawai = () => {
       {!pegawai ? tunggu : pegawai.length === 0 ? <Kosong>Belum ada pegawai</Kosong> : (
         <Daftar kotak>
           {pegawai.map((item) => (
-            <Baris key={item.email} href={`/hub/akun/${kunciDari(item.email)}`} depan={<Foto nama={item.nama} />} judul={item.nama} ket={item.peran.map((peran) => labelPeran[peran]).join(', ')} />
+            <Baris key={item.email} href={`/hub/akun/${kunciDari(item.email)}`} depan={<Foto nama={item.nama} />} judul={item.nama} ket={[...item.peran.map((peran) => labelPeran[peran]), ...(item.mapel ?? [])].join(', ')} />
           ))}
         </Daftar>
       )}
@@ -57,19 +57,31 @@ const Form = ({ awal, pegawai }: { awal?: Pegawai; pegawai: Pegawai[] }) => {
   const [email, setEmail] = useState(awal?.email ?? '');
   const [peran, setPeran] = useState<PeranPegawai[]>(awal?.peran ?? ['ustadz']);
   const [kelas, setKelas] = useState<string[]>(awal?.kelas ?? []);
+  const [mapel, setMapel] = useState<string[]>(awal?.mapel ?? []);
+  const [mapelLain, setMapelLain] = useState('');
   const [error, setError] = useState('');
 
   const simpan = async (e: FormEvent) => {
     e.preventDefault();
-    const data = { nama: nama.trim(), email: email.trim().toLowerCase(), peran, ...(peran.includes('guru') && { kelas }) };
+    const data = { nama: nama.trim(), email: email.trim().toLowerCase(), peran, ...(peran.includes('guru') && { kelas, mapel }) };
     const pesan = !data.nama ? 'Isi nama.'
       : !emailSah(data.email) ? 'Periksa penulisan email.'
       : !awal && pegawai.some((item) => item.email === data.email) ? 'Email ini sudah terdaftar.'
       : peran.length === 0 ? 'Pilih minimal satu tugas.'
       : peran.includes('guru') && kelas.length === 0 ? 'Pilih kelas yang diajar guru.'
+      : peran.includes('guru') && mapel.length === 0 ? 'Pilih pelajaran yang diajar guru.'
       : '';
     setError(pesan);
     if (!pesan && (await jalankan(`${data.nama} tersimpan.`, () => store.simpanPegawai(data)))) router.replace('/hub/akun');
+  };
+
+  const tambahMapel = () => {
+    const nama = mapelLain.trim();
+    if (!nama) return;
+    // Pakai tulisan yang sudah ada, supaya satu pelajaran tidak jadi dua di rapor
+    const ada = [...daftarMapel, ...mapel].find((item) => item.toLowerCase() === nama.toLowerCase()) ?? nama;
+    if (!mapel.includes(ada)) setMapel([...mapel, ada]);
+    setMapelLain('');
   };
 
   const hapus = async () => {
@@ -110,6 +122,29 @@ const Form = ({ awal, pegawai }: { awal?: Pegawai; pegawai: Pegawai[] }) => {
                 const dipilih = kelas.includes(item);
                 return <button key={item} type="button" aria-pressed={dipilih} onClick={() => setKelas(semuaKelas.filter((lain) => (lain === item ? !dipilih : kelas.includes(lain))))} className={`min-h-13 rounded-sm border font-semibold ${dipilih ? 'border-brand bg-brand text-white' : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`}>{item}</button>;
               })}
+            </div>
+            <h2 className="mb-2 mt-6 px-1 text-ket font-semibold text-gray-600">Mengajar pelajaran</h2>
+            <div role="group" aria-label="Mengajar pelajaran" className="flex flex-wrap gap-2">
+              {[...new Set([...daftarMapel, ...mapel])].map((item) => {
+                const dipilih = mapel.includes(item);
+                return (
+                  <button key={item} type="button" aria-pressed={dipilih} onClick={() => setMapel(dipilih ? mapel.filter((lain) => lain !== item) : [...mapel, item])} className={`flex min-h-12 items-center gap-1.5 rounded-full border px-4 font-semibold ${dipilih ? 'border-brand bg-brand text-white' : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`}>
+                    {dipilih && <Ikon nama="centang" className="size-4" />}{item}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-3 flex gap-2">
+              <input
+                aria-label="Pelajaran lain"
+                placeholder="Pelajaran lain"
+                maxLength={60}
+                value={mapelLain}
+                onChange={(e) => setMapelLain(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); tambahMapel(); } }}
+                className={`${inputClass} min-h-13`}
+              />
+              <Tombol gaya="biasa" className="w-auto! shrink-0" disabled={!mapelLain.trim()} onClick={tambahMapel}>Tambah</Tombol>
             </div>
           </section>
         )}

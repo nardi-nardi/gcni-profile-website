@@ -6,7 +6,7 @@ import {
 
 // Data karangan untuk mencoba hub di komputer sendiri. Tersimpan di browser, tidak pernah ke server.
 // Semua tab memakai data yang sama, jadi izin bisa dicoba dari beberapa peran sekaligus.
-const KUNCI = 'hub-contoh-5';
+const KUNCI = 'hub-contoh-6';
 
 type Isi = { santri: Record<string, DataSantri>; pegawai: Pegawai[]; izin: Izin[]; tagihan: Tagihan[]; rekening: Rekening | null } & { [K in Jenis]: Record<string, Rekaman[K][]> };
 
@@ -23,7 +23,7 @@ const buat = (): Isi => {
     rekening: { bank: 'Bank Contoh', nomor: '0000000000', atasNama: 'GCNI Contoh' },
     pegawai: [
       { email: akun.ustadz, nama: 'Ustadz Contoh', peran: ['ustadz'] },
-      { email: akun.guru, nama: 'Guru Contoh', peran: ['guru'], kelas: ['7', '10'] },
+      { email: akun.guru, nama: 'Guru Contoh', peran: ['guru'], kelas: ['7', '10'], mapel: ['Matematika', 'IPA'] },
       { email: akun.security, nama: 'Security Contoh', peran: ['security'] }
     ]
   };
@@ -135,6 +135,7 @@ export const bukaContoh = (peran: Peran): HubStore => {
     email,
     foto: '/gcni-logo.png',
     masuk: async () => ({
+      mapel: muat().pegawai.find((item) => item.email === email)?.mapel ?? [],
       daftarPeran: Object.keys(labelPeran) as Peran[],
       santri: Object.entries(muat().santri)
         .filter(([, item]) =>

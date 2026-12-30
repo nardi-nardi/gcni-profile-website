@@ -43,13 +43,13 @@ const PilihPeriode = ({ nilai, onPilih }: { nilai: string; onPilih: (periode: st
 const SEKALI_TAMPIL = 10;
 
 const IsiNilai = ({ santri, mencatat }: { santri: Santri; mencatat: boolean }) => {
-  const { store, peran } = useHub();
+  const { store, peran, mapel: diajar } = useHub();
   const [periode, setPeriode] = useState(() => periodeDari(hariIni()));
   const [tampil, setTampil] = useState(SEKALI_TAMPIL);
   const { data, gagal, ulang } = useRekaman('nilai', santri, null);
   if (gagal) return <LoadError onRetry={ulang} />;
   if (!data) return <Memuat />;
-  const nilai = data.filter((item) => periodeDari(item.tanggal) === periode).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.dibuat - a.dibuat);
+  const nilai = data.filter((item) => periodeDari(item.tanggal) === periode && (peran !== 'guru' || diajar.includes(item.mapel))).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.dibuat - a.dibuat);
   const mapel = rataMapel(nilai);
 
   return (
@@ -120,7 +120,7 @@ const useRingkas = (anggota: Santri[]) => {
 };
 
 const NilaiPengajar = () => {
-  const { santri: semua, peran } = useHub();
+  const { santri: semua, peran, mapel } = useHub();
   const [pilihan, setPilihan] = useIngat('hub-kelas');
   // Santri seorang guru bisa banyak, jadi dibuka satu kelas saja
   const kelas = peran === 'guru' ? kelasDari(semua) : [];
@@ -132,10 +132,10 @@ const NilaiPengajar = () => {
     <Layar judul="Nilai" utama={santri.length > 0 && <Link href="/hub/nilai/baru" className={tombolClass()}>Isi nilai</Link>}>
       {kelas.length > 1 && <div className="lg:max-w-xl"><Pilihan label="Pilih kelas" items={Object.fromEntries(kelas.map((item) => [item, `Kelas ${item}`]))} nilai={dibuka} onPilih={setPilihan} /></div>}
       {santri.length === 0 ? <Kosong>Belum ada santri</Kosong> : gagal ? <LoadError onRetry={ulang} /> : !data ? <Memuat /> : (
-        <Daftar kotak judul={tulisPeriode(periode)}>
+        <Daftar kotak judul={[peran === 'guru' && mapel.join(', '), tulisPeriode(periode)].filter(Boolean).join(' · ')}>
           {santri.map((item) => {
             const { nilai = [], rapor = [] } = data[item.id] ?? {};
-            const angka = rataSemua(rataMapel(nilai.filter(({ tanggal }) => periodeDari(tanggal) === periode)));
+            const angka = rataSemua(rataMapel(nilai.filter((isi) => periodeDari(isi.tanggal) === periode && (peran !== 'guru' || mapel.includes(isi.mapel)))));
             return (
               <Baris
                 key={item.id}
@@ -156,12 +156,13 @@ const NilaiPengajar = () => {
 /* Isi nilai satu kelas sekaligus */
 
 export const NilaiBaru = () => {
-  const { store, santri, peran } = useHub();
+  const { store, santri, peran, mapel: diajar } = useHub();
   const { sibuk, jalankan } = useAksi();
   const router = useRouter();
+  const guru = peran === 'guru';
   const semuaKelas = kelasDari(santri);
   const [kelas, setKelas] = useState(semuaKelas.length === 1 ? semuaKelas[0] : '');
-  const [mapel, setMapel] = useState('');
+  const [mapel, setMapel] = useState(guru && diajar.length === 1 ? diajar[0] : '');
   const [jenis, setJenis] = useState<Nilai['jenis']>();
   const [tanggal, setTanggal] = useState(hariIni);
   const [angka, setAngka] = useState<Record<string, string>>({});
@@ -170,13 +171,15 @@ export const NilaiBaru = () => {
 
   const urutan = [
     ...(semuaKelas.length > 1 ? [{ nama: 'kelas', tanya: 'Kelas berapa?', siap: Boolean(kelas) }] : []),
-    { nama: 'mapel', tanya: 'Pelajaran apa?', siap: Boolean(mapel) },
+    // Guru dengan satu pelajaran tidak perlu memilih lagi
+    ...(guru && diajar.length === 1 ? [] : [{ nama: 'mapel', tanya: 'Pelajaran apa?', siap: Boolean(mapel) }]),
     { nama: 'jenis', tanya: 'Nilai apa?', siap: Boolean(jenis) },
     { nama: 'angka', tanya: 'Isi nilainya', siap: false }
   ];
   const { langkah, lanjut, mundur } = useLangkah(urutan.findIndex((item) => !item.siap) + 1);
   const kini = urutan[langkah - 1];
   if (!bisaMenilai(peran)) return <TidakAda judul="Halaman ini untuk ustadz dan guru" />;
+  if (guru && diajar.length === 0) return <TidakAda judul="Minta admin memilih pelajaranmu dulu" />;
 
   const peserta = santri.filter((item) => item.kelas === kelas);
   const terisi = peserta.filter(({ id }) => angka[id]);
@@ -215,7 +218,8 @@ export const NilaiBaru = () => {
             onPilih={(nilai) => { if (nilai !== kelas) setAngka({}); setKelas(nilai); lanjut(); }}
           />
         )}
-        {kini.nama === 'mapel' && <PilihAtauTulis items={daftarMapel} nilai={mapel} label="Nama pelajaran" maks={60} onPilih={(nilai) => { setMapel(nilai); lanjut(); }} />}
+        {kini.nama === 'mapel' && guru && <PilihBaris items={diajar.map((nilai) => ({ nilai, judul: nilai }))} dipilih={mapel} onPilih={(nilai) => { setMapel(nilai); lanjut(); }} />}
+        {kini.nama === 'mapel' && !guru && <PilihAtauTulis items={daftarMapel} nilai={mapel} label="Nama pelajaran" maks={60} onPilih={(nilai) => { setMapel(nilai); lanjut(); }} />}
         {kini.nama === 'jenis' && (
           <PilihBaris
             items={(Object.keys(labelJenisNilai) as Nilai['jenis'][]).map((nilai) => ({ nilai, judul: labelJenisNilai[nilai] }))}

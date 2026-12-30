@@ -11,7 +11,7 @@ export const BISA_CONTOH = process.env.NODE_ENV === 'development';
 
 type Keadaan =
   | { tahap: 'memuat' | 'keluar' | 'gagal' }
-  | { tahap: 'siap'; store: HubStore; daftarPeran: Peran[]; peran: Peran | null; santri: Santri[] };
+  | { tahap: 'siap'; store: HubStore; daftarPeran: Peran[]; peran: Peran | null; santri: Santri[]; mapel: string[] };
 
 interface Pintu {
   keadaan: Keadaan;
@@ -39,7 +39,7 @@ export const usePintu = () => {
 export const useHub = () => {
   const { keadaan, izin, izinGagal, tagihan, tagihanGagal, muatUlang } = usePintu();
   if (keadaan.tahap !== 'siap' || !keadaan.peran) throw new Error('useHub must be used after login');
-  return { store: keadaan.store, peran: keadaan.peran, santri: keadaan.santri, izin, izinGagal, tagihan, tagihanGagal, muatUlang };
+  return { store: keadaan.store, peran: keadaan.peran, santri: keadaan.santri, mapel: keadaan.mapel, izin, izinGagal, tagihan, tagihanGagal, muatUlang };
 };
 
 interface Cara {
@@ -69,12 +69,12 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
     let hasil: Keadaan;
     try {
       const store = await baru.store();
-      const { daftarPeran, santri } = await store.masuk();
+      const { daftarPeran, santri, mapel } = await store.masuk();
       if (giliran !== urutan.current) return;
       const simpanan = baru.peran ?? (localStorage.getItem(KUNCI_PERAN) as Peran | null);
       const peran = simpanan && daftarPeran.includes(simpanan) ? simpanan : (daftarPeran[0] ?? null);
       semuaSantri.current = santri;
-      hasil = { tahap: 'siap', store, daftarPeran, peran, santri: santri.filter((item) => item.peran === peran) };
+      hasil = { tahap: 'siap', store, daftarPeran, peran, santri: santri.filter((item) => item.peran === peran), mapel };
     } catch (error) {
       console.error('Hub gagal dimuat:', error);
       hasil = { tahap: 'gagal' };
