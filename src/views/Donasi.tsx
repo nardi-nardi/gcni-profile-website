@@ -18,11 +18,12 @@ import donationData, {
 
 const gambarBayar: Record<string, JenisBenda> = { bank: 'bank', ewallet: 'dompet', qris: 'qris' };
 
-const penyaluran: { jenis: JenisBenda; text: string }[] = [
-  { jenis: 'gedung', text: donationData.purposes[0] },
-  { jenis: 'kelas', text: donationData.purposes[1] },
-  { jenis: 'ngaji', text: donationData.purposes[2] },
-  { jenis: 'sosial', text: donationData.purposes[3] }
+// Foto gedung (Pexels 10723787) dan kelas (Pexels 35548842) hanya ilustrasi, sisanya foto GCNI.
+const penyaluran = [
+  { foto: '/foto/donasi-gedung.jpg', alt: 'Pekerja memasang pucuk menara masjid', text: donationData.purposes[0] },
+  { foto: '/foto/donasi-kelas.jpg', alt: 'Siswa belajar di ruang kelas', text: donationData.purposes[1] },
+  { foto: '/foto/donasi-ngaji.jpg', alt: 'Santri GCNI mengaji melingkar di pendopo', text: donationData.purposes[2] },
+  { foto: '/foto/donasi-sosial.jpg', alt: 'Kegiatan menanam pohon di GCNI', text: donationData.purposes[3] }
 ];
 
 const langkah = ['Nominal', 'Metode', 'Transfer', 'Selesai'];
@@ -445,12 +446,13 @@ const Donasi = () => {
           <JudulBagian title="Ke Mana Donasi Disalurkan?" />
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {penyaluran.map((item) => (
-              <div key={item.jenis} className="overflow-hidden rounded-xl bg-white shadow-lg">
-                <GambarBenda jenis={item.jenis} />
+              <div key={item.foto} className="overflow-hidden rounded-xl bg-white shadow-lg">
+                <img src={item.foto} alt={item.alt} width={800} height={640} loading="lazy" className="aspect-5/4 w-full object-cover" />
                 <h3 className="p-5 text-lg font-bold text-gray-900">{item.text}</h3>
               </div>
             ))}
           </div>
+          <p className="mt-6 text-center text-sm text-gray-600">Foto pembangunan dan ruang kelas adalah ilustrasi.</p>
         </Muncul>
       </section>
     </div>
