@@ -14,7 +14,8 @@ const menu = [
   { label: 'Galeri', href: '/gallery' },
   { label: 'Tanya Jawab', href: '/faq' },
   { label: 'Kontak', href: '/kontak' },
-  { label: 'Donasi', href: '/donasi' }
+  { label: 'Donasi', href: '/donasi' },
+  { label: 'GCNI Hub', href: '/hub' }
 ];
 
 // Tanya Jawab tidak masuk menu layar lebar, tautannya ada di bagian bawah situs.
@@ -80,7 +81,6 @@ const Header = () => {
                 {label}
               </Link>
             ))}
-            <Link href="/hub" className="rounded-lg border border-current px-4 py-2 font-semibold whitespace-nowrap">GCNI Hub</Link>
             <Link href="/pendaftaran" onNavigate={() => pindah('/pendaftaran')} className="rounded-lg bg-yellow-400 px-5 py-2.5 font-semibold whitespace-nowrap text-gray-900 transition-colors hover:bg-yellow-300">Daftar Santri</Link>
           </nav>
 
@@ -105,8 +105,7 @@ const Header = () => {
               {label}
             </Link>
           ))}
-          <Link href="/hub" onClick={close} className="mt-4 block rounded-lg border border-emerald-700 px-4 py-3 text-center font-semibold text-emerald-700 hover:bg-emerald-50">GCNI Hub</Link>
-          <Link href="/pendaftaran" onClick={close} onNavigate={() => pindah('/pendaftaran')} className="mt-3 block rounded-lg bg-yellow-400 px-4 py-3 text-center font-semibold text-gray-900 hover:bg-yellow-300">Daftar Santri</Link>
+          <Link href="/pendaftaran" onClick={close} onNavigate={() => pindah('/pendaftaran')} className="mt-4 block rounded-lg bg-yellow-400 px-4 py-3 text-center font-semibold text-gray-900 hover:bg-yellow-300">Daftar Santri</Link>
         </nav>
       </div>
     </>

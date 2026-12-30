@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AdminUIProvider } from '../components/admin/AdminUI';
 import { useAdminUI } from '../components/admin/useAdminUI';
+import { LogoGoogle } from '../components/LogoGoogle';
 import { LoadError, Loading } from '../components/admin/ui';
 import { signInGoogle } from '../services/authService';
 import { BISA_CONTOH, HubProvider, usePintu } from './HubContext';
 import { Tombol, catatPindah, tombolClass } from './bagian';
 import { Panel, Pola } from './gambar/Grafik';
 import { Ikon, type NamaIkon } from './gambar/Ikon';
+import { Jam } from './gambar/Jam';
 import { izinMenunggu, izinTerlambat, labelPeran, perluDibayar, type Izin, type Peran, type Tagihan } from './types';
 
 interface Menu {
@@ -45,15 +47,6 @@ const Tengah = ({ gambar, children }: { gambar?: ReactNode; children: ReactNode 
   </main>
 );
 
-/** Foto pondok dalam bingkai lengkung seperti mihrab. */
-const Lengkung = () => (
-  <div className="relative w-52 lg:w-80">
-    <div className="overflow-hidden rounded-t-full rounded-b-3xl border-4 border-yellow-400 p-1.5"><img src="/foto/tentang.jpg" alt="Pondok GCNI" className="aspect-[4/5] w-full rounded-t-full rounded-b-2xl object-cover" /></div>
-    <img src="/gcni-logo.png" alt="" className="absolute -bottom-7 left-1/2 size-16 lg:hidden -translate-x-1/2 rounded-full ring-4 ring-gray-50" />
-    <div className="h-4 lg:hidden" />
-  </div>
-);
-
 const Masuk = () => {
   const { bukaContoh } = usePintu();
   const [menunggu, setMenunggu] = useState(false);
@@ -69,24 +62,24 @@ const Masuk = () => {
 
   return (
     <div className="lg:grid lg:grid-cols-2 lg:p-6 lg:*:min-h-[calc(100dvh-3rem)]!">
-      <Panel className="hidden place-items-center p-10 lg:grid"><Lengkung /></Panel>
-      <Tengah gambar={<><div className="lg:hidden"><Lengkung /></div><img src="/gcni-logo.png" alt="" className="hidden size-24 rounded-full lg:block" /></>}>
+      <Panel className="hidden lg:block"><Jam /></Panel>
+      <Tengah gambar={<Panel className="aspect-square w-72 max-w-full lg:hidden"><Jam /></Panel>}>
         <div>
-          <h1 className="text-judul">GCNI Hub</h1>
-          <p className="mt-2 text-subjudul font-normal! text-gray-600">Kabar, nilai, dan pembayaran santri</p>
+          <h1 className="text-judul">Masuk ke GCNI Hub</h1>
+          <p className="mt-2 text-subjudul font-normal! text-balance text-gray-600">Untuk orang tua, santri, dan pengajar</p>
         </div>
         {error && <p role="alert" className="w-full rounded-sm bg-red-50 px-4 py-3 text-red-800">{error}</p>}
-        <Tombol onClick={masuk} disabled={menunggu}>{menunggu ? 'Menunggu Google…' : 'Masuk dengan Google'}</Tombol>
+        <Tombol gaya="biasa" onClick={masuk} disabled={menunggu}><LogoGoogle />{menunggu ? 'Menunggu Google…' : 'Masuk dengan Google'}</Tombol>
         <Link href="/" className="flex min-h-12 items-center px-4 font-semibold text-brand">Kembali ke situs</Link>
         {BISA_CONTOH && (
-          <div className="w-full border-t border-gray-200 pt-5">
-            <p className="text-sm text-gray-600">Data contoh, hanya di komputer pengembang</p>
+          <details className="w-full">
+            <summary className="flex min-h-11 cursor-pointer items-center justify-center text-sm text-gray-600">Coba data contoh</summary>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {(Object.keys(menuPeran) as Peran[]).map((peran) => (
                 <button key={peran} type="button" onClick={() => bukaContoh(peran)} className="min-h-11 rounded-full border border-gray-300 bg-white px-4 text-sm font-semibold">{labelPeran[peran]}</button>
               ))}
             </div>
-          </div>
+          </details>
         )}
       </Tengah>
     </div>
