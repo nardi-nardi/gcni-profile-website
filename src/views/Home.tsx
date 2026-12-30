@@ -39,12 +39,12 @@ const jenjang = [
 
 const Home = ({ news, videos, posters }: Props) => (
   <div className="min-h-screen">
-    <section data-hero className="relative flex min-h-[34rem] items-center justify-center bg-emerald-900 bg-[url(/hero.jpg)] bg-cover bg-center text-center text-white md:min-h-screen">
+    <section data-hero className="relative flex min-h-svh items-center justify-center bg-emerald-900 bg-[url(/hero.jpg)] bg-cover bg-center text-center text-white">
       <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/40 to-black/40" />
       <div className="relative px-4 pt-20">
         <h1 className="text-4xl font-bold text-balance md:text-6xl">Pondok Pesantren GCNI</h1>
         <p className="mt-4 text-lg text-balance md:text-2xl">Tempat belajar Al-Qur'an, ilmu, dan wirausaha</p>
-        <div className="mt-8 flex justify-center gap-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/pendaftaran" className={tombolKuning}>Daftar Santri</Link>
           <Link href="/tentang" className={tombolPutih}>Kenali Kami</Link>
         </div>
