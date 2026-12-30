@@ -16,8 +16,8 @@ const menu = [
   { label: 'Donasi', href: '/donasi' }
 ];
 
-// Di layar lebar cukup yang utama. Beranda lewat logo, Tanya Jawab ada di bagian bawah situs.
-const menuUtama = menu.filter(({ href }) => !['/', '/faq'].includes(href));
+// Tanya Jawab tidak masuk menu layar lebar, tautannya ada di bagian bawah situs.
+const menuUtama = menu.filter(({ href }) => href !== '/faq');
 
 const Header = () => {
   const [open, setOpen] = useState(false);
@@ -67,7 +67,7 @@ const Header = () => {
             </span>
           </Link>
 
-          <nav aria-label="Menu utama" className="hidden items-center gap-6 lg:flex xl:gap-8">
+          <nav aria-label="Menu utama" className="hidden items-center gap-4 lg:flex xl:gap-8">
             {menuUtama.map(({ label, href }) => (
               <Link
                 key={href}
@@ -79,7 +79,7 @@ const Header = () => {
                 {label}
               </Link>
             ))}
-            <Link href="/pendaftaran" onNavigate={() => pindah('/pendaftaran')} className="rounded-lg bg-yellow-400 px-5 py-2.5 font-semibold whitespace-nowrap text-gray-900 transition-colors hover:bg-yellow-300">Daftar Santri</Link>
+            <Link href="/pendaftaran" onNavigate={() => pindah('/pendaftaran')} className="rounded-lg bg-yellow-400 px-4 py-2.5 font-semibold whitespace-nowrap xl:px-5 text-gray-900 transition-colors hover:bg-yellow-300">Daftar Santri</Link>
           </nav>
 
           <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="min-h-11 rounded-lg border border-current px-4 font-semibold lg:hidden">
