@@ -1,0 +1,55 @@
+import type { NamaIkon } from './gambar/Ikon';
+import type { Keadaan } from './gambar/Suasana';
+import { tulisBacaan } from './quran';
+import { hariIni, labelAbsensi, labelCatatan, labelNilai, tanggalDari, type Absensi, type Catatan, type Izin, type KunciJejak, type Setoran } from './types';
+
+export interface Kabar {
+  id: string;
+  tanggal: string;
+  waktu: number;
+  ikon: NamaIkon;
+  judul: string;
+  isi?: string;
+  nada: 'hijau' | 'kuning' | 'merah';
+}
+
+const nadaNilai = { lancar: 'hijau', cukup: 'kuning', ulang: 'merah' } as const;
+const kabarIzin: Record<Exclude<KunciJejak, 'batal'>, Pick<Kabar, 'ikon' | 'judul' | 'nada'>> = {
+  ustadz: { ikon: 'ustadz', judul: 'Izin disetujui', nada: 'hijau' },
+  keluar: { ikon: 'gerbang', judul: 'Keluar gerbang', nada: 'kuning' },
+  kembali: { ikon: 'pondok', judul: 'Kembali ke pondok', nada: 'hijau' },
+  ditolak: { ikon: 'silang', judul: 'Izin ditolak', nada: 'merah' }
+};
+
+/** Gabungkan semua catatan menjadi satu garis waktu, terbaru di atas. */
+export const susunKabar = (setoran: Setoran[], absensi: Absensi[], catatan: Catatan[], izin: Izin[]): Kabar[] =>
+  [
+    ...setoran.map((item): Kabar => ({
+      id: item.id, tanggal: item.tanggal, waktu: item.dibuat, ikon: item.jenis, judul: tulisBacaan(item),
+      isi: [labelNilai[item.nilai], item.catatan].filter(Boolean).join('. '), nada: nadaNilai[item.nilai]
+    })),
+    ...absensi.map((item): Kabar => ({
+      id: `absen-${item.id}`, tanggal: item.tanggal, waktu: item.dibuat, ikon: item.status, judul: labelAbsensi[item.status],
+      nada: item.status === 'hadir' ? 'hijau' : item.status === 'alpa' ? 'merah' : 'kuning'
+    })),
+    ...catatan.map((item): Kabar => ({
+      id: `catatan-${item.id}`, tanggal: item.tanggal, waktu: item.dibuat, ikon: item.jenis, judul: labelCatatan[item.jenis], isi: item.isi,
+      nada: item.jenis === 'prestasi' ? 'hijau' : item.jenis === 'pelanggaran' ? 'merah' : 'kuning'
+    })),
+    ...izin.flatMap((item) =>
+      (Object.keys(kabarIzin) as (keyof typeof kabarIzin)[]).flatMap((kunci): Kabar[] => {
+        const waktu = item.jejak[kunci]?.waktu;
+        if (!waktu) return [];
+        return [{ ...kabarIzin[kunci], id: `${item.id}-${kunci}`, tanggal: tanggalDari(waktu), waktu, isi: kunci === 'ditolak' ? item.alasanTolak : undefined }];
+      })
+    )
+  ].sort((a, b) => b.waktu - a.waktu);
+
+/** Keadaan anak menurut catatan terakhir, beserta waktu pencatatannya. */
+export const keadaanAnak = (absensi: Absensi[], izin: Izin[]): { keadaan: Keadaan; label: string; waktu?: number } => {
+  const diLuar = izin.find((item) => item.tahap === 'keluar');
+  if (diLuar) return { keadaan: 'keluar', label: 'Di luar pondok', waktu: diLuar.jejak.keluar?.waktu };
+  const absen = absensi.find((item) => item.tanggal === hariIni());
+  if (!absen) return { keadaan: 'belum', label: 'Belum dicatat' };
+  return { keadaan: absen.status, label: labelAbsensi[absen.status], waktu: absen.dibuat };
+};

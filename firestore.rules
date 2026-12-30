@@ -174,6 +174,161 @@ service cloud.firestore {
       allow write: if false; // Manage via Firebase Console
     }
     
+    // ========================================
+    // GCNI HUB
+    // ========================================
+    function masuk() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function email() {
+      return request.auth.token.email;
+    }
+    function punyaPeran(peran) {
+      return masuk()
+        && exists(/databases/$(database)/documents/pegawai/$(email()))
+        && peran in get(/databases/$(database)/documents/pegawai/$(email())).data.peran;
+    }
+    // Admin hub mengatur santri dan pegawai, tetapi tidak otomatis bisa membuka /admin
+    function adminHub() {
+      return isAdmin() || punyaPeran('admin');
+    }
+    function tanggalSah(value) {
+      return value is string && value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+    
+    // Id dokumen adalah email huruf kecil
+    match /pegawai/{alamat} {
+      allow get: if adminHub() || (masuk() && email() == alamat);
+      allow list, delete: if adminHub();
+      allow create, update: if adminHub()
+        && alamat == alamat.lower()
+        && request.resource.data.keys().hasOnly(['nama', 'peran'])
+        && text(request.resource.data.nama, 100)
+        && request.resource.data.peran is list
+        && request.resource.data.peran.size() > 0
+        && request.resource.data.peran.hasOnly(['ustadz', 'security', 'admin']);
+    }
+    
+    // Security hanya membuka izin yang sedang di gerbang atau di luar, tanpa data santri lainnya
+    match /{jalur=**}/izin/{id} {
+      allow read: if adminHub()
+        || (resource.data.tahap in ['security', 'keluar'] && punyaPeran('security'));
+    }
+    
+    match /santri/{santriId} {
+      function santri() {
+        return get(/databases/$(database)/documents/santri/$(santriId)).data;
+      }
+      function pengajar() {
+        return adminHub() || (punyaPeran('ustadz') && email() in santri().ustadz);
+      }
+      function wali() {
+        return masuk() && email() in santri().wali;
+      }
+      function pemilik() {
+        return masuk() && email() == santri().akun;
+      }
+      // Pencatat dan waktunya tidak bisa dipalsukan
+      function pencatatSah() {
+        return request.resource.data.oleh == email()
+          && request.resource.data.dibuat == request.time
+          && tanggalSah(request.resource.data.tanggal);
+      }
+      function isValidSantri() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['nama', 'putri', 'kelas', 'halaqah', 'ustadz', 'wali', 'akun', 'juzAwal', 'izinOrtu'])
+          && text(d.nama, 100)
+          && d.putri is bool
+          && d.kelas in ['7', '8', '9', '10', '11', '12']
+          && text(d.halaqah, 60)
+          && d.ustadz is list && d.ustadz.size() <= 10
+          && d.wali is list && d.wali.size() <= 4
+          && optionalText(d.akun, 200)
+          && d.juzAwal is list && d.juzAwal.size() <= 30
+          // Data anak hanya boleh disimpan setelah orang tua setuju
+          && d.izinOrtu == true;
+      }
+      
+      allow read: if adminHub()
+        || (masuk() && (email() in resource.data.wali || email() == resource.data.akun))
+        || (punyaPeran('ustadz') && email() in resource.data.ustadz);
+      allow create, update: if adminHub() && isValidSantri();
+      allow delete: if adminHub();
+      
+      match /setoran/{id} {
+        function isValidSetoran() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['tanggal', 'jenis', 'surat', 'dari', 'sampai', 'nilai', 'catatan', 'oleh', 'dibuat'])
+            && d.jenis in ['baru', 'murojaah']
+            && d.surat is int && d.surat >= 1 && d.surat <= 114
+            && d.dari is int && d.dari >= 1
+            && d.sampai is int && d.sampai >= d.dari && d.sampai <= 286
+            && d.nilai in ['lancar', 'cukup', 'ulang']
+            && optionalText(d.catatan, 500);
+        }
+        allow read: if pengajar() || wali() || pemilik();
+        allow create: if pengajar() && pencatatSah() && isValidSetoran();
+        allow delete: if pengajar();
+      }
+      
+      // Satu dokumen per hari, id-nya tanggal
+      match /absensi/{tanggal} {
+        allow read: if pengajar() || wali() || pemilik();
+        allow create, update: if pengajar() && pencatatSah()
+          && request.resource.data.keys().hasOnly(['tanggal', 'status', 'oleh', 'dibuat'])
+          && request.resource.data.tanggal == tanggal
+          && request.resource.data.status in ['hadir', 'izin', 'sakit', 'alpa'];
+        allow delete: if pengajar();
+      }
+      
+      // Tahap izin: ustadz -> security -> keluar -> kembali, tidak bisa dilompati
+      match /izin/{id} {
+        function isValidIzin() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['tanggal', 'jenis', 'kembali', 'alasan', 'penjemput', 'nama', 'kelas', 'putri', 'tahap', 'alasanTolak', 'jejak', 'oleh', 'dibuat'])
+            && d.jenis in ['pulang', 'keluar']
+            && tanggalSah(d.kembali) && d.kembali >= d.tanggal
+            && text(d.alasan, 200)
+            && optionalText(d.penjemput, 100)
+            && (d.jenis == 'keluar' || d.penjemput.size() > 0)
+            && d.nama == santri().nama && d.kelas == santri().kelas && d.putri == santri().putri
+            && d.tahap == 'ustadz' && d.alasanTolak == '' && d.jejak.size() == 0;
+        }
+        function pindah(dari, ke, kunci) {
+          let d = request.resource.data;
+          return resource.data.tahap == dari && d.tahap == ke
+            && d.diff(resource.data).affectedKeys().hasOnly(['tahap', 'jejak', 'alasanTolak'])
+            && d.jejak.diff(resource.data.jejak).affectedKeys().hasOnly([kunci])
+            && d.jejak[kunci].keys().hasOnly(['oleh', 'waktu'])
+            && d.jejak[kunci].oleh == email()
+            && d.jejak[kunci].waktu == request.time
+            && (ke == 'ditolak' ? text(d.alasanTolak, 200) : d.alasanTolak == '');
+        }
+        allow read: if pengajar() || wali() || pemilik();
+        allow create: if (wali() || adminHub()) && pencatatSah() && isValidIzin();
+        allow update: if (pindah('ustadz', 'security', 'ustadz') && pengajar())
+          || (pindah('ustadz', 'ditolak', 'ditolak') && pengajar())
+          || (pindah('ustadz', 'batal', 'batal') && wali())
+          || (pindah('security', 'keluar', 'keluar') && (punyaPeran('security') || adminHub()))
+          || (pindah('security', 'ditolak', 'ditolak') && (punyaPeran('security') || adminHub()))
+          || (pindah('keluar', 'kembali', 'kembali') && (punyaPeran('security') || adminHub()));
+        allow delete: if adminHub();
+      }
+      
+      match /catatan/{id} {
+        // Santri hanya melihat prestasi, wali melihat semua yang dibagikan
+        allow read: if pengajar()
+          || (wali() && resource.data.dibagikan == true)
+          || (pemilik() && resource.data.dibagikan == true && resource.data.jenis == 'prestasi');
+        allow create: if pengajar() && pencatatSah()
+          && request.resource.data.keys().hasOnly(['tanggal', 'jenis', 'isi', 'dibagikan', 'oleh', 'dibuat'])
+          && request.resource.data.jenis in ['prestasi', 'pelanggaran', 'kesehatan']
+          && text(request.resource.data.isi, 1000)
+          && request.resource.data.dibagikan is bool;
+        allow delete: if pengajar();
+      }
+    }
+    
     // Block all other collections
     match /{document=**} {
       allow read, write: if false;

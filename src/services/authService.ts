@@ -27,16 +27,22 @@ const loginErrors: Record<string, string> = {
   'auth/network-request-failed': 'Koneksi internet bermasalah. Silakan cek koneksi Anda.'
 };
 
-export const loginWithGoogle = async (): Promise<ActionResult> => {
+/** Masuk dengan akun Google mana pun. Hak akses diperiksa pemanggil. */
+export const signInGoogle = async (): Promise<ActionResult> => {
   try {
-    const { user } = await signInWithPopup(auth, googleProvider);
-    if (await isAdmin(user.email)) return { success: true, message: 'Login berhasil!' };
-    await signOut(auth);
-    return { success: false, message: 'Akses ditolak! Email Anda tidak terdaftar sebagai admin.' };
+    await signInWithPopup(auth, googleProvider);
+    return { success: true, message: 'Login berhasil!' };
   } catch (error) {
     console.error('Login error:', error);
     return { success: false, message: loginErrors[errorCode(error) ?? ''] ?? 'Terjadi kesalahan saat login.' };
   }
+};
+
+export const loginWithGoogle = async (): Promise<ActionResult> => {
+  const result = await signInGoogle();
+  if (!result.success || (await isAdmin(auth.currentUser?.email ?? null))) return result;
+  await signOut(auth);
+  return { success: false, message: 'Akses ditolak! Email Anda tidak terdaftar sebagai admin.' };
 };
 
 export const logout = async (): Promise<ActionResult> => {
