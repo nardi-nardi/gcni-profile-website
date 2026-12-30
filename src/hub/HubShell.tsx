@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 import { AdminUIProvider } from '../components/admin/AdminUI';
 import { useAdminUI } from '../components/admin/useAdminUI';
 import { LogoGoogle } from '../components/LogoGoogle';
-import { LoadError, Loading } from '../components/admin/ui';
+import LayarPesan, { tombolPesan, tombolPesanLain } from '../components/LayarPesan';
+import PageLoader from '../components/PageLoader';
 import { signInGoogle } from '../services/authService';
 import { HubProvider, usePintu } from './HubContext';
 import SebagaiPeran from './SebagaiPeran';
@@ -98,7 +99,15 @@ const Kerangka = ({ children }: { children: ReactNode }) => {
   useEffect(catatPindah, [pathname]);
 
   if (keadaan.tahap === 'keluar') return <Masuk />;
-  if (keadaan.tahap !== 'siap') return <Tengah>{keadaan.tahap === 'gagal' ? <LoadError onRetry={muatUlang} /> : <Loading />}</Tengah>;
+  if (keadaan.tahap === 'gagal') {
+    return (
+      <LayarPesan jenis="gagal" judul="Data gagal dimuat" teks="Periksa koneksi internet, lalu coba lagi.">
+        <button type="button" onClick={muatUlang} className={tombolPesan}>Coba lagi</button>
+        <Link href="/" className={tombolPesanLain}>Kembali ke situs</Link>
+      </LayarPesan>
+    );
+  }
+  if (keadaan.tahap !== 'siap') return <PageLoader text="Memuat data…" />;
   const { peran, store } = keadaan;
   if (!peran) return <BelumTerdaftar email={store.email} />;
 
