@@ -1,6 +1,5 @@
 // Potongan halaman yang dipakai bersama, supaya semua halaman punya tata letak yang sama
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 
 export { Muncul } from './Muncul';
 
@@ -9,11 +8,22 @@ interface JudulProps {
   text?: string;
 }
 
-/** Bagian atas halaman: hanya gambar. Judul tetap ada untuk pembaca layar dan Google. */
-export const Hero = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section data-hero className="overflow-hidden bg-linear-to-b from-[#075343] via-[#1b8063] to-[#7fcaa8] pt-20">
-    <h1 className="sr-only">{title}</h1>
-    {children}
+interface HeroProps extends JudulProps {
+  /** Foto di folder public. Tanpa foto, latarnya hijau polos. */
+  foto?: string;
+  /** Bagian foto yang diutamakan saat terpotong, misalnya 'center 70%'. */
+  posisi?: string;
+}
+
+/** Bagian atas halaman: foto pondok dengan judul. */
+export const Hero = ({ title, text, foto, posisi }: HeroProps) => (
+  <section data-hero className={`relative flex items-end overflow-hidden bg-[#075343] text-white ${foto ? 'min-h-88 md:min-h-[29rem]' : 'min-h-64 md:min-h-80'}`}>
+    {foto && <img src={foto} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: posisi }} />}
+    {foto && <div className="absolute inset-0 bg-linear-to-t from-[#043d31]/95 via-[#043d31]/45 to-[#043d31]/65" />}
+    <div className="relative container mx-auto max-w-6xl px-4 pt-28 pb-10 md:pb-14">
+      <h1 className="text-4xl font-bold text-balance md:text-5xl">{title}</h1>
+      {text && <p className="mt-3 max-w-2xl text-lg text-emerald-50 md:text-xl">{text}</p>}
+    </div>
   </section>
 );
 
@@ -33,7 +43,7 @@ export const Saringan = ({ label, items, active, onChange }: { label: string; it
         type="button"
         aria-pressed={active === item.value}
         onClick={() => onChange(item.value)}
-        className={`min-h-11 rounded-lg px-4 font-semibold transition-colors ${active === item.value ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-900 shadow-sm hover:bg-emerald-50'}`}
+        className={`min-h-11 rounded-lg px-4 font-semibold transition-colors ${active === item.value ? 'bg-emerald-700 text-white' : 'bg-[#e3f1ea] text-emerald-900 hover:bg-[#cfe6db]'}`}
       >
         {item.label}
       </button>

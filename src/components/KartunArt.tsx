@@ -17,28 +17,13 @@ interface KepalaProps {
   pejam?: boolean;
   tawa?: boolean;
   kerudung?: string;
-  belakang?: boolean;
   /** Jeda kedipan, supaya tidak berkedip bersamaan. */
   jeda?: number;
 }
 
 /** Kepala dengan titik tengah di (0, 0). Dagu ada di y 17. */
-export const Kepala = ({ tokoh = 'putra', hadap = 0, pejam = false, tawa = false, kerudung = '#fff', jeda = 0, belakang = false }: KepalaProps) => {
+export const Kepala = ({ tokoh = 'putra', hadap = 0, pejam = false, tawa = false, kerudung = '#fff', jeda = 0 }: KepalaProps) => {
   const putri = tokoh === 'putri';
-  if (belakang) return putri ? (
-    <>
-      <path d="M-19 4 C-22 -20 -12 -29 0 -29 C12 -29 22 -20 19 4 C18 16 11 23 0 24 C-11 23 -18 16 -19 4 Z" fill={kerudung} />
-      <path d="M8 -27 C20 -22 21 -8 19 4 C18 16 11 23 0 24 C14 14 19 -8 8 -27 Z" fill={TEDUH} opacity=".1" />
-    </>
-  ) : (
-    <>
-      <ellipse cx="-15.8" cy="3" rx="3.4" ry="4.4" fill={KULIT} /><ellipse cx="15.8" cy="3" rx="3.4" ry="4.4" fill={KULIT} />
-      <path d="M-15.6 -6 C-15.6 -20 15.6 -20 15.6 -6 C16 7 9.5 17 0 17 C-9.5 17 -16 7 -15.6 -6 Z" fill={KULIT} />
-      <path d="M-16 -8 H16 C16.6 0 14 7 9 9.5 C3 11.5 -3 11.5 -9 9.5 C-14 7 -16.6 0 -16 -8 Z" fill={RAMBUT} />
-      <path d="M-16.6 -5 C-17 -13 -16 -21 -14.6 -25.5 C-6 -28.5 6 -28.5 14.6 -25.5 C16 -21 17 -13 16.6 -5 C7 -2.5 -7 -2.5 -16.6 -5 Z" fill={PECI} />
-      <path d="M8 -27.3 C10.5 -27 12.6 -26.3 14.6 -25.5 C16 -21 17 -13 16.6 -5 C14 -4.3 11.5 -3.8 9 -3.5 C10.3 -12 10 -21 8 -27.3 Z" fill={TEDUH} opacity=".45" />
-    </>
-  );
   return (
     <>
       {putri ? (
@@ -108,11 +93,11 @@ export const Lengan = ({ d, x, y, putar = 0, warna }: { d: string; x: number; y:
 );
 
 /** Baju dari bahu (y -63) sampai pinggang (y -29). */
-export const Baju = ({ tokoh = 'putra', warna, hias = '#f2b632', belakang = false }: { tokoh?: Tokoh; warna: string; hias?: string; belakang?: boolean }) => (
+export const Baju = ({ tokoh = 'putra', warna, hias = '#f2b632' }: { tokoh?: Tokoh; warna: string; hias?: string }) => (
   <>
     <path d="M-5 -70 H5 V-60 H-5 Z" fill={KULIT_TUA} />
     <path d="M-10 -63.5 C-17 -61.5 -18.5 -54 -17.5 -30 C-8 -27 8 -27 17.5 -30 C18.5 -54 17 -61.5 10 -63.5 C5 -60 -5 -60 -10 -63.5 Z" fill={warna} />
-    {belakang ? null : tokoh === 'bapak' ? (
+    {tokoh === 'bapak' ? (
       <>
         {[[-12, -54], [-6, -46], [-12, -38], [6, -46], [12, -54], [12, -38], [-5, -33], [5, -33]].map(([x, y]) => (
           <path key={`${x}${y}`} d={`M${x} ${y - 3.6} c2.2 1.2 2.2 2.4 0 3.6 c-2.2 -1.2 -2.2 -2.4 0 -3.6 Z M${x} ${y + 3.6} c2.2 -1.2 2.2 -2.4 0 -3.6 c-2.2 1.2 -2.2 2.4 0 3.6 Z M${x - 3.6} ${y} c1.2 -2.2 2.4 -2.2 3.6 0 c-1.2 2.2 -2.4 2.2 -3.6 0 Z M${x + 3.6} ${y} c-1.2 -2.2 -2.4 -2.2 -3.6 0 c1.2 2.2 2.4 2.2 3.6 0 Z`} fill={hias} />
@@ -212,7 +197,7 @@ export const Orang = ({ x = 0, y = 0, s = 1, balik = false, tokoh = 'putra', ata
       <g transform={duduk ? 'translate(0 17)' : undefined}>
         {putri && duduk && <path d="M-14 -56 L-17 -30 H17 L14 -56 Z" fill={bawahan} />}
         {putri && turun(kiri) && lengan(TURUN, true)}{putri && turun(kanan) && lengan(TURUN, false)}
-        {putri ? <Juntai warna={atasan} /> : <Baju tokoh={tokoh} warna={atasan} hias={hias} belakang={muka.belakang} />}
+        {putri ? <Juntai warna={atasan} /> : <Baju tokoh={tokoh} warna={atasan} hias={hias} />}
         {!putri && turun(kiri) && lengan(TURUN, true)}{!putri && turun(kanan) && lengan(TURUN, false)}
         <g transform={`translate(0 -80) rotate(${miring})`}><Kepala tokoh={tokoh} kerudung={atasan} {...muka} /></g>
         {children}
@@ -244,18 +229,18 @@ interface SantriProps {
 const jeda = (x: number) => -((Math.abs(x) * 7) % 46) / 10;
 
 /** Santri berdiri kecil untuk pemandangan, tingginya sekitar 50. `polos` berarti tidak membawa buku. */
-export const Santri = ({ x, y, s = 1, putri = false, sarung, atasan, polos = false, belakang = false }: SantriProps & { polos?: boolean; belakang?: boolean }) => (
-  <Orang x={x} y={y} s={+(s * 0.46).toFixed(3)} tokoh={putri ? 'putri' : 'putra'} atasan={atasan} bawahan={sarung} belakang={belakang} jeda={jeda(x)} kanan={polos || belakang ? undefined : { d: putri ? 'M17 -47 C21 -43 21 -39 17 -36' : 'M14 -57 C21 -50 22 -42 17 -37', x: 12, y: -34, putar: 60 }}>
-    {!polos && !belakang && <><rect x="2" y="-50" width="15" height="19" rx="1.5" fill="#f2b632" transform="rotate(-8 9 -40)" /><path d="M5 -48 L7.5 -31" stroke="#b9831a" strokeWidth="1.5" /></>}
+export const Santri = ({ x, y, s = 1, putri = false, sarung, atasan, polos = false }: SantriProps & { polos?: boolean }) => (
+  <Orang x={x} y={y} s={+(s * 0.46).toFixed(3)} tokoh={putri ? 'putri' : 'putra'} atasan={atasan} bawahan={sarung} jeda={jeda(x)} kanan={polos ? undefined : { d: putri ? 'M17 -47 C21 -43 21 -39 17 -36' : 'M14 -57 C21 -50 22 -42 17 -37', x: 12, y: -34, putar: 60 }}>
+    {!polos && <><rect x="2" y="-50" width="15" height="19" rx="1.5" fill="#f2b632" transform="rotate(-8 9 -40)" /><path d="M5 -48 L7.5 -31" stroke="#b9831a" strokeWidth="1.5" /></>}
   </Orang>
 );
 
 /** Orang duduk bersila. Ustadz memakai peci putih. */
-export const Duduk = ({ x, y, s = 1, putri = false, sarung, atasan, ustadz = false, rehal = false, angguk = false }: SantriProps & { ustadz?: boolean; rehal?: boolean; angguk?: boolean }) => {
+export const Duduk = ({ x, y, s = 1, putri = false, sarung, atasan, ustadz = false, rehal = false }: SantriProps & { ustadz?: boolean; rehal?: boolean }) => {
   const pangku = { d: putri ? 'M18 -45 C20 -41 19 -38 17 -36' : 'M14 -57 C20 -50 21 -42 17 -37', x: 13, y: -33, putar: 40 };
   return (
     <>
-      <g transform={`translate(${x} ${y})`}><g className={angguk ? k.angguk : undefined} style={{ animationDelay: `${jeda(x)}s` }}><Orang s={+(s * 0.47).toFixed(3)} duduk tokoh={putri ? 'putri' : ustadz ? 'ustadz' : 'putra'} atasan={atasan} bawahan={sarung} jeda={jeda(x)} kiri={pangku} kanan={pangku} /></g></g>
+      <Orang x={x} y={y} s={+(s * 0.47).toFixed(3)} duduk tokoh={putri ? 'putri' : ustadz ? 'ustadz' : 'putra'} atasan={atasan} bawahan={sarung} jeda={jeda(x)} kiri={pangku} kanan={pangku} />
       {rehal && <Rehal x={x} y={y + 4 * s} s={+(s * 0.42).toFixed(3)} />}
     </>
   );

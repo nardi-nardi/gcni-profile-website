@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Ajakan, Hero, JudulBagian, Muncul } from '../components/Bagian';
 import { GambarBelajar, type JenisBelajar } from '../components/BelajarArt';
 import { GambarNilai, type JenisNilai } from '../components/NilaiArt';
-import { NgajiDiBawahPohon } from '../components/PemandanganArt';
 import { PetaPerjalanan } from '../components/PetaPerjalanan';
 
 const perjalanan = [
@@ -61,11 +60,9 @@ const Kartu = <J extends string>({ items, kolom, gambar }: { items: Item<J>[]; k
 
 const Tentang = () => (
   <div className="min-h-screen">
-    <Hero title="Tentang GCNI">
-      <NgajiDiBawahPohon />
-    </Hero>
+    <Hero title="Tentang GCNI" text="Pondok pesantren di Darangdan, Purwakarta" foto="/foto/tentang.jpg" />
 
-    <section className="bg-linear-to-b from-[#e4f3ea] to-white pt-12 pb-16 md:pt-16">
+    <section className="bg-white pt-12 pb-16 md:pt-16">
       <div className="container mx-auto max-w-5xl space-y-12 px-4 md:space-y-14">
         <div className="grid gap-3 md:grid-cols-[10rem_1fr] md:gap-10">
           <h2 className="text-3xl font-bold text-emerald-800 md:text-4xl">Visi</h2>

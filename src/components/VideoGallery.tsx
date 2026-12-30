@@ -20,12 +20,7 @@ export const KartuVideo = ({ video }: { video: Video }) => {
   const src = embedUrl(video);
   return (
     <article className="h-full overflow-hidden rounded-xl bg-white shadow-lg">
-      {/* Panggung kecil seperti di gambar bagian atas Galeri */}
-      <svg viewBox="0 0 360 30" className="block w-full" aria-hidden="true">
-        <path d="M0 0 H360 V30 H0 Z" fill="#065f46" /><path d="M0 0 H360 V9 H0 Z" fill="#fffdf7" />
-        <path d={Array.from({ length: 12 }, (_, i) => `M${i * 30} 9 h30 l-15 16 Z`).join(' ')} fill="#f2b632" />
-      </svg>
-      <div className="aspect-video border-x-8 border-[#c4523a] bg-gray-900">
+      <div className="aspect-video bg-gray-900">
         {src ? (
           <iframe
             src={src}
@@ -39,7 +34,6 @@ export const KartuVideo = ({ video }: { video: Video }) => {
           <a href={video.url} target="_blank" rel="noopener noreferrer" className="flex h-full items-center justify-center text-white underline">Buka video</a>
         )}
       </div>
-      <div aria-hidden="true" className="h-3 border-t-4 border-[#f3e6c8] bg-[#8a6a44]" />
       <div className="p-5">
         <p className="mb-1 text-sm text-gray-600">{namaJenis[video.type]}</p>
         <h3 className="line-clamp-2 text-lg font-bold text-gray-900">{video.title}</h3>

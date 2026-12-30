@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Hero, JudulBagian, Muncul, tombolUtama } from '../components/Bagian';
 import { GambarBenda, type JenisBenda } from '../components/BendaArt';
-import { GotongRoyong } from '../components/PemandanganArt';
 import { getWhatsAppLink } from '../data/contactData';
 import donationData, {
   formatCurrency,
@@ -185,11 +184,9 @@ const Donasi = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#e4f3ea]">
+    <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <Hero title="Donasi">
-        <GotongRoyong />
-      </Hero>
+      <Hero title="Donasi" text="Bantu pendidikan santri GCNI" foto="/foto/donasi.jpg" posisi="center 75%" />
 
       {/* Progress Indicator */}
       <div ref={isiRef} className="scroll-mt-20" />

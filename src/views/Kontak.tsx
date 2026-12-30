@@ -4,7 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Ajakan, Hero } from '../components/Bagian';
 import { createMessage } from '../services/messageService';
-import { GambarKontak, GerbangPesantren, IkonSosial, JadwalJam, type JenisGambarKontak } from '../components/KontakArt';
+import { GambarKontak, IkonSosial, JadwalJam, type JenisGambarKontak } from '../components/KontakArt';
 import contactData, { getGoogleMapsLink, getWhatsAppLink, isValidEmail } from '../data/contactData';
 
 const sosial = [
@@ -123,12 +123,10 @@ const Kontak = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <Hero title="Hubungi Kami">
-        <GerbangPesantren className="mt-4 -mb-px block h-60 w-full md:h-92 lg:h-auto" />
-      </Hero>
+      <Hero title="Hubungi Kami" text="Kami siap membantu lewat WhatsApp, telepon, atau email" foto="/foto/kontak.jpg" posisi="center 40%" />
 
       {/* Contact Form & Info - Column Layout */}
-      <section className="bg-linear-to-b from-[#e4f3ea] to-white to-60% pt-14 pb-20">
+      <section className="bg-white pt-14 pb-20">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="space-y-12">

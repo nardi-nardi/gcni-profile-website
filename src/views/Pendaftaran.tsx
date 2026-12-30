@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { Ajakan, Hero } from '../components/Bagian';
 import contactData, { getWhatsAppLink } from '../data/contactData';
 import { defaultAcademicYear } from '../data/registrationData';
-import { MenujuPondok } from '../components/PemandanganArt';
 import {
   GambarBerkas,
   GambarFasilitas,
@@ -179,12 +178,10 @@ const Pendaftaran = ({ settings: initial }: { settings?: RegistrationSettings })
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <Hero title="Pendaftaran Santri">
-        <MenujuPondok />
-      </Hero>
+      <Hero title="Pendaftaran Santri" text="Untuk jenjang SMP dan SMA" foto="/foto/pendaftaran.jpg" posisi="center 68%" />
 
       {/* CTA Daftar Sekarang */}
-      <section className="py-12 bg-linear-to-b from-[#e4f3ea] to-white">
+      <section className="py-12 bg-white">
         <div className="container mx-auto px-4">
           <motion.div 
             className="max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden"

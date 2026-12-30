@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { Ajakan, Hero, Saringan, tombolUtama } from '../components/Bagian';
-import { SerambiTanya } from '../components/PemandanganArt';
 import { getWhatsAppLink } from '../data/contactData';
 import { categories, faqData, searchFaq } from '../data/faqData';
 
@@ -22,11 +21,9 @@ const FAQ = () => {
 
   return (
     <div className="min-h-screen">
-      <Hero title="Tanya Jawab">
-        <SerambiTanya />
-      </Hero>
+      <Hero title="Tanya Jawab" text="Seputar pendaftaran, biaya, dan kehidupan di pondok" />
 
-      <section className="bg-linear-to-b from-[#e4f3ea] to-white to-60% py-12">
+      <section className="bg-white py-12">
         <div className="container mx-auto max-w-3xl px-4">
           <label htmlFor="cari" className="mb-2 block font-semibold text-gray-900">Cari pertanyaan</label>
           <input

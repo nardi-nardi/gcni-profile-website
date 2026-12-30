@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import { Ajakan, Hero, Saringan, tombolUtama } from '../components/Bagian';
-import { KartuBerita, KartuBeritaKosong, PapanBerita } from '../components/NewsSection';
-import { PapanMading } from '../components/PemandanganArt';
+import { KartuBerita, KartuBeritaKosong } from '../components/NewsSection';
 import contactData from '../data/contactData';
 import { useData } from '../services/dataStore';
 import type { News } from '../types';
@@ -18,11 +17,9 @@ const Berita = ({ news: initial }: { news?: News[] }) => {
 
   return (
     <div className="min-h-screen">
-      <Hero title="Berita Pondok">
-        <PapanMading />
-      </Hero>
+      <Hero title="Berita Pondok" text="Kegiatan dan prestasi santri" foto="/foto/berita.jpg" posisi="center 55%" />
 
-      <section className="bg-linear-to-b from-[#e4f3ea] to-white to-60% pt-10 pb-16">
+      <section className="bg-white py-12">
         <div className="container mx-auto max-w-6xl px-4">
           {categories.length > 2 && (
             <Saringan label="Pilih kategori berita" items={categories.map((name) => ({ value: name, label: name }))} active={filter} onChange={setFilter} />
@@ -40,11 +37,9 @@ const Berita = ({ news: initial }: { news?: News[] }) => {
           {status === 'ready' && filteredNews.length === 0 && <p className="py-12 text-center text-lg text-gray-600">Belum ada berita</p>}
 
           {status === 'ready' && filteredNews.length > 0 && (
-            <PapanBerita>
-              <div className="grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-                {filteredNews.map((news) => <KartuBerita key={news.id} news={news} />)}
-              </div>
-            </PapanBerita>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredNews.map((news) => <KartuBerita key={news.id} news={news} />)}
+            </div>
           )}
         </div>
       </section>

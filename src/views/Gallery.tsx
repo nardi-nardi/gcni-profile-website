@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { Ajakan, Hero, Saringan } from '../components/Bagian';
-import { PanggungSantri } from '../components/PemandanganArt';
 import { KartuVideo, namaJenis } from '../components/VideoGallery';
 import contactData from '../data/contactData';
 import { useData } from '../services/dataStore';
@@ -20,11 +19,9 @@ const Gallery = ({ videos: initial }: { videos?: Video[] }) => {
 
   return (
     <div className="min-h-screen">
-      <Hero title="Galeri Video">
-        <PanggungSantri />
-      </Hero>
+      <Hero title="Galeri Video" text="Kegiatan santri dalam video" foto="/foto/galeri.jpg" posisi="center 60%" />
 
-      <section className="bg-linear-to-b from-[#e4f3ea] to-white to-60% py-12">
+      <section className="bg-white py-12">
         <div className="container mx-auto max-w-6xl px-4">
           {ada.length > 1 && (
             <Saringan label="Pilih jenis video" items={[{ value: 'all', label: 'Semua' }, ...ada.map((type) => ({ value: type, label: namaJenis[type] }))]} active={filter} onChange={setFilter} />
